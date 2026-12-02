@@ -87,7 +87,7 @@ export default {
   },
   hash: {
     title: 'Hash-Rechner',
-    description: 'Berechnet Hash-Werte mit verschiedenen Algorithmen wie MD5, SHA-1, SHA-256, SHA-512 usw.',
+    description: 'Berechnen Sie MD5, SHA-256, SHA-512 und weitere Hashes aus Text oder Hex. Ermitteln und prüfen Sie die SHA-256-Prüfsumme einer Datei im Browser ohne Upload.',
     dataInput: 'Eingabedaten',
     hexadecimal: 'Hexadezimal',
     hashType: 'Hash-Typ',
@@ -391,7 +391,7 @@ export default {
   seo: {
     hash: {
       title: toolTitles.hash,
-      description: 'Kostenloser Online Hash Rechner. Unterstützt MD5, SHA-1, SHA-256, SHA-512, BLAKE2, CRC32 und mehr. Berechnen Sie Hashes aus Text oder Hex.',
+      description: 'Berechnen Sie MD5, SHA-256, SHA-512 und weitere Hashes aus Text oder Hex. Prüfen Sie SHA-256-Dateiprüfsummen direkt im Browser ohne Upload.',
       keywords: 'Hash Rechner, MD5 Hash, SHA-256 Hash, SHA-512 Hash, BLAKE2, Checksumme, Message Digest, kryptografischer Hash',
       faqTitle: 'Hash Rechner FAQ',
       usageTitle: 'So verwenden Sie den Hash Rechner',
@@ -402,10 +402,10 @@ export default {
         { question: 'Kann man Hashes entschlüsseln?', answer: 'Nein, Hashes sind nicht umkehrbar.' },
       ],
       usage: [
-        'Eingabetyp wählen (Text/Hex).',
-        'Algorithmus wählen.',
-        'Daten eingeben.',
-        'Berechnen.',
+        'Wählen Sie ASCII oder Hex und einen Algorithmus wie MD5 oder SHA-256.',
+        'Geben Sie Daten ein oder laden Sie das Beispiel. Klicken Sie dann auf Hash berechnen.',
+        'Wählen Sie Datei und fügen Sie die Datei hinzu, um ihren Hash zu berechnen. Die Datei bleibt im Browser.',
+        'Fügen Sie zur Prüfung den erwarteten SHA-256-Wert ein. Das Tool zeigt an, ob er mit dem berechneten Wert übereinstimmt.',
       ],
     },
     encoding: {

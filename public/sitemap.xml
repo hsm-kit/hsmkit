@@ -48,7 +48,7 @@
   <!-- Cipher Tools -->
   <url>
     <loc>https://hsmkit.com/aes-encryption/</loc>
-    <lastmod>2026-09-23</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/aes-encryption/" />
@@ -87,7 +87,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/ecc-encryption/</loc>
-    <lastmod>2026-09-23</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/ecc-encryption/" />
@@ -497,7 +497,7 @@
   <!-- Generic Tools -->
   <url>
     <loc>https://hsmkit.com/hashes/</loc>
-    <lastmod>2026-09-23</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/hashes/" />
@@ -732,7 +732,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/guides/ecc-digital-signatures-explained/</loc>
-    <lastmod>2026-04-03</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/guides/ecc-digital-signatures-explained/" />
@@ -878,7 +878,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/zh/guides/ecc-digital-signatures-explained/</loc>
-    <lastmod>2026-04-03</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/guides/ecc-digital-signatures-explained/" />
@@ -1395,7 +1395,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/guides/cipher/</loc>
-    <lastmod>2026-09-23</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/guides/cipher/" />
@@ -1440,7 +1440,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/zh/guides/cipher/</loc>
-    <lastmod>2026-09-23</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/guides/cipher/" />
@@ -1580,7 +1580,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/zh/aes-encryption/</loc>
-    <lastmod>2026-09-23</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/aes-encryption/" />
@@ -1606,7 +1606,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/zh/hashes/</loc>
-    <lastmod>2026-09-23</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/hashes/" />
@@ -1981,6 +1981,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/ja/aes-encryption/</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/aes-encryption/" />
@@ -1993,6 +1994,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/ko/aes-encryption/</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/aes-encryption/" />
@@ -2005,6 +2007,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/de/aes-encryption/</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/aes-encryption/" />
@@ -2017,6 +2020,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/fr/aes-encryption/</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/aes-encryption/" />
@@ -2137,6 +2141,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/zh/ecc-encryption/</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/ecc-encryption/" />
@@ -2149,6 +2154,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/ja/ecc-encryption/</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/ecc-encryption/" />
@@ -2161,6 +2167,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/ko/ecc-encryption/</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/ecc-encryption/" />
@@ -2173,6 +2180,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/de/ecc-encryption/</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/ecc-encryption/" />
@@ -2185,6 +2193,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/fr/ecc-encryption/</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/ecc-encryption/" />
@@ -2365,6 +2374,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/ja/hashes/</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/hashes/" />
@@ -2377,6 +2387,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/ko/hashes/</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/hashes/" />
@@ -2389,6 +2400,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/de/hashes/</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/hashes/" />
@@ -2401,6 +2413,7 @@
   </url>
   <url>
     <loc>https://hsmkit.com/fr/hashes/</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/hashes/" />

@@ -3,6 +3,7 @@ import toolTitles from './toolTitles';
 // Korean translations - Cipher tools
 export default {
   aesControls: {
+    decryptionExample: '복호화 예제 불러오기',
     initialCounter: "초기 카운터",
     aadTagError: "AAD에 올바른 16진수를 입력하고 복호화 시 선택한 길이의 인증 태그를 입력하세요.",
     authError: "인증에 실패했습니다. 키, nonce, AAD, 암호문 및 태그를 확인하세요.",
@@ -15,7 +16,7 @@ export default {
   },
   cipher: {
     title: 'AES 암호화/복호화',
-    description: '다양한 모드의 AES 알고리즘을 사용하여 데이터를 암호화 및 복호화',
+    description: 'AES-128, AES-192, AES-256으로 암호화하고 복호화할 수 있습니다. CBC 복호화 예제를 불러와 브라우저에서 실행해 보세요.',
     algorithm: '알고리즘',
     mode: '모드',
     dataInput: '데이터 입력',
@@ -251,7 +252,8 @@ export default {
 
   ecc: {
     title: 'ECC (ECDSA)',
-    description: '타원 곡선 암호 (Elliptic Curve Cryptography) - 디지털 서명 알고리즘',
+    description: '브라우저에서 P-256, P-384, P-521 ECC 키를 생성하거나 가져오고, 메시지에 서명하거나 ECDSA 서명을 검증하세요.',
+    verificationHint: '키 탭에서 비압축 공개 키(04 || X || Y)를 가져오세요. 원본 메시지와 DER 또는 r || s 형식의 서명을 입력하고 서명에 사용한 해시 알고리즘을 선택하세요.',
     infoTitle: 'ECC/ECDSA 정보',
     infoContent1: '타원 곡선 암호는 더 작은 키 크기로 강력한 보안을 제공합니다',
     infoContent2: '디지털 서명을 위해 P-256, P-384, P-521 곡선을 지원합니다',
@@ -349,21 +351,22 @@ export default {
   seo: {
     aes: {
       title: toolTitles.aes,
-      description: '무료 온라인 AES 암호화 및 복호화 도구입니다. ECB, CBC, CFB, OFB, CTR, GCM 모드와 함께 AES-128, AES-192, AES-256을 지원합니다. 브라우저에서 안전하게 KCV를 계산하고 16진수 또는 텍스트 데이터를 암호화/복호화하세요. 100% 클라이언트 측 처리.',
+      description: '브라우저에서 AES-128, AES-192, AES-256으로 암호화하고 복호화하세요. CBC 복호화 예제와 ECB, CTR, GCM, CFB, OFB 모드를 지원합니다.',
       keywords: 'AES 암호화, AES 복호화, AES-128, AES-192, AES-256, AES 계산기, AES 온라인 도구, AES ECB, AES CBC, AES CFB, AES OFB, AES CTR, AES GCM, AES KCV, 고급 암호화 표준, 대칭 암호화',
       faqTitle: 'AES 암호화 FAQ',
       usageTitle: 'AES 암호화 도구 사용 방법',
       faqs: [
         { question: 'AES 암호화란 무엇인가요?', answer: 'AES(Advanced Encryption Standard)는 암호화의 글로벌 표준이 된 대칭 블록 암호입니다. 128, 192 또는 256비트 키를 사용하여 128비트 블록 단위로 데이터를 암호화합니다.' },
-        { question: '어떤 AES 모드를 사용해야 하나요?', answer: '대부분의 애플리케이션에는 CBC 모드가 권장됩니다. ECB 모드는 패턴이 드러나므로 한 블록보다 큰 데이터를 암호화할 때는 피해야 합니다. CTR 모드는 스트리밍 데이터에 적합합니다.' },
+        { question: '어떤 AES 모드를 사용해야 하나요?', answer: 'AES-GCM은 암호문과 선택적인 추가 인증 데이터를 인증합니다. 암호문을 복호화하려면 암호화에 사용한 모드를 선택하세요.' },
         { question: 'AES는 어떤 키 크기를 지원하나요?', answer: 'AES는 AES-128(16바이트), AES-192(24바이트), AES-256(32바이트)의 세 가지 키 크기를 지원합니다. 키가 길수록 더 강력한 보안을 제공합니다.' },
-        { question: 'AES 암호화에서 IV란 무엇인가요?', answer: 'IV(초기화 벡터)는 CBC, CFB, OFB, CTR과 같은 모드에서 동일한 평문이 서로 다른 암호문을 생성하도록 보장하기 위해 사용되는 무작위 값입니다. IV는 고유해야 하지만 비밀일 필요는 없습니다.' },
+        { question: 'AES 암호화에서 IV란 무엇인가요?', answer: 'CBC, CFB, OFB에는 IV를, CTR에는 초기 카운터를, GCM에는 논스를 사용합니다. 복호화할 때는 암호화할 때 사용한 값을 입력하세요.' },
       ],
       usage: [
-        'AES 키 크기(128, 192, 256비트)와 암호화 모드(ECB, CBC 등)를 선택하세요.',
-        '암호화 키를 16진수 형식으로 입력하세요.',
-        'ECB 외의 모드인 경우 IV(16바이트 hex)를 제공하세요.',
-        '암호화 또는 복호화할 데이터를 입력하고 해당 버튼을 클릭하세요.',
+        '복호화 예제를 불러온 뒤 복호화를 누르세요. 예제는 패딩 없는 AES-128-CBC를 사용합니다.',
+        '암호화에 사용한 AES 키 길이와 모드를 선택하고 16진수 키를 입력하세요.',
+        '암호문을 16진수로 입력하세요. CBC, CFB, OFB에는 16바이트 IV, CTR에는 16바이트 초기 카운터를 사용합니다. GCM에는 12바이트 논스, 인증 태그, 사용한 경우 AAD를 입력하세요.',
+        '복호화를 눌러 평문을 확인하세요. ECB와 CBC는 패딩을 사용하지 않으며 입력 길이가 16바이트의 배수여야 합니다.',
+        '암호화하려면 평문을 텍스트 또는 16진수로 입력하고 암호화를 누르세요.',
       ],
     },
     des: {
@@ -408,21 +411,21 @@ export default {
     },
     ecc: {
       title: toolTitles.ecc,
-      description: '무료 온라인 ECC(타원 곡선 암호) 도구입니다. secp256k1, P-256, P-384 곡선으로 ECDSA 키 쌍을 생성하고 데이터를 서명 및 검증하세요. 최신 애플리케이션을 위한 강력한 보안의 작은 키. 100% 브라우저 기반.',
-      keywords: 'ECC 암호화, ECDSA, 타원 곡선, secp256k1, P-256, P-384, ECC 키 생성기, ECDSA 서명, ECDSA 검증, 비트코인 암호화, 이더리움 암호화, 전자 서명',
+      description: '온라인에서 DER 또는 r || s 형식의 ECDSA 서명을 검증하세요. P-256, P-384, P-521 키 쌍을 생성하고 메시지에 서명할 수 있습니다.',
+      keywords: 'ECC, ECDSA, 타원 곡선, P-256, P-384, P-521, ECC 키 생성, ECDSA 서명, ECDSA 서명 검증, DER 서명, 전자 서명',
       faqTitle: 'ECC/ECDSA FAQ',
       usageTitle: 'ECC/ECDSA 도구 사용 방법',
       faqs: [
         { question: 'ECC란 무엇인가요?', answer: '타원 곡선 암호(ECC)는 타원 곡선의 대수적 구조를 기반으로 한 공개 키 암호화 방식입니다. 훨씬 작은 키 크기로 RSA와 동등한 보안을 제공합니다.' },
-        { question: 'secp256k1이란 무엇인가요?', answer: 'secp256k1은 비트코인과 이더리움이 전자 서명에 사용하는 타원 곡선입니다. 보안과 성능의 균형이 좋습니다.' },
+        { question: '어떤 ECDSA 서명 형식을 검증할 수 있나요?', answer: 'ASN.1 DER 또는 고정 길이 r || s(IEEE P1363) 형식의 서명을 16진수로 입력하세요.' },
         { question: '왜 RSA 대신 ECC를 사용하나요?', answer: 'ECC는 RSA보다 훨씬 작은 키(256비트 ECC ≈ 3072비트 RSA)로 동일한 보안 수준을 제공하므로 연산 속도가 빠르고 저장 공간/대역폭 요구 사항이 적습니다.' },
         { question: 'ECDSA란 무엇인가요?', answer: 'ECDSA(Elliptic Curve Digital Signature Algorithm)는 ECC 기반의 서명 알고리즘입니다. 데이터의 무결성을 검증할 수 있는 전자 서명을 생성하는 데 사용됩니다.' },
       ],
       usage: [
-        '타원 곡선(secp256k1, P-256, P-384)을 선택하세요.',
-        '새 키 쌍을 생성하거나 기존 키를 가져오세요.',
-        '서명: 데이터(또는 해시)를 입력하고 서명(Sign)을 클릭하세요.',
-        '검증: 원본 데이터, 서명을 입력하고 검증(Verify)을 클릭하세요.',
+        '키 탭에서 P-256, P-384, P-521 중 하나를 선택하세요.',
+        '키 쌍을 생성하거나 비압축 공개 키를 16진수로 가져오세요. 가져온 키로 서명하려면 개인 키도 입력하세요.',
+        '서명 탭에 원본 메시지를 입력하고 해시 알고리즘을 선택한 후 서명을 누르세요.',
+        '검증 탭에 원본 메시지와 16진수 서명을 입력하고 서명에 사용한 해시 알고리즘을 선택한 후 검증을 누르세요.',
       ],
     },
     fpe: {

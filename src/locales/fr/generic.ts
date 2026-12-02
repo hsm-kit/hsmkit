@@ -87,7 +87,7 @@ export default {
   },
   hash: {
     title: 'Calculateur de hachage',
-    description: 'Calcule les valeurs de hachage en utilisant divers algorithmes comme MD5, SHA-1, SHA-256, SHA-512, etc.',
+    description: 'Calculez des empreintes MD5, SHA-256, SHA-512 et autres à partir de texte ou de données hexadécimales. Calculez ou vérifiez le SHA-256 d’un fichier dans le navigateur, sans envoi.',
     dataInput: 'Saisie de données',
     hexadecimal: 'Hexadécimal',
     hashType: 'Type de hachage',
@@ -391,7 +391,7 @@ export default {
   seo: {
     hash: {
       title: toolTitles.hash,
-      description: 'Calculateur de hachage gratuit. Supporte MD5, SHA-1, SHA-256, SHA-512, BLAKE2, CRC32, etc. Calculez des empreintes depuis texte ou hex.',
+      description: 'Calculez des empreintes MD5, SHA-256, SHA-512 et autres à partir de texte ou d’hexadécimal. Vérifiez le SHA-256 d’un fichier dans le navigateur, sans envoi.',
       keywords: 'calculateur hachage, hash MD5, hash SHA-256, BLAKE2, checksum, empreinte numérique, fonction de hachage',
       faqTitle: 'FAQ Calculateur Hachage',
       usageTitle: 'Comment utiliser le Calculateur de Hachage',
@@ -402,10 +402,10 @@ export default {
         { question: 'Peut-on déchiffrer un hash ?', answer: 'Non, c\'est une fonction à sens unique.' },
       ],
       usage: [
-        'Sélectionnez type entrée (Texte/Hex).',
-        'Choisissez algo (SHA-256, etc.).',
-        'Entrez données.',
-        'Cliquez sur Calculer.',
+        'Sélectionnez ASCII ou Hexadécimal, puis un algorithme comme MD5 ou SHA-256.',
+        'Saisissez vos données ou chargez l’exemple, puis calculez le hachage.',
+        'Pour calculer l’empreinte d’un fichier, sélectionnez Fichier, choisissez ou déposez le fichier, puis lancez le calcul. Le fichier reste dans le navigateur.',
+        'Pour vérifier un fichier, collez la valeur SHA-256 attendue. Le calculateur indique si elle correspond au résultat.',
       ],
     },
     encoding: {

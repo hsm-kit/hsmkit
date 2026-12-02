@@ -3,6 +3,7 @@ import toolTitles from './toolTitles';
 // French translations - Cipher tools
 export default {
   aesControls: {
+    decryptionExample: 'Charger un exemple de déchiffrement',
     initialCounter: "Compteur initial",
     aadTagError: "Saisissez l’AAD en hexadécimal et, pour le déchiffrement, une étiquette de la longueur choisie.",
     authError: "L’authentification a échoué. Vérifiez la clé, le nonce, l’AAD, le texte chiffré et l’étiquette.",
@@ -15,7 +16,7 @@ export default {
   },
   cipher: {
     title: 'Chiffrement/Déchiffrement AES',
-    description: 'Chiffrer et déchiffrer des données en utilisant l\'algorithme AES avec différents modes',
+    description: 'Chiffrez ou déchiffrez avec AES-128, AES-192 ou AES-256. Chargez un exemple CBC pour essayer le déchiffrement dans votre navigateur.',
     algorithm: 'Algorithme',
     mode: 'Mode',
     dataInput: 'Entrée des Données',
@@ -251,7 +252,8 @@ export default {
 
   ecc: {
     title: 'ECC (ECDSA)',
-    description: 'Cryptographie sur Courbes Elliptiques - Algorithme de Signature Numérique',
+    description: 'Générez ou importez des clés ECC P-256, P-384 ou P-521, signez des messages et vérifiez des signatures ECDSA dans votre navigateur.',
+    verificationHint: 'Importez la clé publique non compressée (04 || X || Y) dans l’onglet Clés. Saisissez le message original et la signature DER ou r || s, puis sélectionnez la fonction de hachage utilisée lors de la signature.',
     infoTitle: 'À propos de ECC/ECDSA',
     infoContent1: 'La Cryptographie sur Courbes Elliptiques offre une sécurité forte avec des tailles de clés plus petites',
     infoContent2: 'Supporte les courbes P-256, P-384, P-521 pour les signatures numériques',
@@ -349,21 +351,22 @@ export default {
   seo: {
     aes: {
       title: toolTitles.aes,
-      description: 'Outil de chiffrement et déchiffrement AES en ligne gratuit. Supporte AES-128, AES-192, AES-256 avec modes ECB, CBC, CFB, OFB, CTR, GCM. Calculez KCV, chiffrez/déchiffrez hex ou texte. 100% côté client.',
+      description: 'Chiffrez et déchiffrez avec AES-128, AES-192 ou AES-256 dans le navigateur. Exemple de déchiffrement CBC et prise en charge des modes ECB, CTR, GCM, CFB et OFB.',
       keywords: 'chiffrement AES, déchiffrement AES, AES-128, AES-192, AES-256, calculateur AES, outil AES en ligne, AES ECB, AES CBC, AES KCV, Advanced Encryption Standard, chiffrement symétrique',
       faqTitle: 'FAQ Chiffrement AES',
       usageTitle: 'Comment utiliser l\'outil AES',
       faqs: [
         { question: 'Qu\'est-ce que le chiffrement AES ?', answer: 'AES (Advanced Encryption Standard) est un chiffrement par bloc symétrique devenu la norme mondiale. Il chiffre les données en blocs de 128 bits utilisant des clés de 128, 192 ou 256 bits.' },
-        { question: 'Quel mode AES devrais-je utiliser ?', answer: 'Le mode CBC est couramment recommandé. Le mode ECB doit être évité pour chiffrer des données plus grandes qu\'un bloc car il révèle des motifs. Le mode CTR est bon pour les flux de données.' },
+        { question: 'Quel mode AES devrais-je utiliser ?', answer: 'AES-GCM authentifie le texte chiffré et les données associées éventuelles. Pour déchiffrer, utilisez le mode employé lors du chiffrement.' },
         { question: 'Quelles tailles de clés AES sont supportées ?', answer: 'AES supporte trois tailles de clés : AES-128 (16 octets), AES-192 (24 octets) et AES-256 (32 octets). Les clés plus longues offrent une sécurité plus forte.' },
-        { question: 'Qu\'est-ce que l\'IV dans le chiffrement AES ?', answer: 'L\'IV (Vecteur d\'Initialisation) est une valeur aléatoire utilisée avec les modes comme CBC, CFB, OFB et CTR pour s\'assurer que des textes clairs identiques produisent des textes chiffrés différents.' },
+        { question: 'Qu\'est-ce que l\'IV dans le chiffrement AES ?', answer: 'CBC, CFB et OFB utilisent un IV, CTR un compteur initial et GCM un nonce. Le déchiffrement utilise la même valeur que le chiffrement.' },
       ],
       usage: [
-        'Sélectionnez la taille de clé AES (128, 192 ou 256 bits) et le mode de chiffrement (ECB, CBC, etc.).',
-        'Entrez votre clé de chiffrement en format hexadécimal.',
-        'Pour les modes autres que ECB, fournissez un IV (16 octets en hex).',
-        'Entrez vos données à chiffrer ou déchiffrer et cliquez sur le bouton correspondant.',
+        'Chargez un exemple de déchiffrement, puis cliquez sur Déchiffrer. Cet exemple utilise AES-128-CBC sans remplissage.',
+        'Pour vos données, sélectionnez la taille de clé et le mode AES utilisés pour le chiffrement. Saisissez la clé en hexadécimal.',
+        'Saisissez le texte chiffré en hexadécimal. CBC, CFB et OFB utilisent un IV de 16 octets, et CTR un compteur initial de 16 octets. Pour GCM, renseignez le nonce de 12 octets, le tag et les éventuelles données associées (AAD).',
+        'Cliquez sur Déchiffrer pour obtenir le texte clair. ECB et CBC utilisent des blocs complets de 16 octets sans remplissage.',
+        'Pour chiffrer, saisissez le texte clair au format texte ou hexadécimal, puis cliquez sur Chiffrer.',
       ],
     },
     des: {
@@ -408,21 +411,21 @@ export default {
     },
     ecc: {
       title: toolTitles.ecc,
-      description: 'Outil ECC (Cryptographie sur Courbes Elliptiques) gratuit. Générez des paires de clés ECDSA, signez et vérifiez avec les courbes secp256k1, P-256, P-384. Clés compactes pour une sécurité forte.',
-      keywords: 'chiffrement ECC, ECDSA, courbe elliptique, secp256k1, P-256, P-384, générateur de clé ECC, signature ECDSA, vérification ECDSA, cryptographie Bitcoin, signature numérique',
+      description: 'Vérifiez en ligne des signatures ECDSA au format DER ou r || s. Générez des clés P-256, P-384 ou P-521 et signez des messages dans votre navigateur.',
+      keywords: 'ECC, ECDSA, courbe elliptique, P-256, P-384, P-521, clés ECC, signature ECDSA, vérification ECDSA, signature DER, signature numérique',
       faqTitle: 'FAQ ECC/ECDSA',
       usageTitle: 'Comment utiliser l\'outil ECC/ECDSA',
       faqs: [
         { question: 'Qu\'est-ce que l\'ECC ?', answer: 'La Cryptographie sur Courbes Elliptiques (ECC) est une approche de la cryptographie à clé publique basée sur la structure algébrique des courbes elliptiques. Elle offre une sécurité équivalente à RSA avec des clés beaucoup plus petites.' },
-        { question: 'Qu\'est-ce que secp256k1 ?', answer: 'secp256k1 est la courbe elliptique utilisée par Bitcoin et Ethereum pour leurs signatures numériques. Elle offre un bon équilibre entre sécurité et performance.' },
+        { question: 'Quels formats de signature ECDSA peut-on vérifier ?', answer: 'Saisissez en hexadécimal une signature ASN.1 DER ou r || s de longueur fixe (IEEE P1363).' },
         { question: 'Pourquoi utiliser ECC plutôt que RSA ?', answer: 'L\'ECC offre le même niveau de sécurité que RSA avec des clés beaucoup plus petites (256-bit ECC ≈ 3072-bit RSA), résultant en des opérations plus rapides et moins de besoins en stockage/bande passante.' },
         { question: 'Qu\'est-ce que l\'ECDSA ?', answer: 'L\'ECDSA (Elliptic Curve Digital Signature Algorithm) est l\'algorithme de signature basé sur l\'ECC. Il est utilisé pour créer des signatures numériques qui peuvent vérifier l\'authenticité des données.' },
       ],
       usage: [
-        'Sélectionnez la courbe elliptique (secp256k1, P-256, ou P-384).',
-        'Générez une nouvelle paire de clés ou importez des clés existantes.',
-        'Pour signer : entrez les données (ou leur hachage) et cliquez sur Signer.',
-        'Pour vérifier : entrez les données originales, la signature, et cliquez sur Vérifier.',
+        'Dans l’onglet Clés, sélectionnez P-256, P-384 ou P-521.',
+        'Générez une paire de clés ou importez une clé publique non compressée en hexadécimal. Pour signer avec une clé importée, fournissez aussi la clé privée.',
+        'Dans l’onglet Signer, saisissez le message original, choisissez la fonction de hachage et cliquez sur Signer.',
+        'Dans l’onglet Vérifier, saisissez le message original et la signature en hexadécimal, sélectionnez la fonction de hachage utilisée pour signer et cliquez sur Vérifier.',
       ],
     },
     fpe: {

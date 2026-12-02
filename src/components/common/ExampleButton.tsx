@@ -9,15 +9,19 @@ interface ExampleButtonProps {
   onClick: () => void;
   size?: 'small' | 'middle' | 'large';
   label?: string;
+  disabled?: boolean;
+  loading?: boolean;
 }
 
-export const ExampleButton: React.FC<ExampleButtonProps> = React.memo(({ onClick, size = 'small', label }) => {
+export const ExampleButton: React.FC<ExampleButtonProps> = React.memo(({ onClick, size = 'small', label, disabled, loading }) => {
   const { t } = useLanguage();
 
   return (
-    <Tooltip title={t.common?.loadExample || 'Load Example'}>
+    <Tooltip title={label || t.common?.loadExample || 'Load Example'}>
       <Button
         size={size}
+        disabled={disabled}
+        loading={loading}
         icon={<ExperimentOutlined />}
         onClick={() => {
           const tool = getToolByPath(window.location.pathname);

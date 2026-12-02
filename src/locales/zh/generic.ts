@@ -87,7 +87,7 @@ export default {
   },
   hash: {
     title: '哈希计算器',
-    description: '使用各种算法计算哈希值，例如 MD5、SHA-1、SHA-256、SHA-512 等',
+    description: '从文本或十六进制数据计算 MD5、SHA-256、SHA-512 等哈希。切换到「文件」即可在浏览器内计算或比对 SHA-256 校验值，无需上传。',
     dataInput: '输入数据',
     hexadecimal: '十六进制',
     hashType: '哈希类型',
@@ -391,7 +391,7 @@ export default {
   seo: {
     hash: {
       title: toolTitles.hash,
-      description: '免费在线哈希计算器，支持 MD5, SHA-1, SHA-256, SHA-512, RIPEMD-160, WHIRLPOOL, BLAKE2, CRC32 等。从文本或十六进制输入计算哈希值。支持 20+ 种哈希算法。所有处理均在浏览器中进行。',
+      description: '在线计算文本或十六进制数据的 MD5、SHA-256、SHA-512 等哈希值。可在浏览器中计算和比对文件 SHA-256 校验值，无需上传。',
       keywords: '哈希计算器, MD5 哈希, SHA-256 哈希, SHA-512 哈希, BLAKE2, RIPEMD-160, WHIRLPOOL, CRC32, 哈希生成器, 校验和计算器, 消息摘要, 加密哈希',
       faqTitle: '哈希计算器常见问题',
       usageTitle: '如何使用哈希计算器',
@@ -402,10 +402,10 @@ export default {
         { question: '我可以解密哈希值吗？', answer: '不，哈希函数设计为单向函数。您无法反转哈希以恢复原始输入。此属性使哈希对于密码存储和数据完整性验证非常有用。' },
       ],
       usage: [
-        '选择输入类型：ASCII 文本或十六进制。',
-        '从下拉菜单中选择哈希算法 (MD5, SHA-256 等)。',
-        '在输入字段中输入您的数据。',
-        '点击“计算哈希”生成哈希值。',
+        '选择 ASCII 或十六进制输入，再选择 MD5、SHA-256 等哈希算法。',
+        '输入数据，或点击「示例」载入样例，再点击「计算哈希」。',
+        '计算文件哈希时，切换到「文件」，选择或拖入文件，再点击「计算哈希」。文件留在浏览器中。',
+        '校验文件时，粘贴预期的 SHA-256 摘要，工具会显示计算结果是否匹配。',
       ],
     },
     encoding: {

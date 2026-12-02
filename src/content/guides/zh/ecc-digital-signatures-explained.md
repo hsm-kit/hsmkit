@@ -98,12 +98,6 @@ ECC 在支付系统中的应用日益广泛：
 
 ## 在线工具
 
-使用我们的 [ECC 加密工具](/ecc-encryption)：
-
-- 生成 ECC 密钥对（P-256、P-384、P-521、secp256k1）
-- 使用 ECDSA 签名消息
-- 验证 ECDSA 签名
-- 执行 ECDH 密钥协商
-- 以 PEM/DER 格式导出密钥
+打开 [ECC/ECDSA 工具](/ecc-encryption/) 即可生成或导入 P-256、P-384、P-521 密钥并签名。[验证 ECDSA 签名](/ecc-encryption/#verify)时，先在「密钥」标签页导入公钥，再在「验证」标签页输入原始消息和 DER 或原始 `r || s` 格式的签名，并选择签名时使用的哈希算法。
 
 如需检查证书中的 ECC 密钥，使用 [ASN.1 解析器](/asn1-parser) 或 [SSL 证书解析器](/ssl-certificates)。

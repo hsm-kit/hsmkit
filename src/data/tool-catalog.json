@@ -1,13 +1,13 @@
 {
   "tools": [
-    {"id": "aes", "name": "AES Encryption", "category": "Cipher", "path": "/aes-encryption/", "description": "Encrypt and decrypt AES data with common modes, paddings, and encodings.", "routeKey": "cipher-aes"},
+    {"id": "aes", "name": "AES Encryption", "category": "Cipher", "path": "/aes-encryption/", "description": "Encrypt and decrypt with AES-128, AES-192, or AES-256 and try a built-in CBC decryption example.", "routeKey": "cipher-aes"},
     {"id": "des", "name": "DES and 3DES Encryption", "category": "Cipher", "path": "/des-encryption/", "description": "Encrypt and decrypt DES and Triple DES test data.", "routeKey": "cipher-des"},
     {"id": "rsa", "name": "RSA Encryption", "category": "Cipher", "path": "/rsa-encryption/", "description": "Generate RSA keys and test RSA encryption, decryption, signing, and verification.", "routeKey": "cipher-rsa"},
-    {"id": "ecc", "name": "ECC and ECDSA", "category": "Cipher", "path": "/ecc-encryption/", "description": "Generate elliptic-curve keys and test ECDSA signatures.", "routeKey": "cipher-ecc"},
+    {"id": "ecc", "name": "ECC and ECDSA", "category": "Cipher", "path": "/ecc-encryption/", "description": "Generate P-256, P-384, and P-521 keys, sign messages, and verify ECDSA signatures.", "routeKey": "cipher-ecc"},
     {"id": "fpe", "name": "Format-Preserving Encryption", "category": "Cipher", "path": "/fpe-encryption/", "description": "Test format-preserving encryption for fixed-format values.", "routeKey": "cipher-fpe"},
     {"id": "asn1", "name": "ASN.1 Parser", "category": "PKI", "path": "/asn1-parser/", "description": "Decode and inspect ASN.1 DER and BER structures.", "routeKey": "pki-asn1"},
     {"id": "sslCert", "name": "SSL Certificate Tools", "category": "PKI", "path": "/ssl-certificates/", "description": "Inspect certificates and generate keys, CSRs, and test certificates.", "routeKey": "pki-ssl"},
-    {"id": "hash", "name": "Hash Calculator", "category": "Generic", "path": "/hashes/", "description": "Calculate common cryptographic and non-cryptographic hashes.", "routeKey": "generic-hashes"},
+    {"id": "hash", "name": "Hash Calculator", "category": "Generic", "path": "/hashes/", "description": "Calculate hashes from text or hex and verify file checksums with SHA-256 in the browser.", "routeKey": "generic-hashes"},
     {"id": "encoding", "name": "Character Encoding Converter", "category": "Generic", "path": "/character-encoding/", "description": "Convert text and bytes between ASCII, EBCDIC, Unicode, and hexadecimal formats.", "routeKey": "generic-encoding"},
     {"id": "bcd", "name": "BCD Converter", "category": "Generic", "path": "/bcd/", "description": "Encode and decode packed and unpacked binary-coded decimal values.", "routeKey": "generic-bcd"},
     {"id": "checkDigits", "name": "Check Digit Calculator", "category": "Generic", "path": "/check-digits/", "description": "Calculate and validate Luhn, Mod 10, Mod 9, and related check digits.", "routeKey": "generic-checkdigits"},

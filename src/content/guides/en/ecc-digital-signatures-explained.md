@@ -126,12 +126,6 @@ ECC is increasingly used in payment systems:
 
 ## Try It Yourself
 
-Use our [ECC Encryption Tool](/ecc-encryption) to:
-
-- Generate ECC key pairs (P-256, P-384, P-521, secp256k1)
-- Sign messages with ECDSA
-- Verify ECDSA signatures
-- Perform ECDH key agreement
-- Export keys in PEM/DER format
+Use the [ECC/ECDSA tool](/ecc-encryption/) to generate or import P-256, P-384, or P-521 keys and sign messages. To [verify an ECDSA signature](/ecc-encryption/#verify), import the public key in the Keys tab, then enter the original message and the DER or raw `r || s` signature in the Verify tab. Use the same hash algorithm as the signer.
 
 For inspecting ECC keys from certificates, use our [ASN.1 Parser](/asn1-parser) or [SSL Certificate Parser](/ssl-certificates).

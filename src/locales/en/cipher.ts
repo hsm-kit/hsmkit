@@ -3,6 +3,7 @@ import toolTitles from './toolTitles';
 // English translations - Cipher tools
 export default {
   aesControls: {
+    decryptionExample: 'Load decryption example',
     initialCounter: "Initial counter",
     aadTagError: "Enter hexadecimal AAD and, for decryption, a tag of the selected length.",
     authError: "Authentication failed. Check the key, nonce, AAD, ciphertext, and tag.",
@@ -15,7 +16,7 @@ export default {
   },
   cipher: {
     title: 'AES Encryption/Decryption',
-    description: 'Encrypt and decrypt data using AES algorithm with various modes',
+    description: 'Encrypt or decrypt with AES-128, AES-192, or AES-256. Load a CBC decryption example to try it in your browser.',
     algorithm: 'Algorithm',
     mode: 'Mode',
     dataInput: 'Data Input',
@@ -251,7 +252,8 @@ export default {
 
   ecc: {
     title: 'ECC (ECDSA)',
-    description: 'Elliptic Curve Cryptography - Digital Signature Algorithm',
+    description: 'Generate or import ECC keys, sign messages, and verify ECDSA signatures on P-256, P-384, and P-521 in your browser.',
+    verificationHint: 'Import the uncompressed public key (04 || X || Y) in Keys. Enter the original message and its DER or raw r || s signature, and select the hash algorithm used to sign it.',
     infoTitle: 'About ECC/ECDSA',
     infoContent1: 'Elliptic Curve Cryptography provides strong security with smaller key sizes',
     infoContent2: 'Supports P-256, P-384, P-521 curves for digital signatures',
@@ -349,21 +351,22 @@ export default {
   seo: {
     aes: {
       title: toolTitles.aes,
-      description: 'Free online AES encryption and decryption tool. Supports AES-128, AES-192, AES-256 with ECB, CBC, CFB, OFB, CTR, GCM modes. Calculate KCV, encrypt/decrypt hex or text data securely in your browser. 100% client-side, no data sent to server.',
+      description: 'Encrypt and decrypt AES online with 128-, 192-, or 256-bit keys. Try a CBC decryption example or use ECB, CTR, GCM, CFB, and OFB in your browser.',
       keywords: 'AES encryption, AES decryption, AES-128, AES-192, AES-256, AES calculator, AES online tool, AES ECB, AES CBC, AES CFB, AES OFB, AES CTR, AES GCM, AES KCV, Advanced Encryption Standard, symmetric encryption',
       faqTitle: 'AES Encryption FAQ',
       usageTitle: 'How to Use AES Encryption Tool',
       faqs: [
         { question: 'What is AES encryption?', answer: 'AES (Advanced Encryption Standard) is a symmetric block cipher that has become the global standard for encryption. It encrypts data in 128-bit blocks using keys of 128, 192, or 256 bits.' },
-        { question: 'Which AES mode should I use?', answer: 'CBC mode is commonly recommended for most applications. ECB mode should be avoided for encrypting data larger than one block as it reveals patterns. CTR mode is good for streaming data.' },
+        { question: 'Which AES mode should I use?', answer: 'AES-GCM authenticates ciphertext and optional associated data. For existing ciphertext, use the same mode the sender used.' },
         { question: 'What key sizes does AES support?', answer: 'AES supports three key sizes: AES-128 (16 bytes), AES-192 (24 bytes), and AES-256 (32 bytes). Longer keys provide stronger security.' },
-        { question: 'What is IV in AES encryption?', answer: 'IV (Initialization Vector) is a random value used with modes like CBC, CFB, OFB, and CTR to ensure that identical plaintexts produce different ciphertexts. IV should be unique but doesn\'t need to be secret.' },
+        { question: 'What is IV in AES encryption?', answer: 'CBC, CFB, and OFB take an IV, CTR takes an initial counter, and GCM takes a nonce. When decrypting, use the same value as for encryption.' },
       ],
       usage: [
-        'Select the AES key size (128, 192, or 256 bits) and encryption mode (ECB, CBC, etc.).',
-        'Enter your encryption key in hexadecimal format.',
-        'For modes other than ECB, provide an IV (16 bytes in hex).',
-        'Enter your data to encrypt or decrypt and click the corresponding button.',
+        'To try AES decryption, select Load decryption example, then click Decrypt. The example uses AES-128-CBC without padding.',
+        'For your own data, select the original AES key size and mode, then enter the key in hexadecimal.',
+        'For decryption, enter the ciphertext in Hex. Use a 16-byte IV for CBC, CFB, or OFB, or a 16-byte initial counter for CTR. For GCM, use a 12-byte nonce, the authentication tag, and any original AAD.',
+        'Click Decrypt to recover the plaintext. ECB and CBC require complete 16-byte blocks and use no padding.',
+        'To encrypt, enter plaintext as text or Hex and click Encrypt.',
       ],
     },
     des: {
@@ -408,21 +411,21 @@ export default {
     },
     ecc: {
       title: toolTitles.ecc,
-      description: 'Free online ECC (Elliptic Curve Cryptography) tool. Generate ECDSA key pairs, sign and verify data with secp256k1, P-256, P-384 curves. Compact keys with strong security for modern applications. 100% browser-based.',
-      keywords: 'ECC encryption, ECDSA, elliptic curve, secp256k1, P-256, P-384, ECC key generator, ECDSA signing, ECDSA verification, Bitcoin cryptography, Ethereum cryptography, digital signature',
+      description: 'Verify ECDSA signatures online with a public key and a DER or raw signature. Generate ECC key pairs and sign messages on P-256, P-384, and P-521.',
+      keywords: 'ECC, ECDSA, elliptic curve, P-256, P-384, P-521, ECC key generator, ECDSA signing, ECDSA signature verification, DER signature, digital signature',
       faqTitle: 'ECC/ECDSA FAQ',
       usageTitle: 'How to Use ECC/ECDSA Tool',
       faqs: [
         { question: 'What is ECC?', answer: 'Elliptic Curve Cryptography (ECC) is an approach to public-key cryptography based on the algebraic structure of elliptic curves. It provides equivalent security to RSA with much smaller key sizes.' },
-        { question: 'What is secp256k1?', answer: 'secp256k1 is the elliptic curve used by Bitcoin and Ethereum for their digital signatures. It offers a good balance of security and performance.' },
+        { question: 'Which ECDSA signature formats can I verify?', answer: 'Enter a signature in hexadecimal as either ASN.1 DER or fixed-width r || s (IEEE P1363).' },
         { question: 'Why use ECC over RSA?', answer: 'ECC provides the same security level as RSA with much smaller keys (256-bit ECC ≈ 3072-bit RSA), resulting in faster operations and less storage/bandwidth requirements.' },
         { question: 'What is ECDSA?', answer: 'ECDSA (Elliptic Curve Digital Signature Algorithm) is the signature algorithm based on ECC. It\'s used to create digital signatures that can verify data authenticity.' },
       ],
       usage: [
-        'Select the elliptic curve (secp256k1, P-256, or P-384).',
-        'Generate a new key pair or import existing keys.',
-        'For signing: enter data (or its hash) and click Sign.',
-        'For verification: enter original data, signature, and click Verify.',
+        'In Keys, select P-256, P-384, or P-521.',
+        'Generate a key pair or import an existing uncompressed hexadecimal public key. Include the private key when importing for signing.',
+        'To sign, open Sign, enter the original message, select a hash algorithm, and click Sign.',
+        'To verify, open Verify, enter the original message and Hex signature, select the original hash algorithm, and click Verify.',
       ],
     },
     fpe: {

@@ -62,11 +62,12 @@ const CipherTool: React.FC = () => {
   const [tag, setTag] = useState('');
   const [tagBits, setTagBits] = useState(128);
   const [outputTag, setOutputTag] = useState('');
-  const [pending, setPending] = useState(false);
+  const [pendingOperation, setPendingOperation] = useState<'cipher' | 'example' | null>(null);
   const [result, setResult] = useState('');
   const [kcvResult, setKcvResult] = useState<KCVResult | null>(null);
   const [error, setError] = useState('');
   const [lastOperation, setLastOperation] = useState<'encrypt' | 'decrypt' | 'kcv' | null>(null);
+  const pending = pendingOperation !== null;
 
   // 是否需要 IV（ECB 和 KCV 模式不需要）
   const needsIv = mode !== 'ECB' && mode !== 'KCV';
@@ -186,7 +187,7 @@ const CipherTool: React.FC = () => {
         setError(t.aesControls.aadTagError);
         return;
       }
-      setPending(true);
+      setPendingOperation('cipher');
       try {
         const input = hexInput
           ? hexToArrayBuffer(cleanHex(data) + (isGcm && operation === 'decrypt' ? cleanTag : ''))
@@ -208,7 +209,7 @@ const CipherTool: React.FC = () => {
           ? (t.aesControls.authError)
           : (error instanceof Error ? error.message : String(error)));
       } finally {
-        setPending(false);
+        setPendingOperation(null);
       }
       return;
     }
@@ -238,6 +239,23 @@ const CipherTool: React.FC = () => {
     }
   };
 
+  const fillVector = (vector: AesVector, operation: 'encrypt' | 'decrypt') => {
+    setAlgorithm(vector.algorithm);
+    setMode(vector.mode);
+    setInputType('Hex');
+    setKey(vector.keyHex);
+    setData(operation === 'decrypt' ? vector.ciphertextHex : vector.plaintextHex);
+    setIv(vector.ivHex ?? '');
+    setTag(vector.tagHex ?? '');
+    setTagBits(vector.tagHex ? vector.tagHex.length * 4 : 128);
+    setAad(vector.aadHex ?? '');
+    setResult('');
+    setOutputTag('');
+    setKcvResult(null);
+    setLastOperation(null);
+    setError('');
+  };
+
   const prepareVector = (vector: AesVector): VectorCheck => {
     const format = (ciphertext: string, tag?: string) => tag ? `${ciphertext} · ${tag}` : ciphertext;
     return {
@@ -256,27 +274,36 @@ const CipherTool: React.FC = () => {
           vector.ivHex ? hexToWordArray(vector.ivHex) : undefined).toString().toUpperCase();
       },
       load: () => {
-        if (pending) return;
-        setAlgorithm(vector.algorithm);
-        setMode(vector.mode);
-        setInputType('Hex');
-        setKey(vector.keyHex);
-        setData(vector.plaintextHex);
-        setIv(vector.ivHex ?? '');
-        setTag(vector.tagHex ?? '');
-        setTagBits(vector.tagHex ? vector.tagHex.length * 4 : 128);
-        setAad(vector.aadHex ?? '');
-        setLastOperation(null);
-        setError('');
+        if (!pending) fillVector(vector, 'encrypt');
       },
     };
   };
 
-  const loadVectors = async (): Promise<VectorCheck[]> => {
+  const fetchVectors = async (): Promise<AesVector[]> => {
     const response = await fetch(vectorUrl);
     if (!response.ok) throw new Error(`${t.aesControls.vectorsError} (${response.status})`);
     const { vectors } = await response.json() as { vectors: AesVector[] };
+    return vectors;
+  };
+
+  const loadVectors = async (): Promise<VectorCheck[]> => {
+    const vectors = await fetchVectors();
     return [...vectors, ...webCryptoVectors].map(prepareVector);
+  };
+
+  const loadDecryptionExample = async () => {
+    if (pending) return;
+    setPendingOperation('example');
+    setError('');
+    try {
+      const vector = (await fetchVectors()).find(({ id }) => id === 'sp800-38a-aes-128-cbc');
+      if (!vector) throw new Error(t.aesControls.vectorsError);
+      fillVector(vector, 'decrypt');
+    } catch {
+      setError(t.aesControls.vectorsError);
+    } finally {
+      setPendingOperation(null);
+    }
   };
 
   // 复制结果
@@ -308,6 +335,15 @@ const CipherTool: React.FC = () => {
           <Text type="secondary" style={{ fontSize: '13px' }}>
             {t.cipher?.description || 'Encrypt and decrypt data using AES algorithm with various modes'}
           </Text>
+          <div style={{ marginTop: 12 }}>
+            <ExampleButton
+              size="middle"
+              label={t.aesControls.decryptionExample}
+              loading={pendingOperation === 'example'}
+              disabled={pendingOperation === 'cipher'}
+              onClick={() => void loadDecryptionExample()}
+            />
+          </div>
 
           <Divider style={{ margin: '16px 0' }} />
 
@@ -376,7 +412,7 @@ const CipherTool: React.FC = () => {
                 current={cleanHex(key).length / 2}
                 expected={getExpectedKeyLength()}
                 valid={isValidHex(cleanHex(key))}
-                extra={<ExampleButton onClick={() => {
+                extra={<ExampleButton disabled={pending} onClick={() => {
                     if (pending) return;
                     setKey(examples.aes.key.padEnd(getExpectedKeyLength() * 2, '0'));
                     if (isGcm) { setAad(''); setTag(''); }
@@ -465,7 +501,8 @@ const CipherTool: React.FC = () => {
                 type="primary" 
                 icon={<LockOutlined />}
                 onClick={() => isKcvMode ? handleCalculateKcv() : void runCipher('encrypt')}
-                loading={pending}
+                loading={pendingOperation === 'cipher'}
+                disabled={pendingOperation === 'example'}
                 size="large"
               >
                 {mode === 'KCV' ? (t.cipher?.calculateKcv || 'Calculate KCV') : (t.cipher?.encrypt || 'Encrypt')}

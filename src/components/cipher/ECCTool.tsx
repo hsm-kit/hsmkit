@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Card, Button, Tabs, message, Divider, Typography, Input, Select, Alert, Radio } from 'antd';
 import { KeyOutlined, EditOutlined, CheckCircleOutlined, CopyOutlined, ReloadOutlined, ClearOutlined } from '@ant-design/icons';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useTheme } from '../../hooks/useTheme';
 import { CollapsibleInfo, FieldLabel } from '../common';
@@ -25,6 +26,9 @@ type HashAlgorithm = 'SHA-1' | 'SHA-256' | 'SHA-384' | 'SHA-512';
 const ECCTool: React.FC = () => {
   const { t } = useLanguage();
   const { isDark } = useTheme();
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+  const activeTab = hash === '#verify' || hash === '#sign' ? hash.slice(1) : 'keys';
   
   // Keys Tab 状态
   const [curve, setCurve] = useState<ECCCurve>('P-256');
@@ -663,6 +667,7 @@ const ECCTool: React.FC = () => {
       ),
       children: (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <Text type="secondary">{t.ecc?.verificationHint}</Text>
           {/* Data 输入 */}
           <div>
             <FieldLabel
@@ -761,7 +766,7 @@ const ECCTool: React.FC = () => {
           </CollapsibleInfo>
         </div>
         <Text type="secondary" style={{ fontSize: '13px' }}>
-          {t.ecc?.description || 'Elliptic Curve Cryptography - Digital Signature Algorithm'}
+          {t.ecc?.description}
         </Text>
 
         <Divider style={{ margin: '16px 0' }} />
@@ -771,7 +776,11 @@ const ECCTool: React.FC = () => {
           <Alert message={error} type="error" showIcon style={{ marginBottom: 16 }} closable onClose={() => setError('')} />
         )}
 
-        <Tabs items={tabItems} />
+        <Tabs
+          activeKey={activeTab}
+          items={tabItems}
+          onChange={tab => navigate({ pathname, search, hash: tab === 'keys' ? '' : `#${tab}` }, { replace: true })}
+        />
       </Card>
     </div>
   );

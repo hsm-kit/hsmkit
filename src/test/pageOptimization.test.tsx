@@ -176,6 +176,7 @@ describe('localized footer pages', () => {
 describe('guide tool links', () => {
   it('resolves known tools to the final locale URL while preserving search and fragments', () => {
     expect(getGuideToolHref('/aes-encryption?sample=1#usage', 'zh')).toBe('/zh/aes-encryption/?sample=1#usage');
+    expect(getGuideToolHref('/ecc-encryption/#verify', 'zh')).toBe('/zh/ecc-encryption/#verify');
     expect(getGuideToolHref('https://hsmkit.com/zh/base64', 'en')).toBe('/base64/');
     expect(getGuideToolHref('/ssl-certificates', 'zh')).toBe('/zh/ssl-certificates/');
     expect(getGuideToolHref('/message-parser', 'zh')).toBe('/zh/message-parser/');

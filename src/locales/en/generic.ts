@@ -87,7 +87,7 @@ export default {
   },
   hash: {
     title: 'Hash Calculator',
-    description: 'Calculate hash values using various algorithms like MD5, SHA-1, SHA-256, SHA-512, etc.',
+    description: 'Calculate hashes such as MD5, SHA-256, and SHA-512 from text or Hex. Use File to compute or verify a SHA-256 checksum in your browser without uploading the file.',
     dataInput: 'Data Input',
     hexadecimal: 'Hexadecimal',
     hashType: 'Hash Type',
@@ -391,7 +391,7 @@ export default {
   seo: {
     hash: {
       title: toolTitles.hash,
-      description: 'Free online hash calculator supporting MD5, SHA-1, SHA-256, SHA-512, RIPEMD-160, WHIRLPOOL, BLAKE2, CRC32 and more. Calculate hash values from text or hexadecimal input. 20+ hash algorithms supported. All processing in browser.',
+      description: 'Calculate MD5, SHA-256, SHA-512, and more from text or hex. Verify a file’s SHA-256 checksum directly in your browser without uploading it.',
       keywords: 'hash calculator, MD5 hash, SHA-256 hash, SHA-512 hash, BLAKE2, RIPEMD-160, WHIRLPOOL, CRC32, hash generator, checksum calculator, message digest, cryptographic hash',
       faqTitle: 'Hash Calculator FAQ',
       usageTitle: 'How to Use Hash Calculator',
@@ -402,10 +402,10 @@ export default {
         { question: 'Can I decrypt a hash value?', answer: 'No, hash functions are one-way functions by design. You cannot reverse a hash to recover the original input. This property makes hashes useful for password storage and data integrity verification.' },
       ],
       usage: [
-        'Select input type: ASCII text or Hexadecimal.',
-        'Choose a hash algorithm from the dropdown (MD5, SHA-256, etc.).',
-        'Enter your data in the input field.',
-        'Click "Calculate Hash" to generate the hash value.',
+        'Select ASCII or Hexadecimal, then choose a hash algorithm such as MD5 or SHA-256.',
+        'Enter your data or click Example to load a sample, then click Calculate Hash.',
+        'To hash a file, select File, choose or drop the file, and click Calculate Hash. The file stays in your browser.',
+        'To verify a file checksum, paste the expected SHA-256 digest. The tool shows whether it matches the calculated digest.',
       ],
     },
     encoding: {

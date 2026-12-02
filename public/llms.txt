@@ -19,10 +19,10 @@ Each guide article also has a Markdown representation at its canonical URL follo
 
 ## Cipher Tools
 
-- [AES Encryption](https://hsmkit.com/aes-encryption/): Encrypt and decrypt AES data with common modes, paddings, and encodings.
+- [AES Encryption](https://hsmkit.com/aes-encryption/): Encrypt and decrypt with AES-128, AES-192, or AES-256 and try a built-in CBC decryption example.
 - [DES and 3DES Encryption](https://hsmkit.com/des-encryption/): Encrypt and decrypt DES and Triple DES test data.
 - [RSA Encryption](https://hsmkit.com/rsa-encryption/): Generate RSA keys and test RSA encryption, decryption, signing, and verification.
-- [ECC and ECDSA](https://hsmkit.com/ecc-encryption/): Generate elliptic-curve keys and test ECDSA signatures.
+- [ECC and ECDSA](https://hsmkit.com/ecc-encryption/): Generate P-256, P-384, and P-521 keys, sign messages, and verify ECDSA signatures.
 - [Format-Preserving Encryption](https://hsmkit.com/fpe-encryption/): Test format-preserving encryption for fixed-format values.
 
 ## PKI Tools
@@ -32,7 +32,7 @@ Each guide article also has a Markdown representation at its canonical URL follo
 
 ## Generic Tools
 
-- [Hash Calculator](https://hsmkit.com/hashes/): Calculate common cryptographic and non-cryptographic hashes.
+- [Hash Calculator](https://hsmkit.com/hashes/): Calculate hashes from text or hex and verify file checksums with SHA-256 in the browser.
 - [Character Encoding Converter](https://hsmkit.com/character-encoding/): Convert text and bytes between ASCII, EBCDIC, Unicode, and hexadecimal formats.
 - [BCD Converter](https://hsmkit.com/bcd/): Encode and decode packed and unpacked binary-coded decimal values.
 - [Check Digit Calculator](https://hsmkit.com/check-digits/): Calculate and validate Luhn, Mod 10, Mod 9, and related check digits.

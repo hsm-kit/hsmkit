@@ -3,6 +3,7 @@ import toolTitles from './toolTitles';
 // Japanese translations - Cipher tools
 export default {
   aesControls: {
+    decryptionExample: '復号の例を読み込む',
     initialCounter: "初期カウンター",
     aadTagError: "AAD には有効な 16 進数を指定し、復号時は選択した長さの認証タグを入力してください。",
     authError: "認証に失敗しました。鍵、Nonce、AAD、暗号文、タグを確認してください。",
@@ -15,7 +16,7 @@ export default {
   },
   cipher: {
     title: 'AES 暗号化/復号',
-    description: '様々なモードを使用してAESアルゴリズムでデータを暗号化および復号します',
+    description: 'AES-128、AES-192、AES-256 で暗号化・復号できます。CBC の復号例を読み込んで試せます。',
     algorithm: 'アルゴリズム',
     mode: 'モード',
     dataInput: 'データ入力',
@@ -251,7 +252,8 @@ export default {
 
   ecc: {
     title: 'ECC (ECDSA)',
-    description: '楕円曲線暗号 - デジタル署名アルゴリズム',
+    description: 'ブラウザで P-256、P-384、P-521 の ECC 鍵を生成・インポートし、メッセージの ECDSA 署名と検証を行えます。',
+    verificationHint: '鍵タブで非圧縮公開鍵（04 || X || Y）をインポートします。元のメッセージと DER または r || s 形式の署名を入力し、署名時のハッシュを選びます。',
     infoTitle: 'ECC/ECDSAについて',
     infoContent1: '楕円曲線暗号は、より小さなキーサイズで強力なセキュリティを提供します',
     infoContent2: 'デジタル署名用に P-256, P-384, P-521 曲線をサポート',
@@ -349,21 +351,22 @@ export default {
   seo: {
     aes: {
       title: toolTitles.aes,
-      description: '無料のオンラインAES暗号化・復号ツール。AES-128、AES-192、AES-256、およびECB、CBC、CFB、OFB、CTR、GCMモードをサポート。KCV計算、16進数またはテキストデータの安全な暗号化/復号をブラウザ上で実行。サーバーへの送信なし。',
+      description: 'ブラウザで AES-128、AES-192、AES-256 の暗号化と復号を実行。CBC の復号例を試せるほか、ECB、CTR、GCM、CFB、OFB に対応。',
       keywords: 'AES暗号化, AES復号, AES-128, AES-192, AES-256, AES計算機, AESオンラインツール, AES ECB, AES CBC, AES CFB, AES OFB, AES CTR, AES GCM, AES KCV, 高度暗号化標準, 共通鍵暗号',
       faqTitle: 'AES 暗号化 FAQ',
       usageTitle: 'AES 暗号化ツールの使用方法',
       faqs: [
         { question: 'AES 暗号化とは何ですか？', answer: 'AES (Advanced Encryption Standard) は、暗号化のグローバル標準となっている共通鍵ブロック暗号です。128、192、または256ビットの鍵を使用して、128ビットのブロック単位でデータを暗号化します。' },
-        { question: 'どの AES モードを使用すべきですか？', answer: 'ほとんどの用途では CBC モードが推奨されます。ECB モードはパターンが漏洩するため、1ブロックを超えるデータの暗号化には避けるべきです。CTR モードはストリーミングデータに適しています。' },
+        { question: 'どの AES モードを使用すべきですか？', answer: 'AES-GCM は暗号文と任意の追加認証データを認証します。復号には暗号化時と同じモードを使ってください。' },
         { question: 'AES はどの鍵サイズをサポートしていますか？', answer: 'AES は3つの鍵サイズをサポートしています：AES-128 (16バイト)、AES-192 (24バイト)、AES-256 (32バイト)。鍵が長いほど強固なセキュリティを提供します。' },
-        { question: 'AES 暗号化における IV とは何ですか？', answer: 'IV (初期化ベクトル) は、CBC、CFB、OFB、CTR などのモードで使用されるランダムな値で、同じ平文から異なる暗号文が生成されることを保証します。IV は一意である必要がありますが、秘密にする必要はありません。' },
+        { question: 'AES 暗号化における IV とは何ですか？', answer: 'CBC、CFB、OFB では IV、CTR では初期カウンター、GCM ではノンスを使います。復号には暗号化時と同じ値を使います。' },
       ],
       usage: [
-        'AES 鍵サイズ (128, 192, または 256 ビット) と暗号化モード (ECB, CBC など) を選択します。',
-        '暗号化鍵を16進数形式で入力します。',
-        'ECB 以外のモードでは、IV (16バイトの16進数) を入力します。',
-        '暗号化または復号したいデータを入力し、対応するボタンをクリックします。',
+        '「復号の例を読み込む」を選び、「復号」をクリックします。例ではパディングなしの AES-128-CBC を使用します。',
+        '暗号化時の AES 鍵サイズとモードを選び、16 進数で鍵を入力します。',
+        '暗号文を 16 進数で入力します。CBC、CFB、OFB では 16 バイトの IV、CTR では 16 バイトの初期カウンターを使用します。GCM では 12 バイトのノンス、認証タグ、使用した場合は AAD を入力します。',
+        '「復号」をクリックして平文を取得します。ECB と CBC はパディングなしのため、入力を 16 バイトの倍数にします。',
+        '暗号化するには、平文をテキストまたは 16 進数で入力し、「暗号化」をクリックします。',
       ],
     },
     des: {
@@ -408,21 +411,21 @@ export default {
     },
     ecc: {
       title: toolTitles.ecc,
-      description: '無料のオンラインECC（楕円曲線暗号）ツール。ECDSAキーペアの生成、secp256k1、P-256、P-384曲線を使用したデータの署名と検証。最新のアプリケーション向けの強力なセキュリティを持つコンパクトな鍵。100%ブラウザベース。',
-      keywords: 'ECC暗号化, ECDSA, 楕円曲線, secp256k1, P-256, P-384, ECC鍵生成, ECDSA署名, ECDSA検証, ビットコイン暗号, イーサリアム暗号, デジタル署名',
+      description: 'ブラウザで DER または r || s 形式の ECDSA 署名を検証。P-256、P-384、P-521 の鍵ペアを生成し、メッセージに署名できます。',
+      keywords: 'ECC, ECDSA, 楕円曲線, P-256, P-384, P-521, ECC 鍵生成, ECDSA 署名, ECDSA 署名検証, DER 署名, デジタル署名',
       faqTitle: 'ECC/ECDSA FAQ',
       usageTitle: 'ECC/ECDSA ツールの使用方法',
       faqs: [
         { question: 'ECC とは何ですか？', answer: '楕円曲線暗号 (ECC) は、楕円曲線の代数的構造に基づく公開鍵暗号へのアプローチです。RSAと同等のセキュリティを、はるかに小さい鍵サイズで提供します。' },
-        { question: 'secp256k1 とは何ですか？', answer: 'secp256k1 は、BitcoinやEthereumがデジタル署名に使用している楕円曲線です。セキュリティとパフォーマンスのバランスが優れています。' },
+        { question: 'どの ECDSA 署名形式を検証できますか？', answer: 'ASN.1 DER と固定長の r || s（IEEE P1363）に対応します。署名は 16 進数で入力します。' },
         { question: 'RSA ではなく ECC を使用する理由は？', answer: 'ECC は、はるかに小さな鍵で RSA と同等のセキュリティレベルを提供するため（256ビットECC ≈ 3072ビットRSA）、処理が高速で、ストレージや帯域幅の要件が少なくて済みます。' },
         { question: 'ECDSA とは何ですか？', answer: 'ECDSA (Elliptic Curve Digital Signature Algorithm) は、ECCに基づく署名アルゴリズムです。データの真正性を検証できるデジタル署名を作成するために使用されます。' },
       ],
       usage: [
-        '楕円曲線 (secp256k1, P-256, または P-384) を選択します。',
-        '新しいキーペアを生成するか、既存の鍵をインポートします。',
-        '署名の場合：データ（またはそのハッシュ）を入力し、「署名」をクリックします。',
-        '検証の場合：元のデータ、署名を入力し、「検証」をクリックします。',
+        '鍵タブで P-256、P-384、P-521 のいずれかを選びます。',
+        '鍵ペアを生成するか、16 進数の非圧縮公開鍵をインポートします。インポートした鍵で署名する場合は秘密鍵も入力します。',
+        '署名タブで元のメッセージとハッシュアルゴリズムを指定し、署名を実行します。',
+        '検証タブで元のメッセージと 16 進数の署名を入力し、署名時のハッシュアルゴリズムを選んで検証します。',
       ],
     },
     fpe: {

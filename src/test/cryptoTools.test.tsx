@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import CipherTool from '../components/cipher/CipherTool';
+import ECCTool from '../components/cipher/ECCTool';
 import Base64Tool from '../components/generic/Base64Tool';
 import CMACTool from '../components/payment/CMACTool';
 import AS2805Tool from '../components/payment/AS2805Tool';
@@ -153,6 +154,37 @@ describe('browser cryptography tools', () => {
     fireEvent.click(screen.getByText('Decrypt'));
     expect(await screen.findByRole('alert')).toHaveTextContent('Authentication failed');
     expect(screen.queryByText('Decrypted Result')).not.toBeInTheDocument();
+  });
+
+  it('loads the CBC decryption example after a GCM operation and decrypts it', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(aesVectors)));
+    try {
+      renderTool(<CipherTool />, 'cipher', '/aes-encryption/');
+      fireEvent.click(await screen.findByText('GCM'));
+      fireEvent.click(screen.getByRole('button', { name: /Example$/ }));
+      fireEvent.click(screen.getByText('Encrypt'));
+      expect(await screen.findByText('Authentication tag (Hex)')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: /Load decryption example/ }));
+      expect(await screen.findByDisplayValue(cbcVector.ciphertextHex)).toBeInTheDocument();
+      expect(screen.queryByText('Encrypted Result')).not.toBeInTheDocument();
+      expect(screen.queryByLabelText('Authentication tag for decryption (Hex)')).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByText('Decrypt'));
+      expect(screen.getByText(cbcVector.plaintextHex)).toBeInTheDocument();
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+
+  it('opens the ECDSA verification panel from a direct link and allows switching to Keys', async () => {
+    renderTool(<ECCTool />, 'cipher', '/ecc-encryption/#verify');
+    expect(await screen.findByRole('tab', { name: /Verify/, selected: true })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Verify/ })).toBeVisible();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Keys/ }));
+    expect(screen.getByRole('tab', { name: /Keys/, selected: true })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Import Keys/ })).toBeVisible();
   });
 
   it('loads built-in AES vectors and runs each through the tool implementation', async () => {

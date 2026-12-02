@@ -11,7 +11,7 @@
       "name": "AES Encryption",
       "category": "Cipher",
       "path": "/aes-encryption/",
-      "description": "Encrypt and decrypt AES data with common modes, paddings, and encodings.",
+      "description": "Encrypt and decrypt with AES-128, AES-192, or AES-256 and try a built-in CBC decryption example.",
       "url": "https://hsmkit.com/aes-encryption/",
       "chineseUrl": "https://hsmkit.com/zh/aes-encryption/"
     },
@@ -38,7 +38,7 @@
       "name": "ECC and ECDSA",
       "category": "Cipher",
       "path": "/ecc-encryption/",
-      "description": "Generate elliptic-curve keys and test ECDSA signatures.",
+      "description": "Generate P-256, P-384, and P-521 keys, sign messages, and verify ECDSA signatures.",
       "url": "https://hsmkit.com/ecc-encryption/",
       "chineseUrl": "https://hsmkit.com/zh/ecc-encryption/"
     },
@@ -74,7 +74,7 @@
       "name": "Hash Calculator",
       "category": "Generic",
       "path": "/hashes/",
-      "description": "Calculate common cryptographic and non-cryptographic hashes.",
+      "description": "Calculate hashes from text or hex and verify file checksums with SHA-256 in the browser.",
       "url": "https://hsmkit.com/hashes/",
       "chineseUrl": "https://hsmkit.com/zh/hashes/"
     },

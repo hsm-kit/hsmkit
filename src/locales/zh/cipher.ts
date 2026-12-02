@@ -3,6 +3,7 @@ import toolTitles from './toolTitles';
 // Chinese translations - Cipher tools
 export default {
   aesControls: {
+    decryptionExample: '加载解密示例',
     initialCounter: "初始计数器",
     aadTagError: "AAD 必须为有效 Hex，解密需提供所选长度的认证标签。",
     authError: "认证失败，请核对密钥、Nonce、AAD、密文和标签。",
@@ -15,7 +16,7 @@ export default {
   },
   cipher: {
     title: 'AES 加密/解密',
-    description: '使用 AES 算法（多种模式）进行数据加密和解密',
+    description: '使用 AES-128、AES-192 或 AES-256 加密和解密。加载 CBC 解密示例，即可在浏览器中试用。',
     algorithm: '算法',
     mode: '模式',
     dataInput: '输入数据',
@@ -251,15 +252,16 @@ export default {
 
   ecc: {
     title: 'ECC (ECDSA)',
-    description: 'Elliptic Curve Cryptography - Digital Signature Algorithm',
+    description: '在浏览器中生成或导入 ECC 密钥，使用 P-256、P-384 或 P-521 对消息签名并验证 ECDSA 签名。',
+    verificationHint: '先在「密钥」中导入未压缩公钥（04 || X || Y）。输入原始消息和 DER 或原始 r || s 格式的签名，再选择签名时的哈希算法。',
     infoTitle: 'About ECC/ECDSA',
     infoContent1: 'Elliptic Curve Cryptography provides strong security with smaller key sizes',
     infoContent2: 'Supports P-256, P-384, P-521 curves for digital signatures',
     infoContent3: 'ECDSA signatures can verify data authenticity and integrity',
     // Tabs
-    tabKeys: 'Keys',
-    tabSign: 'Sign',
-    tabVerify: 'Verify',
+    tabKeys: '密钥',
+    tabSign: '签名',
+    tabVerify: '验证',
     // Keys tab
     curveName: 'ECC curve name:',
     privateKey: 'Private Key:',
@@ -349,21 +351,22 @@ export default {
   seo: {
     aes: {
       title: toolTitles.aes,
-      description: '免费在线 AES 加密和解密工具。支持 AES-128, AES-192, AES-256 以及 ECB, CBC, CFB, OFB, CTR, GCM 模式。计算 KCV，在浏览器中安全地加密/解密 Hex 或文本数据。100% 客户端运行，无数据发送至服务器。',
+      description: '在线使用 AES-128、AES-192 或 AES-256 加密和解密。可在浏览器中运行 CBC 解密示例，并支持 ECB、CTR、GCM、CFB 和 OFB。',
       keywords: 'AES 加密, AES 解密, AES-128, AES-192, AES-256, AES 计算器, AES 在线工具, AES ECB, AES CBC, AES CFB, AES OFB, AES CTR, AES GCM, AES KCV, 高级加密标准, 对称加密',
       faqTitle: 'AES 加密常见问题',
       usageTitle: '如何使用 AES 加密工具',
       faqs: [
         { question: '什么是 AES 加密？', answer: 'AES (高级加密标准) 是一种对称分组密码，已成为全球加密标准。它使用 128、192 或 256 位的密钥对 128 位的数据块进行加密。' },
-        { question: '我应该使用哪种 AES 模式？', answer: 'CBC 模式通常推荐用于大多数应用。ECB 模式应避免用于加密大于一个块的数据，因为它会暴露模式。CTR 模式适合流数据。' },
+        { question: '我应该使用哪种 AES 模式？', answer: 'AES-GCM 可验证密文和可选的附加认证数据。解密已有密文时，请使用发送方采用的模式。' },
         { question: 'AES 支持什么密钥长度？', answer: 'AES 支持三种密钥长度：AES-128 (16 字节), AES-192 (24 字节), 和 AES-256 (32 字节)。密钥越长安全性越高。' },
-        { question: 'AES 加密中的 IV 是什么？', answer: 'IV (初始化向量) 是与 CBC, CFB, OFB, CTR 等模式一起使用的随机值，用于确保相同的明文产生不同的密文。IV 应该是唯一的，但不需要保密。' },
+        { question: 'AES 加密中的 IV 是什么？', answer: 'CBC、CFB 和 OFB 使用 IV，CTR 使用初始计数器，GCM 使用 nonce。解密时请使用与加密时相同的值。' },
       ],
       usage: [
-        '选择 AES 密钥长度 (128, 192, 或 256 位) 和加密模式 (ECB, CBC 等)。',
-        '以十六进制格式输入您的加密密钥。',
-        '除 ECB 外的其他模式，请提供 IV (16 字节 Hex)。',
-        '输入要加密或解密的数据，然后点击相应的按钮。',
+        '点击「加载解密示例」，再点击「解密」。示例使用无填充的 AES-128-CBC。',
+        '处理自己的密文时，选择加密时的 AES 密钥长度和模式，并输入十六进制密钥。',
+        '以十六进制输入密文。CBC、CFB 和 OFB 需要 16 字节 IV，CTR 需要 16 字节初始计数器。GCM 需要 12 字节 nonce、认证标签以及原先使用的 AAD（如有）。',
+        '点击「解密」获取明文。ECB 和 CBC 使用无填充模式，输入须为完整的 16 字节块。',
+        '加密时，输入文本或十六进制明文，再点击「加密」。',
       ],
     },
     des: {
@@ -408,21 +411,21 @@ export default {
     },
     ecc: {
       title: toolTitles.ecc,
-      description: '免费在线 ECC (椭圆曲线密码学) 工具。生成 ECDSA 密钥对，使用 secp256k1, P-256, P-384 曲线签名和验证数据。适用于现代应用的强安全紧凑密钥。100% 浏览器运行。',
-      keywords: 'ECC 加密, ECDSA, 椭圆曲线, secp256k1, P-256, P-384, ECC 密钥生成器, ECDSA 签名, ECDSA 验证, 比特币密码学, 以太坊密码学, 数字签名',
+      description: '在线验证 DER 或原始格式的 ECDSA 签名。支持生成 P-256、P-384、P-521 密钥对，并在浏览器中对消息签名。',
+      keywords: 'ECC, ECDSA, 椭圆曲线, P-256, P-384, P-521, ECC 密钥生成, ECDSA 签名, ECDSA 验签, DER 签名, 数字签名',
       faqTitle: 'ECC/ECDSA 常见问题',
       usageTitle: '如何使用 ECC/ECDSA 工具',
       faqs: [
         { question: '什么是 ECC？', answer: '椭圆曲线密码学 (ECC) 是一种基于椭圆曲线代数结构的公钥加密方法。它以比 RSA 小得多的密钥尺寸提供同等的安全性。' },
-        { question: '什么是 secp256k1？', answer: 'secp256k1 是比特币和以太坊用于数字签名的椭圆曲线。它提供了安全性和性能的良好平衡。' },
+        { question: '支持验证哪些 ECDSA 签名格式？', answer: '支持十六进制的 ASN.1 DER 签名及定长 r || s 格式（IEEE P1363）。' },
         { question: '为什么选择 ECC 而不是 RSA？', answer: 'ECC 提供与 RSA 相同的安全级别，但密钥更小（256 位 ECC ≈ 3072 位 RSA），从而实现更快的操作和更少的存储/带宽需求。' },
         { question: '什么是 ECDSA？', answer: 'ECDSA (椭圆曲线数字签名算法) 是基于 ECC 的签名算法。它用于创建可验证数据真实性的数字签名。' },
       ],
       usage: [
-        '选择椭圆曲线 (secp256k1, P-256, 或 P-384)。',
-        '生成新密钥对或导入现有密钥。',
-        '签名：输入数据（或其哈希）并点击签名。',
-        '验证：输入原始数据、签名并点击验证。',
+        '在「密钥」中选择 P-256、P-384 或 P-521。',
+        '生成密钥对，或导入现有的十六进制未压缩公钥。导入密钥用于签名时，还需提供私钥。',
+        '在「签名」中输入原始消息，选择哈希算法，再点击「签名」。',
+        '在「验证」中输入原始消息和十六进制签名，选择签名时的哈希算法，再点击「验证」。',
       ],
     },
     fpe: {

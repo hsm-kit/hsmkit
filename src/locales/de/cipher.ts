@@ -3,6 +3,7 @@ import toolTitles from './toolTitles';
 // German translations - Cipher tools
 export default {
   aesControls: {
+    decryptionExample: 'Entschlüsselungsbeispiel laden',
     initialCounter: "Anfangszähler",
     aadTagError: "Geben Sie AAD hexadezimal ein und bei der Entschlüsselung ein Tag der gewählten Länge.",
     authError: "Authentifizierung fehlgeschlagen. Prüfen Sie Schlüssel, Nonce, AAD, Chiffrat und Tag.",
@@ -15,7 +16,7 @@ export default {
   },
   cipher: {
     title: 'AES-Verschlüsselung/Entschlüsselung',
-    description: 'Daten mit dem AES-Algorithmus in verschiedenen Modi verschlüsseln und entschlüsseln',
+    description: 'Ver- und entschlüsseln Sie Daten mit AES-128, AES-192 oder AES-256. Probieren Sie die CBC-Entschlüsselung mit einem Beispiel im Browser aus.',
     algorithm: 'Algorithmus',
     mode: 'Modus',
     dataInput: 'Dateneingabe',
@@ -251,7 +252,8 @@ export default {
 
   ecc: {
     title: 'ECC (ECDSA)',
-    description: 'Elliptische-Kurven-Kryptografie - Digitaler Signaturalgorithmus',
+    description: 'Erzeugen oder importieren Sie ECC-Schlüssel für P-256, P-384 und P-521. Signieren Sie Nachrichten und prüfen Sie ECDSA-Signaturen im Browser.',
+    verificationHint: 'Importieren Sie unter Schlüssel den unkomprimierten öffentlichen Schlüssel (04 || X || Y). Geben Sie Originalnachricht und DER- oder r || s-Signatur an und wählen Sie den beim Signieren verwendeten Hashalgorithmus.',
     infoTitle: 'Über ECC/ECDSA',
     infoContent1: 'Elliptische-Kurven-Kryptografie bietet starke Sicherheit bei kleineren Schlüssellängen',
     infoContent2: 'Unterstützt P-256, P-384, P-521 Kurven für digitale Signaturen',
@@ -349,21 +351,22 @@ export default {
   seo: {
     aes: {
       title: toolTitles.aes,
-      description: 'Kostenloses Online-Tool für AES-Verschlüsselung und -Entschlüsselung. Unterstützt AES-128, AES-192, AES-256 mit ECB, CBC, CFB, OFB, CTR, GCM Modi. Berechnen Sie KCV, verschlüsseln/entschlüsseln Sie Hex- oder Textdaten sicher in Ihrem Browser. 100 % clientseitig, keine Daten an Server gesendet.',
+      description: 'Ver- und entschlüsseln Sie mit AES-128, AES-192 und AES-256 im Browser. Mit CBC-Entschlüsselungsbeispiel und Unterstützung für ECB, CTR, GCM, CFB und OFB.',
       keywords: 'AES Verschlüsselung, AES Entschlüsselung, AES-128, AES-192, AES-256, AES Rechner, AES Online-Tool, AES ECB, AES CBC, AES CFB, AES OFB, AES CTR, AES GCM, AES KCV, Advanced Encryption Standard, symmetrische Verschlüsselung',
       faqTitle: 'AES Verschlüsselung FAQ',
       usageTitle: 'So verwenden Sie das AES-Tool',
       faqs: [
         { question: 'Was ist AES-Verschlüsselung?', answer: 'AES (Advanced Encryption Standard) ist eine symmetrische Blockchiffre, die zum weltweiten Standard für Verschlüsselung geworden ist. Sie verschlüsselt Daten in 128-Bit-Blöcken mit Schlüsseln von 128, 192 oder 256 Bit.' },
-        { question: 'Welchen AES-Modus sollte ich verwenden?', answer: 'Der CBC-Modus wird für die meisten Anwendungen empfohlen. Der ECB-Modus sollte für die Verschlüsselung von Daten, die größer als ein Block sind, vermieden werden, da er Muster offenbart. Der CTR-Modus eignet sich gut für Streaming-Daten.' },
+        { question: 'Welchen AES-Modus sollte ich verwenden?', answer: 'AES-GCM authentifiziert den Geheimtext und optionale Zusatzdaten. Verwenden Sie beim Entschlüsseln denselben Modus wie beim Verschlüsseln.' },
         { question: 'Welche Schlüsselgrößen unterstützt AES?', answer: 'AES unterstützt drei Schlüsselgrößen: AES-128 (16 Bytes), AES-192 (24 Bytes) und AES-256 (32 Bytes). Längere Schlüssel bieten stärkere Sicherheit.' },
-        { question: 'Was ist ein IV bei der AES-Verschlüsselung?', answer: 'IV (Initialisierungsvektor) ist ein Zufallswert, der bei Modi wie CBC, CFB, OFB und CTR verwendet wird, um sicherzustellen, dass identische Klartexte unterschiedliche Geheimtexte erzeugen. Der IV sollte eindeutig sein, muss aber nicht geheim gehalten werden.' },
+        { question: 'Was ist ein IV bei der AES-Verschlüsselung?', answer: 'CBC, CFB und OFB verwenden einen IV, CTR einen Anfangszähler und GCM eine Nonce. Geben Sie beim Entschlüsseln denselben Wert wie beim Verschlüsseln an.' },
       ],
       usage: [
-        'Wählen Sie die AES-Schlüsselgröße (128, 192 oder 256 Bit) und den Verschlüsselungsmodus (ECB, CBC, etc.).',
-        'Geben Sie Ihren Verschlüsselungsschlüssel im Hexadezimalformat ein.',
-        'Geben Sie für andere Modi als ECB einen IV (16 Bytes in Hex) an.',
-        'Geben Sie Ihre zu verschlüsselnden oder entschlüsselnden Daten ein und klicken Sie auf die entsprechende Schaltfläche.',
+        'Laden Sie das Entschlüsselungsbeispiel und klicken Sie auf Entschlüsseln. Das Beispiel nutzt AES-128-CBC ohne Padding.',
+        'Wählen Sie für eigene Daten die ursprüngliche AES-Schlüsselgröße und Betriebsart. Geben Sie den Schlüssel in Hex ein.',
+        'Geben Sie den Geheimtext in Hex ein. CBC, CFB und OFB brauchen einen 16-Byte-IV, CTR einen 16-Byte-Anfangszähler. GCM benötigt eine 12-Byte-Nonce, den Authentifizierungstag und gegebenenfalls die ursprünglichen Zusatzdaten (AAD).',
+        'Klicken Sie auf Entschlüsseln. ECB und CBC benötigen vollständige 16-Byte-Blöcke und verwenden kein Padding.',
+        'Geben Sie zum Verschlüsseln den Klartext als Text oder Hex ein und klicken Sie auf Verschlüsseln.',
       ],
     },
     des: {
@@ -408,21 +411,21 @@ export default {
     },
     ecc: {
       title: toolTitles.ecc,
-      description: 'Kostenloses Online-ECC-Tool (Elliptische-Kurven-Kryptografie). Generieren Sie ECDSA-Schlüsselpaare, signieren und verifizieren Sie Daten mit secp256k1, P-256, P-384 Kurven. Kompakte Schlüssel mit starker Sicherheit für moderne Anwendungen. 100 % browserbasiert.',
-      keywords: 'ECC Verschlüsselung, ECDSA, Elliptische Kurve, secp256k1, P-256, P-384, ECC Schlüsselgenerator, ECDSA Signierung, ECDSA Verifizierung, Bitcoin Kryptografie, Ethereum Kryptografie, digitale Signatur',
+      description: 'Prüfen Sie ECDSA-Signaturen im DER- oder r || s-Format online. Erzeugen Sie Schlüssel für P-256, P-384 oder P-521 und signieren Sie Nachrichten.',
+      keywords: 'ECC, ECDSA, elliptische Kurve, P-256, P-384, P-521, ECC-Schlüssel, ECDSA-Signatur, ECDSA-Signaturprüfung, DER-Signatur, digitale Signatur',
       faqTitle: 'ECC/ECDSA FAQ',
       usageTitle: 'So verwenden Sie das ECC/ECDSA-Tool',
       faqs: [
         { question: 'Was ist ECC?', answer: 'Elliptische-Kurven-Kryptografie (ECC) ist ein Ansatz zur Public-Key-Kryptografie, der auf der algebraischen Struktur elliptischer Kurven basiert. Sie bietet bei viel kleineren Schlüsselgrößen eine gleichwertige Sicherheit wie RSA.' },
-        { question: 'Was ist secp256k1?', answer: 'secp256k1 ist die elliptische Kurve, die von Bitcoin und Ethereum für ihre digitalen Signaturen verwendet wird. Sie bietet eine gute Balance zwischen Sicherheit und Leistung.' },
+        { question: 'Welche ECDSA-Signaturformate lassen sich prüfen?', answer: 'Geben Sie die Signatur in Hex ein. Unterstützt werden ASN.1 DER und r || s mit fester Länge (IEEE P1363).' },
         { question: 'Warum ECC statt RSA verwenden?', answer: 'ECC bietet das gleiche Sicherheitsniveau wie RSA bei viel kleineren Schlüsseln (256-Bit ECC ≈ 3072-Bit RSA), was zu schnelleren Operationen und geringerem Speicher-/Bandbreitenbedarf führt.' },
         { question: 'Was ist ECDSA?', answer: 'ECDSA (Elliptic Curve Digital Signature Algorithm) ist der auf ECC basierende Signaturalgorithmus. Er wird verwendet, um digitale Signaturen zu erstellen, die die Authentizität von Daten verifizieren können.' },
       ],
       usage: [
-        'Wählen Sie die elliptische Kurve (secp256k1, P-256 oder P-384).',
-        'Generieren Sie ein neues Schlüsselpaar oder importieren Sie vorhandene Schlüssel.',
-        'Zum Signieren: Daten (oder deren Hash) eingeben und auf Signieren klicken.',
-        'Zur Verifizierung: Originaldaten und Signatur eingeben und auf Verifizieren klicken.',
+        'Wählen Sie im Schlüssel-Tab P-256, P-384 oder P-521.',
+        'Erzeugen Sie ein Schlüsselpaar oder importieren Sie einen unkomprimierten öffentlichen Schlüssel in Hex. Zum Signieren mit importierten Schlüsseln ist auch der private Schlüssel erforderlich.',
+        'Geben Sie im Signatur-Tab die Originalnachricht ein, wählen Sie den Hashalgorithmus und signieren Sie.',
+        'Geben Sie zur Prüfung Originalnachricht und Hex-Signatur ein und wählen Sie den ursprünglichen Hashalgorithmus. Klicken Sie dann auf Verifizieren.',
       ],
     },
     fpe: {
