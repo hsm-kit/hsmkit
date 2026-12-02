@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { FPETool } from '../../components/cipher';
+import FPETool from '../../components/cipher/FPETool';
 
 export default createToolPage(FPETool, {
   seoKey: 'fpe',

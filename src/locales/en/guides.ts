@@ -1,14 +1,17 @@
+import common from './common';
+import { guideLinks } from './menu';
+
 // English translations - Guides section
 export default {
   guides: {
     // Page title and hero section
-    title: 'Security Knowledge Base',
+    title: guideLinks.title,
     subtitle: 'In-depth guides on cryptography, payment security, and HSM management.',
     heroTagline: 'Master the concepts behind the tools.',
     searchPlaceholder: 'Search guides, algorithms, or concepts...',
     
     // Header button
-    exploreTools: 'Explore Tools',
+    exploreTools: guideLinks.exploreTools,
     
     // Category filters
     categories: {
@@ -38,7 +41,7 @@ export default {
     noSearchResults: 'No guides found for "{term}". Try searching for \'AES\' or \'Key\'.',
     
     // Article page
-    onThisPage: 'On this page',
+    onThisPage: common.common.onThisPage,
     relatedTool: 'Related Tool',
     openTool: 'Open Tool',
     needToCalculate: 'Need to calculate this now?',

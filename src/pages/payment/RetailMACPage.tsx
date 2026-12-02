@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { RetailMACTool } from '../../components/payment';
+import RetailMACTool from '../../components/payment/RetailMACTool';
 
 export default createToolPage(RetailMACTool, {
   seoKey: 'retailMac',

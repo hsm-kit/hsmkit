@@ -1,8 +1,8 @@
-ISO 8583 是金融交易消息的国际标准——每次您在 ATM 或 POS 终端刷卡，都会生成一条 ISO 8583 消息。本文解释该格式及如何解析它。
+ISO 8583 是金融交易报文的国际标准——每次您在 ATM 或 POS 终端刷卡，都会生成一条 ISO 8583 报文。本文解释该格式及如何解析它。
 
 ## 什么是 ISO 8583？
 
-ISO 8583 定义了以下各方之间电子金融交易消息的格式：
+ISO 8583 定义了以下各方之间电子金融交易报文的格式：
 - ATM 与银行
 - POS 终端与收单机构
 - 收单机构与卡组织（Visa、Mastercard）
@@ -12,7 +12,7 @@ ISO 8583 定义了以下各方之间电子金融交易消息的格式：
 
 ## 消息结构
 
-ISO 8583 消息由以下部分组成：
+ISO 8583 报文由以下部分组成：
 
 ```
 [MTI] [位图] [数据元素]
@@ -112,7 +112,7 @@ PIN 块格式（通常为 ISO 9564 格式 0）将 PIN 与 PAN 结合。详见 [P
 
 AS2805 是基于 ISO 8583 的澳大利亚标准，在字段定义和 MAC 计算上有一些差异。
 
-使用 [AS2805 消息解析器](/payments-as2805) 进行 AS2805 专用解析。
+使用 [AS2805 报文解析器](/payments-as2805) 进行 AS2805 专用解析。
 
 ## ATM NDC 和 Wincor 协议
 
@@ -121,11 +121,11 @@ ATM 通常使用厂商专有协议：
 - **NCR NDC**：NCR ATM 使用
 - **Wincor/Diebold**：Wincor Nixdorf ATM 使用
 
-这些是封装 ISO 8583 消息的更高层协议。[消息解析器](/message-parser) 支持 NDC 和 Wincor 格式。
+这些是封装 ISO 8583 报文的更高层协议。[报文解析器](/message-parser) 支持 NDC 和 Wincor 格式。
 
 ## 实践：解析一条交易消息
 
-给定原始 ISO 8583 消息：
+给定原始 ISO 8583 报文：
 ```
 0200F230040102C000000000000000001600412345678901234500000000010000...
 ```
@@ -140,7 +140,7 @@ ATM 通常使用厂商专有协议：
 ## 在线工具
 
 - [ISO 8583 位图解析器](/payments-bitmap) —— 解码任何 ISO 8583 位图
-- [AS2805 消息解析器](/payments-as2805) —— 解析 AS2805 消息
-- [消息解析器](/message-parser) —— 解析 ATM NDC 和 Wincor 消息
+- [AS2805 报文解析器](/payments-as2805) —— 解析 AS2805 消息
+- [报文解析器](/message-parser) —— 解析 ATM NDC 和 Wincor 消息
 - [PIN 块工具](/payments-pin-blocks-general) —— 编码/解码 PIN 块（字段 52）
 - [HMAC 计算器](/payments-mac-hmac) —— 计算 MAC 值（字段 64/128）

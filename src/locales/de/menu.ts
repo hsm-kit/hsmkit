@@ -1,6 +1,13 @@
 // German translations - Menu
+export const guideLinks = {
+  title: 'Sicherheits-Wissensdatenbank',
+  exploreTools: 'Tools erkunden',
+};
+
 export default {
   menu: {
+    guides: guideLinks.title,
+    exploreTools: guideLinks.exploreTools,
     keyGenerator: 'Schlüsselgenerator',
     tr31: 'TR-31',
     kcv: 'KCV-Rechner',
@@ -36,6 +43,7 @@ export default {
     // Payments 菜单
     payments: 'Zahlungen',
     as2805: 'AS2805',
+    emvTlv: 'EMV-TLV-Decoder',
     bitmap: 'Bitmap',
     cardValidation: 'Kartenprüfung',
     cvvs: 'CVVs',

@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { HMACTool } from '../../components/payment';
+import HMACTool from '../../components/payment/HMACTool';
 
 export default createToolPage(HMACTool, {
   seoKey: 'hmac',

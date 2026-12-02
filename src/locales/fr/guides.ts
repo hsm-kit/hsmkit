@@ -1,8 +1,11 @@
+import common from './common';
+import { guideLinks } from './menu';
+
 // French translations - Guides section
 export default {
   guides: {
     // Page title and hero section
-    title: 'Base de Connaissances Sécurité',
+    title: guideLinks.title,
     subtitle: 'Guides approfondis sur la cryptographie, la sécurité des paiements et la gestion HSM.',
     heroTagline: 'Maîtrisez les concepts derrière les outils.',
     
@@ -32,12 +35,12 @@ export default {
     lastUpdated: 'Dernière mise à jour',
     noArticles: 'Aucun article trouvé.',
     searchPlaceholder: 'Rechercher des guides...',
-    exploreTools: 'Explorer les outils',
+    exploreTools: guideLinks.exploreTools,
     noSearchResults: 'Aucun résultat de recherche',
     readNext: 'Lire la suite',
     
     // Article page
-    onThisPage: 'Sur cette page',
+    onThisPage: common.common.onThisPage,
     relatedTool: 'Outil Associé',
     openTool: 'Ouvrir l\'Outil',
     needToCalculate: 'Besoin de calculer maintenant?',

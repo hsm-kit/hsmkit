@@ -1,0 +1,30 @@
+name: Check deployed pages
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      origin:
+        description: Deployment origin to check
+        default: https://hsmkit.com
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment_status.environment_url != '')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+      - run: npm run test:deployed -- "$DEPLOYMENT_ORIGIN"
+        env:
+          DEPLOYMENT_ORIGIN: ${{ inputs.origin || github.event.deployment_status.environment_url }}

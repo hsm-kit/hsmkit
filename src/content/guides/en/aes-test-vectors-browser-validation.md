@@ -15,6 +15,8 @@ These are published NIST values, not randomly generated examples. HSM Kit's cont
 | `fips-197-aes-256-ecb` | AES-256 | ECB | 16 bytes | FIPS 197 Appendix C.3 |
 | `sp800-38a-aes-128-cbc` | AES-128 | CBC | 64 bytes | SP 800-38A F.2.1 |
 
+Use **Run all** in the [AES tool](/aes-encryption/) to compare the expected and actual output. Select a vector to populate the form.
+
 All vectors use raw hexadecimal bytes and **no padding**. That detail is essential: many libraries apply PKCS#7 by default and therefore produce an additional ciphertext block.
 
 ## Quick AES-128 Check
@@ -47,10 +49,10 @@ The JSON file contains the 64-byte plaintext and ciphertext. A one-bit change to
 
 HSM Kit's automated test suite performs two independent checks:
 
-1. Every vector is encrypted with CryptoJS using explicit `NoPadding` and the specified mode.
+1. The AES tool's `NoPadding` calculation encrypts and decrypts every vector in its specified mode. Tests compare the entire ciphertext and plaintext with the published values.
 2. The AES-CBC vector is encrypted again with the browser-compatible Web Crypto API. Web Crypto always applies CBC padding, so the test verifies the four NIST blocks as an exact ciphertext prefix and separately asserts the additional 16-byte padding block.
 
-The expected ciphertext is not calculated at page-render time. It is stored in the public dataset and compared byte for byte during tests. A build fails if the CryptoJS result or the Web Crypto NIST prefix differs.
+The public dataset supplies the expected values. The test suite fails if the tool's complete output or the Web Crypto NIST prefix differs.
 
 ## Why Results Commonly Differ
 

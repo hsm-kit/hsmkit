@@ -1,0 +1,40 @@
+const emv = {
+  emv: {
+    input: "TLV 16진수 데이터",
+    placeholder: "TLV 또는 ISO 8583 DE55 필드 값을 붙여넣으세요",
+    tagTree: "태그 트리",
+    tagOffset: "태그 오프셋",
+    valueOffset: "값 오프셋",
+    paddingOnly: "입력에 패딩 바이트만 있습니다",
+    parseFailed: "TLV 데이터를 분석할 수 없습니다.",
+    errors: {
+      invalidHex: "바이트 위치 {{offset}}의 EMV TLV 16진수 데이터가 잘못되었습니다",
+      incompleteByte: "바이트 위치 {{offset}}의 16진수 바이트가 불완전합니다",
+      nesting: "바이트 위치 {{offset}}에서 EMV TLV 중첩이 16단계를 초과합니다",
+      invalidTag: "바이트 위치 {{offset}}의 EMV 태그가 잘못되었습니다",
+      missingLength: "바이트 위치 {{offset}}에 태그 {{tag}}의 길이가 없습니다",
+      invalidLength: "바이트 위치 {{offset}}의 태그 {{tag}} 길이가 잘못되었습니다",
+      truncatedTag: "태그 {{tag}}가 바이트 위치 {{offset}}에서 잘렸습니다",
+    },
+    tags: {
+      "50": "애플리케이션 라벨",
+      "57": "트랙 2 등가 데이터",
+      "5A": "애플리케이션 PAN",
+      "82": "애플리케이션 교환 프로필",
+      "84": "전용 파일 이름",
+      "95": "단말기 검증 결과",
+      "9A": "거래 날짜",
+      "9C": "거래 유형",
+      "5F2A": "거래 통화 코드",
+      "9F02": "승인 금액",
+      "9F03": "기타 금액",
+      "9F10": "발급사 애플리케이션 데이터",
+      "9F26": "애플리케이션 암호문",
+      "9F27": "암호문 정보 데이터",
+      "9F36": "애플리케이션 거래 카운터",
+      "9F37": "예측 불가능한 수",
+    },
+  },
+};
+
+export default emv;

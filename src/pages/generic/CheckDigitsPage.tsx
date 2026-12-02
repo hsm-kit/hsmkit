@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { CheckDigitsTool } from '../../components/generic';
+import CheckDigitsTool from '../../components/generic/CheckDigitsTool';
 
 export default createToolPage(CheckDigitsTool, {
   seoKey: 'checkDigits',

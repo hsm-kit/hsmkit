@@ -5,11 +5,12 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '../hooks/useLanguage';
 import { useTheme } from '../hooks/useTheme';
 import { SEO } from '../components/common/SEO';
+import { prefixPagePath } from '../utils/pagePath';
 
 const { Title, Paragraph } = Typography;
 
 const NotFoundPage: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { isDark } = useTheme();
 
   return (
@@ -48,7 +49,7 @@ const NotFoundPage: React.FC = () => {
         }}>
           {t.common?.notFound?.description || 'The page you are looking for does not exist or has been moved.'}
         </Paragraph>
-        <Link to="/">
+        <Link to={prefixPagePath('/', language)}>
           <Button type="primary" size="large" icon={<HomeOutlined />}>
             {t.common.home || 'Home'}
           </Button>

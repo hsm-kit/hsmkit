@@ -286,6 +286,25 @@ body.dark-mode .ant-input-textarea textarea::placeholder {
   margin-top: 0 !important;
 }
 
+.tool-page-faq summary {
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tool-page-faq summary:hover {
+  background: var(--surface-muted);
+}
+
+.tool-page-faq details > p {
+  margin: 0;
+  padding: 0 12px 12px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+
 .related-guide-row {
   display: flex;
   align-items: center;
@@ -595,6 +614,7 @@ body.dark-mode .header-language-popup {
   color: var(--text-primary);
   font: inherit;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -1769,4 +1789,8 @@ a:focus-visible .ant-card {
 
 body.dark-mode a:focus-visible .ant-card {
   outline-color: #4096ff;
+}
+
+[data-guide-card][hidden] {
+  display: none !important;
 }

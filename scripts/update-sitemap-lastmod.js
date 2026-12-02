@@ -42,9 +42,28 @@ async function main() {
   const categories = JSON.parse(
     await fs.readFile(path.resolve(process.cwd(), 'src/data/guides/categories.json'), 'utf8')
   );
-  const localizedTools = JSON.parse(
-    await fs.readFile(path.resolve(process.cwd(), 'src/data/localized-tools.json'), 'utf8')
+  const { tools: toolCatalog } = JSON.parse(
+    await fs.readFile(path.resolve(process.cwd(), 'src/data/tool-catalog.json'), 'utf8')
   );
+  const { englishOnlyPaths, htmlLanguages, localizedStaticPaths } = JSON.parse(
+    await fs.readFile(path.resolve(process.cwd(), 'src/data/page-languages.json'), 'utf8')
+  );
+  const localizedPaths = [...localizedStaticPaths, ...toolCatalog.map(tool => tool.path)];
+  const toolUrls = new Set();
+  const pageAlternates = new Map();
+  for (const basePath of localizedPaths) {
+    const variants = Object.keys(htmlLanguages).map(language => ({
+      language,
+      url: `https://hsmkit.com${language === 'en' ? '' : `/${language}`}${basePath}`,
+    }));
+    const alternates = [...variants, { language: 'x-default', url: `https://hsmkit.com${basePath}` }]
+      .map(({ language, url }) => `    <xhtml:link rel="alternate" hreflang="${language}" href="${url}" />`)
+      .join('\n');
+    for (const { url } of variants) {
+      pageAlternates.set(url, alternates);
+      if (!localizedStaticPaths.includes(basePath)) toolUrls.add(url);
+    }
+  }
 
   const guideLastModified = new Map();
   const guideEntries = [];
@@ -88,13 +107,17 @@ async function main() {
     ? normalizedXml.replace('</urlset>', `\n${missingGuideBlocks}\n</urlset>`)
     : normalizedXml;
 
-  const authorityEntries = [
-    { url: 'https://hsmkit.com/about/', priority: '0.6' },
-    { url: 'https://hsmkit.com/editorial-policy/', priority: '0.6' },
-    { url: 'https://hsmkit.com/authors/editorial-team/', priority: '0.6' },
-  ];
+  const authorityEntries = englishOnlyPaths.map(url => ({
+    url: `https://hsmkit.com${url}`,
+    priority: '0.6',
+  }));
   const currentUrls = new Set([...sitemapWithGuides.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]));
   const additionalBlocks = [
+    ...[...pageAlternates.keys()].filter(url => !currentUrls.has(url)).map(url => `  <url>
+    <loc>${url}</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>`),
     ...authorityEntries
       .filter(entry => !currentUrls.has(entry.url))
       .map(entry => `  <url>
@@ -103,37 +126,9 @@ async function main() {
     <changefreq>monthly</changefreq>
     <priority>${entry.priority}</priority>
   </url>`),
-    ...localizedTools
-      .map(tool => ({
-        ...tool,
-        englishUrl: `https://hsmkit.com${tool.englishPath}/`,
-        chineseUrl: `https://hsmkit.com${tool.chinesePath}/`,
-      }))
-      .filter(tool => !currentUrls.has(tool.chineseUrl))
-      .map(tool => `  <url>
-    <loc>${tool.chineseUrl}</loc>
-    <lastmod>2026-09-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="${tool.englishUrl}" />
-    <xhtml:link rel="alternate" hreflang="zh" href="${tool.chineseUrl}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${tool.englishUrl}" />
-  </url>`),
   ];
   if (additionalBlocks.length > 0) {
     sitemapWithGuides = sitemapWithGuides.replace('</urlset>', `\n${additionalBlocks.join('\n')}\n</urlset>`);
-  }
-
-  for (const tool of localizedTools) {
-    const englishUrl = `https://hsmkit.com${tool.englishPath}/`;
-    const chineseUrl = `https://hsmkit.com${tool.chinesePath}/`;
-    sitemapWithGuides = sitemapWithGuides.replace(/<url>[\s\S]*?<\/url>/g, block => {
-      if (!block.includes(`<loc>${englishUrl}</loc>`) || block.includes('hreflang="zh"')) return block;
-      return block.replace('</url>', `    <xhtml:link rel="alternate" hreflang="en" href="${englishUrl}" />
-    <xhtml:link rel="alternate" hreflang="zh" href="${chineseUrl}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${englishUrl}" />
-  </url>`);
-    });
   }
 
   const matches = [...sitemapWithGuides.matchAll(/<lastmod>[^<]*<\/lastmod>/g)];
@@ -144,16 +139,17 @@ async function main() {
   let updatedCount = 0;
   const updated = sitemapWithGuides.replace(/<url>[\s\S]*?<\/url>/g, (urlBlock) => {
     const url = urlBlock.match(/<loc>([^<]+)<\/loc>/)?.[1];
-    const isToolUrl = Boolean(url
-      && url.startsWith('https://hsmkit.com/')
-      && url !== 'https://hsmkit.com/'
-      && !url.includes('/guides/')
-      && !url.includes('/zh/guides/')
-      && !/(?:privacy-policy|terms-of-service|disclaimer)$/.test(url));
-    const lastmodDate = dateArg ?? guideLastModified.get(url) ?? (isToolUrl ? toolsDateArg : undefined);
+    const alternates = pageAlternates.get(url);
+    if (alternates) {
+      urlBlock = urlBlock.replace(/^[ \t]*<xhtml:link\b[^>]*\bhreflang="[^"]+"[^>]*\/>\n/gm, '')
+        .replace(/  <\/url>$/, `${alternates}\n  </url>`);
+    }
+    const lastmodDate = dateArg ?? guideLastModified.get(url) ?? (toolUrls.has(url) ? toolsDateArg : undefined);
     if (!lastmodDate) return urlBlock;
     updatedCount += 1;
-    return urlBlock.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${lastmodDate}</lastmod>`);
+    return urlBlock.includes('<lastmod>')
+      ? urlBlock.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${lastmodDate}</lastmod>`)
+      : urlBlock.replace('</loc>', `</loc>\n    <lastmod>${lastmodDate}</lastmod>`);
   });
   await fs.writeFile(sitemapPath, updated, 'utf8');
 

@@ -6,7 +6,7 @@ Use HSM Kit for educational work, interoperability testing, and non-production t
 
 ## Machine-Readable Resources
 
-- [Tool directory](https://hsmkit.com/ai/tools.json): Structured catalog of all 44 tools.
+- [Tool directory](https://hsmkit.com/ai/tools.json): Structured catalog of all 45 tools.
 - [XML sitemap](https://hsmkit.com/sitemap.xml): Canonical public pages and guides.
 - [English guides](https://hsmkit.com/guides/): Technical knowledge base with standards references.
 - [Chinese guides](https://hsmkit.com/zh/guides/): Chinese technical knowledge base.
@@ -38,7 +38,7 @@ Each guide article also has a Markdown representation at its canonical URL follo
 - [Check Digit Calculator](https://hsmkit.com/check-digits/): Calculate and validate Luhn, Mod 10, Mod 9, and related check digits.
 - [Base64 Encoder and Decoder](https://hsmkit.com/base64/): Encode and decode Base64 text and hexadecimal data.
 - [Base94 Encoder and Decoder](https://hsmkit.com/base94/): Encode and decode compact Base94 values.
-- [Message Parser](https://hsmkit.com/message-parser/): Parse structured payment and ISO 8583 test messages.
+- [Message Parser](https://hsmkit.com/message-parser/): Parse structured payment messages and build or compare ISO 8583 test messages.
 - [RSA DER Public Key Decoder](https://hsmkit.com/rsa-der-public-key/): Decode RSA public keys in DER and PEM formats.
 - [UUID Generator](https://hsmkit.com/uuid/): Generate and inspect UUID values.
 
@@ -55,11 +55,12 @@ Each guide article also has a Markdown representation at its canonical URL follo
 
 ## Payment Tools
 
-- [AS 2805 Message Tool](https://hsmkit.com/payments-as2805/): Parse and inspect AS 2805 payment messages.
+- [AS 2805 Message Tool](https://hsmkit.com/payments-as2805/): Calculate TDES-CBC MAC and HMAC-SHA256 locally.
 - [ISO 8583 Bitmap](https://hsmkit.com/payments-bitmap/): Create and decode ISO 8583 primary, secondary, and tertiary bitmaps.
-- [CVV and CVC Calculator](https://hsmkit.com/payments-card-validation-cvvs/): Calculate CVV, CVV2, iCVV, and related card verification values for tests.
+- [EMV TLV Decoder](https://hsmkit.com/emv-tlv/): Inspect EMV TLV or ISO 8583 DE55 data in a tag tree with byte offsets.
+- [CVV and CVC Calculator](https://hsmkit.com/payments-card-validation-cvvs/): Calculate and validate CVV, CVV2, and iCVV.
 - [American Express CSC](https://hsmkit.com/payments-card-validation-amex-cscs/): Calculate American Express CSC variants for test data.
-- [Mastercard Dynamic CVC3](https://hsmkit.com/payments-card-validation-mastercard-cvc3/): Calculate Mastercard dynamic CVC3 values for test data.
+- [Mastercard Dynamic CVC3](https://hsmkit.com/payments-card-validation-mastercard-cvc3/): CVC3 calculation and validation are temporarily unavailable.
 - [TDES DUKPT](https://hsmkit.com/payments-dukpt-iso9797/): Derive TDES DUKPT keys and process test transactions.
 - [AES DUKPT](https://hsmkit.com/payments-dukpt-aes/): Derive AES DUKPT keys for test transactions.
 - [ISO 9797-1 MAC](https://hsmkit.com/payments-mac-iso9797-1/): Calculate ISO/IEC 9797-1 message authentication codes.
@@ -73,7 +74,7 @@ Each guide article also has a Markdown representation at its canonical URL follo
 - [AES PIN Block Format 4](https://hsmkit.com/payments-pin-blocks-aes/): Encode and decode ISO 9564-1 format 4 AES PIN blocks.
 - [IBM 3624 PIN Offset](https://hsmkit.com/payments-pin-offset/): Calculate and verify IBM 3624 PIN offsets for test data.
 - [Visa PIN Verification Value](https://hsmkit.com/payments-pin-pvv/): Calculate and verify Visa PVV values for test data.
-- [Visa Certificate Validation](https://hsmkit.com/payments-visa-certificates/): Inspect and validate Visa payment certificate test data.
+- [Visa Certificate Format Check](https://hsmkit.com/payments-visa-certificates/): Check the hexadecimal encoding and minimum length of Visa issuer certificate data.
 - [ZKA Key Derivation](https://hsmkit.com/payments-zka/): Derive keys used by German ZKA payment systems for testing.
 
 ## Technical Guides

@@ -1,20 +1,45 @@
 import React, { useState } from 'react';
 import { Card, Button, Segmented, message, Divider, Typography, Input } from 'antd';
-import { LockOutlined, UnlockOutlined, CopyOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { LockOutlined, UnlockOutlined, CopyOutlined } from '@ant-design/icons';
 import { CollapsibleInfo, ErrorCard, ExampleButton, FieldLabel } from '../common';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useTheme } from '../../hooks/useTheme';
 import CryptoJS from 'crypto-js';
-import { webCryptoAesEncrypt, isWebCryptoAvailable } from '../../utils/webCrypto';
+import { aesWebCrypto, aesWithoutPadding, type AesMode } from '../../utils/aes';
 import { cmacAES } from '../../utils/crypto';
-import { cleanHex, isValidHex, hexToWordArray, asciiToWordArray, getCryptoMode } from '../../utils/hex';
+import { cleanHex, isValidHex } from '../../utils/hex';
+import { hexToWordArray, asciiToWordArray } from '../../utils/cryptoHex';
 import { examples } from '../../data/examples';
+import { arrayBufferToHex, hexToArrayBuffer, stringToArrayBuffer } from '../../utils/webCrypto';
+import { VectorChecks, type VectorCheck } from '../common/VectorChecks';
+import { readVectorChoice, readVectorHex } from '../../utils/toolVectors';
+import vectorUrl from '/test-vectors/aes.json?url';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
 type AESAlgorithm = 'AES-128' | 'AES-192' | 'AES-256';
-type AESMode = 'ECB' | 'CBC' | 'CFB' | 'OFB' | 'KCV';
+type AESMode = AesMode | 'GCM' | 'CTR' | 'KCV';
+
+interface AesVector {
+  id: string;
+  algorithm: AESAlgorithm;
+  mode: AesMode | 'CTR' | 'GCM';
+  keyHex: string;
+  plaintextHex: string;
+  ciphertextHex: string;
+  ivHex?: string;
+  aadHex?: string;
+  tagHex?: string;
+}
+
+const webCryptoVectors: AesVector[] = [
+  { id: 'sp800-38a-aes-128-ctr', algorithm: 'AES-128', mode: 'CTR', keyHex: '2B7E151628AED2A6ABF7158809CF4F3C',
+    ivHex: 'F0F1F2F3F4F5F6F7F8F9FAFBFCFDFEFF', plaintextHex: '6BC1BEE22E409F96E93D7E117393172A',
+    ciphertextHex: '874D6191B620E3261BEF6864990DB6CE' },
+  { id: 'aes-128-gcm-zero-block', algorithm: 'AES-128', mode: 'GCM', keyHex: '00'.repeat(16), ivHex: '00'.repeat(12),
+    plaintextHex: '00'.repeat(16), ciphertextHex: '0388DACE60B6A392F328C2B971B2FE78', tagHex: 'AB6E47D42CEC13BDF53A67B21257BDDF' },
+];
 type InputType = 'ASCII' | 'Hex';
 
 // KCV 结果类型
@@ -33,19 +58,25 @@ const CipherTool: React.FC = () => {
   const [key, setKey] = useState('');
   const [data, setData] = useState('');
   const [iv, setIv] = useState('');
+  const [aad, setAad] = useState('');
+  const [tag, setTag] = useState('');
+  const [tagBits, setTagBits] = useState(128);
+  const [outputTag, setOutputTag] = useState('');
+  const [pending, setPending] = useState(false);
   const [result, setResult] = useState('');
   const [kcvResult, setKcvResult] = useState<KCVResult | null>(null);
   const [error, setError] = useState('');
   const [lastOperation, setLastOperation] = useState<'encrypt' | 'decrypt' | 'kcv' | null>(null);
-
-  const [useWebCrypto] = useState(true);
-  const [isProcessing, setIsProcessing] = useState(false);
 
   // 是否需要 IV（ECB 和 KCV 模式不需要）
   const needsIv = mode !== 'ECB' && mode !== 'KCV';
   
   // KCV 模式下禁用 Data 输入
   const isKcvMode = mode === 'KCV';
+  const isGcm = mode === 'GCM';
+  const isWebCryptoMode = isGcm || mode === 'CTR';
+  const ivLabel = isGcm ? 'Nonce' : mode === 'CTR' ? t.aesControls.initialCounter : 'IV';
+  const expectedIvLength = isGcm ? 12 : 16;
 
   // 获取期望的密钥长度（字节数）
   const getExpectedKeyLength = (): number => {
@@ -57,11 +88,8 @@ const CipherTool: React.FC = () => {
     }
   };
 
-  // 获取 IV 长度（AES 块大小固定为 16 字节）
-  const getExpectedIvLength = (): number => 16;
-
   // 验证输入
-  const validateInputs = (forKcv: boolean = false): boolean => {
+  const validateKey = (): boolean => {
     setError('');
     
     // 验证密钥
@@ -79,69 +107,29 @@ const CipherTool: React.FC = () => {
       return false;
     }
 
-    // KCV 模式不需要验证数据
-    if (forKcv) {
-      return true;
-    }
-
-    // 验证数据
-    if (!data.trim()) {
-      setError(t.cipher?.errorDataRequired || 'Data is required');
-      return false;
-    }
-    
-    if (inputType === 'Hex') {
-      const cleanData = cleanHex(data);
-      if (!isValidHex(cleanData)) {
-        setError(t.cipher?.errorInvalidDataHex || 'Data must be valid hexadecimal');
-        return false;
-      }
-      // 检查数据长度是否是 16 字节的倍数
-      if (cleanData.length / 2 % 16 !== 0) {
-        setError(t.cipher?.errorDataLength || 'Data length must be multiple of 16 bytes (current: ' + (cleanData.length / 2) + ' bytes)');
-        return false;
-      }
-    }
-
-    // 验证 IV（CBC/CFB/OFB 模式需要）
-    if (needsIv) {
-      const cleanIv = cleanHex(iv);
-      if (!isValidHex(cleanIv)) {
-        setError(t.cipher?.errorInvalidIvHex || 'IV must be valid hexadecimal');
-        return false;
-      }
-      if (cleanIv.length / 2 !== getExpectedIvLength()) {
-        setError((t.cipher?.errorIvLength || 'IV length must be {length} bytes')
-          .replace('{length}', getExpectedIvLength().toString()));
-        return false;
-      }
-    }
-
     return true;
   };
 
-  // 🚀 使用 Web Crypto API 加密（硬件加速）
-  const encryptWithWebCrypto = async (keyHex: string, dataHex: string, ivHex: string, cipherMode: AESMode): Promise<string | null> => {
-    if (!isWebCryptoAvailable() || !useWebCrypto) return null;
-    
-    // Web Crypto 支持的模式映射 (ECB 不支持)
-    const webCryptoModes: Record<string, 'AES-CBC' | 'AES-CTR' | 'AES-GCM'> = {
-      'CBC': 'AES-CBC',
-    };
-    
-    const webMode = webCryptoModes[cipherMode];
-    if (!webMode) return null;
-    
-    try {
-      return await webCryptoAesEncrypt(webMode, keyHex, dataHex, ivHex);
-    } catch {
-      return null;
+  const validateIv = (): boolean => {
+    if (!needsIv) return true;
+    const cleanIv = cleanHex(iv);
+    if (!isValidHex(cleanIv)) {
+      setError(t.cipher?.errorInvalidIvHex || 'IV must be valid hexadecimal');
+      return false;
     }
+    if (cleanIv.length / 2 !== expectedIvLength) {
+      setError((t.cipher?.errorIvLength || 'IV length must be {length} bytes')
+        .replace('{length}', expectedIvLength.toString()));
+      return false;
+    }
+    return true;
   };
 
   // 计算 KCV（三种方式）
   const handleCalculateKcv = () => {
-    if (!validateInputs(true)) return;
+    setResult('');
+    setKcvResult(null);
+    if (!validateKey()) return;
 
     try {
       const cleanKey = cleanHex(key);
@@ -164,120 +152,131 @@ const CipherTool: React.FC = () => {
       const kcvAes = encryptedAes.ciphertext.toString().toUpperCase().substring(0, 6);
 
       setKcvResult({ sha256: kcvSha256, cmac: kcvCmac, aes: kcvAes });
-      setResult('');
       setLastOperation('kcv');
     } catch (err) {
       setError((t.cipher?.errorKcvCalculation || 'KCV calculation failed') + ': ' + (err instanceof Error ? err.message : 'Unknown error'));
     }
   };
 
-  // 加密
-  const handleEncrypt = async () => {
-    if (isKcvMode) {
-      handleCalculateKcv();
+  const runCipher = async (operation: 'encrypt' | 'decrypt') => {
+    if (pending) return;
+    setResult('');
+    setOutputTag('');
+    setLastOperation(null);
+    setKcvResult(null);
+    if (mode === 'KCV' || !validateKey()) return;
+    if (!isWebCryptoMode && !data.trim()) {
+      setError(t.cipher?.errorDataRequired || 'Data is required');
       return;
     }
-    
-    if (!validateInputs()) return;
 
-    setIsProcessing(true);
-    try {
-      const cleanKey = cleanHex(key);
-      const keyWordArray = hexToWordArray(cleanKey);
-      
-      let dataWordArray: CryptoJS.lib.WordArray;
-      let dataHex: string;
-      if (inputType === 'Hex') {
-        dataHex = cleanHex(data);
-        dataWordArray = hexToWordArray(dataHex);
-      } else {
-        dataWordArray = asciiToWordArray(data);
-        dataHex = dataWordArray.toString(CryptoJS.enc.Hex);
+    const hexInput = inputType === 'Hex' || operation === 'decrypt';
+    if (hexInput && !isValidHex(cleanHex(data))) {
+      setError(inputType === 'Hex'
+        ? (t.cipher?.errorInvalidDataHex || 'Data must be valid hexadecimal')
+        : (t.cipher?.errorInvalidCiphertext || 'Ciphertext must be valid hexadecimal'));
+      return;
+    }
+
+    if (!validateIv()) return;
+    if (isWebCryptoMode) {
+      const cleanAad = cleanHex(aad);
+      const cleanTag = cleanHex(tag);
+      if (isGcm && (!isValidHex(cleanAad) || (operation === 'decrypt' && (!isValidHex(cleanTag) || cleanTag.length !== tagBits / 4)))) {
+        setError(t.aesControls.aadTagError);
+        return;
       }
+      setPending(true);
+      try {
+        const input = hexInput
+          ? hexToArrayBuffer(cleanHex(data) + (isGcm && operation === 'decrypt' ? cleanTag : ''))
+          : stringToArrayBuffer(data);
+        const output = await aesWebCrypto(operation, mode, hexToArrayBuffer(cleanHex(key)), input,
+          hexToArrayBuffer(cleanHex(iv)), isGcm ? hexToArrayBuffer(cleanAad) : undefined, tagBits);
+        let formatted = arrayBufferToHex(output);
+        if (isGcm && operation === 'encrypt') {
+          setOutputTag(formatted.slice(-tagBits / 4));
+          formatted = formatted.slice(0, -tagBits / 4);
+        }
+        if (operation === 'decrypt' && inputType === 'ASCII') {
+          try { formatted = new TextDecoder('utf-8', { fatal: true }).decode(output); } catch { /* Show raw Hex. */ }
+        }
+        setResult(formatted);
+        setLastOperation(operation);
+      } catch (error) {
+        setError(isGcm && operation === 'decrypt' && error instanceof Error && error.name === 'OperationError'
+          ? (t.aesControls.authError)
+          : (error instanceof Error ? error.message : String(error)));
+      } finally {
+        setPending(false);
+      }
+      return;
+    }
 
-      // 🚀 尝试使用 Web Crypto API (CBC 模式)
-      if (mode === 'CBC' && useWebCrypto && isWebCryptoAvailable()) {
-        const cleanIv = cleanHex(iv);
-        const webResult = await encryptWithWebCrypto(cleanKey, dataHex, cleanIv, mode);
-        if (webResult) {
-          setResult(webResult);
-          setKcvResult(null);
-          setLastOperation('encrypt');
-          setIsProcessing(false);
-          return;
+    try {
+      const input = hexInput ? hexToWordArray(data) : asciiToWordArray(data);
+      if ((mode === 'ECB' || mode === 'CBC' || inputType === 'Hex') && input.sigBytes % 16 !== 0) {
+        setError(t.cipher?.errorDataLength || `Data length must be multiple of 16 bytes (current: ${input.sigBytes} bytes)`);
+        return;
+      }
+      const output = aesWithoutPadding(operation, mode, hexToWordArray(key), input, needsIv ? hexToWordArray(iv) : undefined);
+      let formatted = output.toString().toUpperCase();
+      if (operation === 'decrypt' && inputType === 'ASCII') {
+        try {
+          formatted = output.toString(CryptoJS.enc.Utf8);
+        } catch {
+          // 如果 UTF-8 解码失败，显示十六进制
         }
       }
-
-      // 回退到 crypto-js
-      const effectiveMode = isKcvMode ? 'ECB' : mode;
-      const options: Record<string, unknown> = {
-        mode: getCryptoMode(effectiveMode),
-        padding: CryptoJS.pad.NoPadding,
-      };
-
-      if (needsIv) {
-        options.iv = hexToWordArray(cleanHex(iv));
-      }
-
-      const encrypted = CryptoJS.AES.encrypt(dataWordArray, keyWordArray, options as object);
-      setResult(encrypted.ciphertext.toString(CryptoJS.enc.Hex).toUpperCase());
-      setKcvResult(null);
-      setLastOperation('encrypt');
+      setResult(formatted);
+      setLastOperation(operation);
     } catch (err) {
-      setError((t.cipher?.errorEncryption || 'Encryption failed') + ': ' + (err instanceof Error ? err.message : 'Unknown error'));
-    } finally {
-      setIsProcessing(false);
+      const errorLabel = operation === 'encrypt'
+        ? (t.cipher?.errorEncryption || 'Encryption failed')
+        : (t.cipher?.errorDecryption || 'Decryption failed');
+      setError(`${errorLabel}: ${err instanceof Error ? err.message : 'Unknown error'}`);
     }
   };
 
-  // 解密
-  const handleDecrypt = () => {
-    if (!validateInputs()) return;
-
-    try {
-      const cleanKey = cleanHex(key);
-      const keyWordArray = hexToWordArray(cleanKey);
-      
-      // 解密时数据必须是十六进制
-      const cleanData = cleanHex(data);
-      if (!isValidHex(cleanData)) {
-        setError(t.cipher?.errorInvalidCiphertext || 'Ciphertext must be valid hexadecimal');
-        return;
-      }
-
-      const effectiveMode2 = isKcvMode ? 'ECB' : mode;
-      const options: Record<string, unknown> = {
-        mode: getCryptoMode(effectiveMode2),
-        padding: CryptoJS.pad.NoPadding, // 使用 NoPadding
-      };
-
-      if (needsIv) {
-        options.iv = hexToWordArray(cleanHex(iv));
-      }
-
-      // 创建 CipherParams 对象
-      const cipherParams = CryptoJS.lib.CipherParams.create({
-        ciphertext: hexToWordArray(cleanData),
-      });
-
-      const decrypted = CryptoJS.AES.decrypt(cipherParams, keyWordArray, options as object);
-      
-      // 根据输入类型输出结果
-      if (inputType === 'Hex') {
-        setResult(decrypted.toString(CryptoJS.enc.Hex).toUpperCase());
-      } else {
-        try {
-          setResult(decrypted.toString(CryptoJS.enc.Utf8));
-        } catch {
-          // 如果 UTF-8 解码失败，显示十六进制
-          setResult(decrypted.toString(CryptoJS.enc.Hex).toUpperCase());
+  const prepareVector = (vector: AesVector): VectorCheck => {
+    const format = (ciphertext: string, tag?: string) => tag ? `${ciphertext} · ${tag}` : ciphertext;
+    return {
+      id: vector.id,
+      expected: format(vector.ciphertextHex, vector.tagHex),
+      run: async () => {
+        if (vector.mode === 'GCM' || vector.mode === 'CTR') {
+          const tagChars = vector.tagHex?.length ?? 0;
+          const bytes = await aesWebCrypto('encrypt', vector.mode, hexToArrayBuffer(vector.keyHex),
+            hexToArrayBuffer(vector.plaintextHex), hexToArrayBuffer(vector.ivHex ?? ''),
+            vector.aadHex ? hexToArrayBuffer(vector.aadHex) : undefined, tagChars ? tagChars * 4 : 128);
+          const output = arrayBufferToHex(bytes);
+          return tagChars ? format(output.slice(0, -tagChars), output.slice(-tagChars)) : output;
         }
-      }
-      setKcvResult(null);
-      setLastOperation('decrypt');
-    } catch (err) {
-      setError((t.cipher?.errorDecryption || 'Decryption failed') + ': ' + (err instanceof Error ? err.message : 'Unknown error'));
-    }
+        return aesWithoutPadding('encrypt', vector.mode, hexToWordArray(vector.keyHex), hexToWordArray(vector.plaintextHex),
+          vector.ivHex ? hexToWordArray(vector.ivHex) : undefined).toString().toUpperCase();
+      },
+      load: () => {
+        if (pending) return;
+        setAlgorithm(vector.algorithm);
+        setMode(vector.mode);
+        setInputType('Hex');
+        setKey(vector.keyHex);
+        setData(vector.plaintextHex);
+        setIv(vector.ivHex ?? '');
+        setTag(vector.tagHex ?? '');
+        setTagBits(vector.tagHex ? vector.tagHex.length * 4 : 128);
+        setAad(vector.aadHex ?? '');
+        setLastOperation(null);
+        setError('');
+      },
+    };
+  };
+
+  const loadVectors = async (): Promise<VectorCheck[]> => {
+    const response = await fetch(vectorUrl);
+    if (!response.ok) throw new Error(`${t.aesControls.vectorsError} (${response.status})`);
+    const { vectors } = await response.json() as { vectors: AesVector[] };
+    return [...vectors, ...webCryptoVectors].map(prepareVector);
   };
 
   // 复制结果
@@ -296,18 +295,13 @@ const CipherTool: React.FC = () => {
           </Title>
             <CollapsibleInfo title={t.cipher?.aesInfo || 'AES Information'}>
               <div>• {t.cipher?.keyLengthInfo || `${algorithm} requires a ${getExpectedKeyLength()}-byte (${getExpectedKeyLength() * 8}-bit) key`}</div>
-              {needsIv && (
-                <div>• {t.cipher?.ivInfo || 'IV (Initialization Vector) must be 16 bytes'}</div>
-              )}
+              {needsIv && <div>• {ivLabel} · {expectedIvLength} {t.common.bytes}</div>}
               {mode === 'KCV' ? (
                 <div>• {t.cipher?.kcvInfo || 'KCV: Encrypt zeros and take first 6 hex characters'}</div>
+              ) : isWebCryptoMode ? (
+                <div>• {t.aesControls.freshNonce}</div>
               ) : (
                 <div>• {t.cipher?.noPaddingInfo || 'No padding - data length must be multiple of 16 bytes'}</div>
-              )}
-              {isWebCryptoAvailable() && mode === 'CBC' && useWebCrypto && (
-                <div style={{ color: '#52c41a' }}>
-                  <ThunderboltOutlined /> {t.common?.webCryptoEnabled || 'Web Crypto API hardware acceleration enabled'}
-                </div>
               )}
             </CollapsibleInfo>
           </div>
@@ -326,6 +320,7 @@ const CipherTool: React.FC = () => {
               <Segmented
                 value={algorithm}
                 onChange={(value) => setAlgorithm(value as AESAlgorithm)}
+                disabled={pending}
                 options={[
                   { label: 'AES-128', value: 'AES-128' },
                   { label: 'AES-192', value: 'AES-192' },
@@ -342,12 +337,15 @@ const CipherTool: React.FC = () => {
               </Text>
               <Segmented
                 value={mode}
-                onChange={(value) => setMode(value as AESMode)}
+                onChange={(value) => { setMode(value as AESMode); setLastOperation(null); setKcvResult(null); setError(''); }}
+                disabled={pending}
                 options={[
                   { label: 'ECB', value: 'ECB' },
                   { label: 'CBC', value: 'CBC' },
                   { label: 'CFB', value: 'CFB' },
                   { label: 'OFB', value: 'OFB' },
+                  { label: 'CTR', value: 'CTR' },
+                  { label: 'GCM', value: 'GCM' },
                   { label: 'KCV', value: 'KCV' },
                 ]}
                 block
@@ -367,7 +365,7 @@ const CipherTool: React.FC = () => {
                   { label: t.cipher?.hexadecimal || 'Hexadecimal', value: 'Hex' },
                 ]}
                 block
-                disabled={isKcvMode}
+                disabled={isKcvMode || pending}
               />
             </div>
 
@@ -379,17 +377,20 @@ const CipherTool: React.FC = () => {
                 expected={getExpectedKeyLength()}
                 valid={isValidHex(cleanHex(key))}
                 extra={<ExampleButton onClick={() => {
-                    setKey(examples.aes.key);
+                    if (pending) return;
+                    setKey(examples.aes.key.padEnd(getExpectedKeyLength() * 2, '0'));
+                    if (isGcm) { setAad(''); setTag(''); }
                     if (!isKcvMode) {
                       setData(inputType === 'Hex' ? examples.aes.data : 'Hello, World!!!!');
                     }
                     if (needsIv) {
-                      setIv(examples.aes.iv);
+                      setIv(examples.aes.iv.slice(0, expectedIvLength * 2));
                     }
                   }} />}
               />
               <Input
                 value={key}
+                disabled={pending}
                 onChange={e => setKey(e.target.value)}
                 placeholder={`${getExpectedKeyLength() * 2} ${t.cipher?.hexChars || 'hex characters'}`}
                 style={{ fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace' }}
@@ -401,7 +402,7 @@ const CipherTool: React.FC = () => {
               <FieldLabel
                 label={`${t.cipher?.data || 'Data'}:`}
                 current={inputType === 'Hex' ? cleanHex(data).length / 2 : data.length}
-                valid={inputType === 'Hex' ? isValidHex(cleanHex(data)) && cleanHex(data).length / 2 % 16 === 0 : undefined}
+                valid={inputType === 'Hex' ? isValidHex(cleanHex(data)) && (isWebCryptoMode || cleanHex(data).length / 2 % 16 === 0) : undefined}
                 disabled={isKcvMode}
               />
               <TextArea
@@ -417,7 +418,7 @@ const CipherTool: React.FC = () => {
                   fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace',
                   backgroundColor: isKcvMode ? '#f5f5f5' : undefined
                 }}
-                disabled={isKcvMode}
+                disabled={isKcvMode || pending}
               />
               {isKcvMode && (
                 <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginTop: 4 }}>
@@ -428,12 +429,12 @@ const CipherTool: React.FC = () => {
 
             {/* IV 输入 */}
             <div>
-              <FieldLabel label="IV:" current={cleanHex(iv).length / 2} expected={getExpectedIvLength()} valid={isValidHex(cleanHex(iv))} disabled={!needsIv} />
+              <FieldLabel label={`${ivLabel}:`} current={cleanHex(iv).length / 2} expected={expectedIvLength} valid={isValidHex(cleanHex(iv))} disabled={!needsIv} />
               <Input
                 value={iv}
                 onChange={e => setIv(e.target.value)}
-                placeholder={`32 ${t.cipher?.hexChars || 'hex characters'} (16 bytes)`}
-                disabled={!needsIv}
+                placeholder={`${expectedIvLength * 2} ${t.cipher?.hexChars || 'hex characters'} (${expectedIvLength} bytes)`}
+                disabled={!needsIv || pending}
                 style={{ 
                   fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace',
                   backgroundColor: needsIv ? undefined : '#f5f5f5'
@@ -446,23 +447,35 @@ const CipherTool: React.FC = () => {
               )}
             </div>
 
+            {isGcm && <>
+              <div><label htmlFor="aes-aad">AAD (Hex)</label><Input id="aes-aad" disabled={pending} value={aad} onChange={event => setAad(event.target.value)} /></div>
+              <div>
+                <Text strong>{t.aesControls.tagLength}</Text>
+                <Segmented style={{ display: 'block', marginTop: 6 }} value={tagBits} disabled={pending} onChange={setTagBits}
+                  options={[96, 104, 112, 120, 128].map(value => ({ value, label: `${value} bit` }))} />
+              </div>
+              <div><label htmlFor="aes-tag">{t.aesControls.decryptTag}</label>
+                <Input id="aes-tag" disabled={pending} value={tag} onChange={event => setTag(event.target.value)} />
+              </div>
+            </>}
+
             {/* 操作按钮 */}
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-start', gap: 12, paddingLeft: 4 }}>
               <Button 
                 type="primary" 
                 icon={<LockOutlined />}
-                onClick={handleEncrypt}
+                onClick={() => isKcvMode ? handleCalculateKcv() : void runCipher('encrypt')}
+                loading={pending}
                 size="large"
-                loading={isProcessing}
               >
                 {mode === 'KCV' ? (t.cipher?.calculateKcv || 'Calculate KCV') : (t.cipher?.encrypt || 'Encrypt')}
               </Button>
               <Button 
                 type="default" 
                 icon={<UnlockOutlined />}
-                onClick={handleDecrypt}
+                onClick={() => void runCipher('decrypt')}
                 size="large"
-                disabled={mode === 'KCV'}
+                disabled={mode === 'KCV' || pending}
               >
                 {t.cipher?.decrypt || 'Decrypt'}
               </Button>
@@ -559,7 +572,7 @@ const CipherTool: React.FC = () => {
         )}
 
         {/* 加密/解密结果显示 */}
-        {result && lastOperation !== 'kcv' && (
+        {(lastOperation === 'encrypt' || lastOperation === 'decrypt') && (
           <Card 
             title={
               <span style={{ color: isDark ? '#52c41a' : '#389e0d', fontWeight: 600 }}>
@@ -610,8 +623,30 @@ const CipherTool: React.FC = () => {
             }}>
               {result}
             </div>
+            {outputTag && <div style={{ marginTop: 12 }}>
+              <strong>{t.aesControls.authTag}</strong> · <code>{outputTag}</code>
+              <Button type="text" icon={<CopyOutlined />} aria-label={t.aesControls.copyTag}
+                onClick={async () => { await navigator.clipboard.writeText(outputTag); message.success(t.common.copied); }} />
+            </div>}
           </Card>
         )}
+        <VectorChecks load={loadVectors} vectorImport={{
+          example: webCryptoVectors[0],
+          prepare: vector => {
+            const algorithm = readVectorChoice(vector, 'algorithm', ['AES-128', 'AES-192', 'AES-256']);
+            const mode = readVectorChoice(vector, 'mode', ['ECB', 'CBC', 'CFB', 'OFB', 'CTR', 'GCM']);
+            const keyHex = readVectorHex(vector, 'keyHex', [Number(algorithm.slice(4)) / 8]);
+            const plaintextHex = readVectorHex(vector, 'plaintextHex');
+            const ciphertextHex = readVectorHex(vector, 'ciphertextHex', [plaintextHex.length / 2]);
+            if (mode !== 'GCM' && mode !== 'CTR' && (!plaintextHex || plaintextHex.length % 32 !== 0)) {
+              throw new Error('plaintextHex: expected complete AES blocks');
+            }
+            const ivHex = mode === 'ECB' ? undefined : readVectorHex(vector, 'ivHex', [mode === 'GCM' ? 12 : 16]);
+            const tagHex = mode === 'GCM' ? readVectorHex(vector, 'tagHex', [12, 13, 14, 15, 16]) : undefined;
+            const aadHex = mode === 'GCM' && vector.aadHex !== undefined ? readVectorHex(vector, 'aadHex') : undefined;
+            return prepareVector({ id: vector.id, algorithm, mode, keyHex, plaintextHex, ciphertextHex, ivHex, aadHex, tagHex });
+          },
+        }} />
       </div>
     </div>
   );

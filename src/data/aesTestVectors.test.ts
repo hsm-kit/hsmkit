@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import CryptoJS from 'crypto-js';
 import { describe, expect, it } from 'vitest';
+import { aesWithoutPadding } from '../utils/aes';
+import { hexToWordArray } from '../utils/cryptoHex';
 
 interface AesVector {
   id: string;
@@ -18,22 +19,15 @@ const dataset = JSON.parse(
   fs.readFileSync(path.join(process.cwd(), 'public/test-vectors/aes.json'), 'utf8'),
 ) as { vectors: AesVector[] };
 
-const encryptCryptoJs = (vector: AesVector): string => {
-  const options = {
-    mode: vector.mode === 'CBC' ? CryptoJS.mode.CBC : CryptoJS.mode.ECB,
-    padding: CryptoJS.pad.NoPadding,
-    ...(vector.ivHex ? { iv: CryptoJS.enc.Hex.parse(vector.ivHex) } : {}),
-  };
-  return CryptoJS.AES.encrypt(
-    CryptoJS.enc.Hex.parse(vector.plaintextHex),
-    CryptoJS.enc.Hex.parse(vector.keyHex),
-    options,
-  ).ciphertext.toString().toUpperCase();
-};
-
 describe('published AES known-answer validation set', () => {
-  it.each(dataset.vectors)('reproduces $id with CryptoJS', vector => {
-    expect(encryptCryptoJs(vector)).toBe(vector.ciphertextHex);
+  it.each(dataset.vectors)('reproduces $id through the AES tool computation', vector => {
+    const key = hexToWordArray(vector.keyHex);
+    const iv = vector.ivHex ? hexToWordArray(vector.ivHex) : undefined;
+    const encrypted = aesWithoutPadding('encrypt', vector.mode, key, hexToWordArray(vector.plaintextHex), iv);
+    expect(encrypted.toString().toUpperCase()).toBe(vector.ciphertextHex);
+
+    const decrypted = aesWithoutPadding('decrypt', vector.mode, key, hexToWordArray(vector.ciphertextHex), iv);
+    expect(decrypted.toString().toUpperCase()).toBe(vector.plaintextHex);
   });
 
   it('reproduces the CBC vector with Web Crypto', async () => {

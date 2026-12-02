@@ -8,6 +8,9 @@ import { join, resolve } from 'path'
 
 // https://vite.dev/config/
 export default defineConfig({
+  resolve: {
+    alias: { '@hsmkit/crypto-tools': resolve('packages/crypto-tools/src/index.ts') },
+  },
   plugins: [
     {
       name: 'bing-site-verification',
@@ -97,6 +100,7 @@ export default defineConfig({
       workbox: {
         globPatterns: [
           'offline.html',
+          'test-vectors/aes.json',
           'assets/**/*.css',
         ],
         skipWaiting: true,
@@ -205,6 +209,7 @@ export default defineConfig({
   ],
   
   build: {
+    manifest: process.env.BUILD_ROUTE_MANIFEST === '1',
     rollupOptions: {
       input: {
         main: resolve(process.cwd(), 'index.html'),

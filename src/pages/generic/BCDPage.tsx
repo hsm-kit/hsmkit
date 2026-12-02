@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { BCDTool } from '../../components/generic';
+import BCDTool from '../../components/generic/BCDTool';
 
 export default createToolPage(BCDTool, {
   seoKey: 'bcd',

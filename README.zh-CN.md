@@ -20,12 +20,12 @@
 
 ## 📖 项目简介
 
-HSM Kit 是一款专业的在线加密工具套件，专为金融、支付和安全领域的开发者、测试人员和安全工程师设计。提供 44+ 工具，涵盖 HSM 密钥管理、支付安全、PKI 证书、加密算法等核心功能，完全在浏览器端运行，无需安装任何软件。
+HSM Kit 是一款专业的在线加密工具套件，专为金融、支付和安全领域的开发者、测试人员和安全工程师设计。提供 45+ 工具，涵盖 HSM 密钥管理、支付安全、PKI 证书、加密算法等核心功能，完全在浏览器端运行，无需安装任何软件。
 
 ### 核心价值
 
 - **安全第一** - 100% 客户端计算，密钥和敏感数据永不离开您的设备
-- **专业完整** - 涵盖 HSM 密钥管理、支付安全、PKI 证书、加密算法等 44+ 工具
+- **专业完整** - 涵盖 HSM 密钥管理、支付安全、PKI 证书、加密算法等 45+ 工具
 - **即开即用** - 打开浏览器即可使用，支持 PWA 安装到桌面，支持 Mac/Windows/Linux/移动端
 - **开源透明** - 代码公开可审计，满足金融行业合规要求
 
@@ -38,18 +38,18 @@ HSM Kit 是一款专业的在线加密工具套件，专为金融、支付和安
 | 🔒 **本地计算** | 所有加密操作在浏览器执行，数据永不上传服务器 |
 | 📱 **PWA 支持** | 可安装到桌面，像原生 App 一样启动，离线可用 |
 | 🌐 **跨平台** | Mac/Windows/Linux/iOS/Android 全平台适用 |
-| 🌍 **多语言** | 英语、中文、日语、韩语、德语、法语 6 种语言，100% 翻译覆盖 |
+| 🌍 **多语言** | 英语、中文、日语、韩语、德语、法语 6 种界面语言 |
 | 🌙 **暗黑模式** | 日/夜间主题切换，保护眼睛 |
 | ♿ **无障碍** | ARIA 标签、键盘导航、skip-to-content、aria-live 区域，符合 WCAG 2.1 AA 标准 |
 | ⚡ **懒加载** | 路由级代码分割，首屏只加载当前页面 |
 | 🔍 **SEO 优化** | 预渲染静态 HTML、Schema 标记、多语言 hreflang |
-| 📚 **知识库** | 英文 42 篇 + 中文 42 篇技术文章，静态可索引交付 |
+| 📚 **知识库** | 英文 43 篇 + 中文 43 篇技术文章，静态可索引交付 |
 | 📝 **上下文安全 Example** | 示例填充保留当前模式、格式、Tab 与启用开关，不会隐式切换 |
 | ✅ **统一输入校验** | 所有工具输入统一采用灰/绿/红长度与格式状态 |
 | ⭐ **收藏与最近使用** | 本地收藏 + 90 天最近工具记录，无需账号 |
 | 🔗 **工作流发现** | 每个工具关联下一步相关工具与配套指南 |
 | 📊 **隐私安全事件** | 可选 GA/Zaraz 事件仅包含动作与工具 ID，不采集输入和结果 |
-| 🧪 **测试覆盖** | 100+ 项 Vitest 测试，并对 44 个工具生产页面执行冒烟检查 |
+| 🧪 **测试覆盖** | 100+ 项 Vitest 测试，并对 45 个工具生产页面执行冒烟检查 |
 
 ---
 
@@ -59,7 +59,7 @@ HSM Kit 是一款专业的在线加密工具套件，专为金融、支付和安
 
 | 工具 | 描述 | 路由 |
 |------|------|------|
-| AES 加密 | AES-128/192/256，ECB/CBC/CFB/OFB/CTR 模式 | `/aes-encryption` |
+| AES 加密 | AES-128/192/256，ECB/CBC/CFB/OFB/CTR/GCM 模式 | `/aes-encryption` |
 | DES/3DES 加密 | DES/Triple DES，多种填充选项 | `/des-encryption` |
 | RSA 加密 | RSA 加密/解密/签名/验证，PKCS#1/OAEP | `/rsa-encryption` |
 | ECC/ECDSA | 椭圆曲线加密，secp256k1/P-256/P-384 | `/ecc-encryption` |
@@ -75,15 +75,15 @@ HSM Kit 是一款专业的在线加密工具套件，专为金融、支付和安
 | Atalla 密钥 (AKB) | Atalla AKB 格式密钥加密/解密 | `/atalla-keys` |
 | SafeNet 密钥 | SafeNet HSM 密钥加密/解密/查找 | `/safenet-keys` |
 | Thales 密钥 | Thales HSM LMK 密钥加密/解密/查找 | `/thales-keys` |
-| Thales 密钥块 | Thales 专有密钥块编码/解码 | `/thales-key-block` |
-| TR-31 密钥块 | ANSI X9.143 密钥块编码/解码 | `/tr31-key-block` |
+| Thales 密钥块 | Thales 版本 0/1 密钥块头部解析 | `/thales-key-block` |
+| TR-31 密钥块 | 版本 D 认证封装与解包，支持 A/B/C/E 结构解析 | `/tr31-key-block` |
 
 ### 🔐 PKI 工具 (2 个)
 
 | 工具 | 描述 | 路由 |
 |------|------|------|
 | ASN.1 解码器 | DER/BER 结构解码，X.509 证书解析 | `/asn1-parser` |
-| SSL 证书 (X509) | SSL/TLS 证书解析、验证，PEM/DER | `/ssl-certificates` |
+| SSL 证书 (X509) | RSA/ECDSA 证书解析、PEM 证书链与 DNS SAN 检查 | `/ssl-certificates` |
 
 ### 💳 支付安全工具 (21 个)
 
@@ -120,7 +120,7 @@ HSM Kit 是一款专业的在线加密工具套件，专为金融、支付和安
 | 校验位计算 | Luhn (MOD 10) / Amex SE (MOD 9) | `/check-digits` |
 | Base64 编解码 | 标准 Base64 编码解码 | `/base64` |
 | Base94 编解码 | Base94 编码解码 | `/base94` |
-| Message Parser | ISO 8583、ATM NDC/Wincor 解析 | `/message-parser` |
+| Message Parser | ISO 8583 ASCII/BCD、DE55 EMV TLV、ATM NDC/Wincor 解析 | `/message-parser` |
 | RSA DER 公钥 | RSA 公钥 DER/PEM 编解码 | `/rsa-der-public-key` |
 | UUID 生成器 | UUID v1/v3/v4/v5 生成 | `/uuid` |
 
@@ -130,7 +130,7 @@ HSM Kit 是一款专业的在线加密工具套件，专为金融、支付和安
 
 HSM Kit 内置安全知识库 (`/guides/`)，英语与中文各提供 43 篇深度技术文章，覆盖加密算法、支付安全、HSM 密钥管理等核心主题，文章之间通过内链互相引用，并直接关联对应工具。
 
-其中 8 个高需求工具已提供独立中文 canonical URL 与双向 hreflang；项目还发布可下载并由自动测试验证的 [AES JSON 测试向量](public/test-vectors/aes.json)。
+每个工具在六种语言下都有独立的 canonical URL，各语言版本通过 `hreflang` 互相链接。项目还发布可下载并由自动测试验证的 [AES JSON 测试向量](public/test-vectors/aes.json)。
 
 ### 加密工具 (10 篇)
 
@@ -209,7 +209,7 @@ HSM Kit 内置安全知识库 (`/guides/`)，英语与中文各提供 43 篇深�
 
 - 📝 **Markdown 渲染** - 支持代码块、表格、内部链接
 - 🔗 **工具内链** - 文章正文中直接链接相关工具和关联文章
-- 🌍 **中英双语** - 英语和中文各 42 篇完整翻译
+- 🌍 **中英双语** - 英语和中文各 43 篇完整翻译
 - 📖 **目录导航** - 右侧 TOC 快速定位，滚动高亮
 - 🔍 **搜索功能** - 全文搜索文章内容
 
@@ -223,7 +223,7 @@ hsmkit/
 │   ├── favicon.svg             # 网站 Logo
 │   ├── favicon-*.png           # PWA 图标 (48/192/512)
 │   ├── apple-touch-icon.png    # iOS 图标
-│   ├── sitemap.xml             # 网站地图 (144 URLs, 含 hreflang)
+│   ├── sitemap.xml             # 规范地址和 hreflang 关系
 │   ├── robots.txt              # 爬虫指令
 │   ├── _headers                # HTTP 头配置 (Cloudflare)
 │   └── _redirects              # SPA 路由重定向
@@ -257,8 +257,8 @@ hsmkit/
 │   │
 │   ├── content/                # 知识库内容
 │   │   └── guides/
-│   │       ├── en/             # 英文文章 (42 篇 Markdown)
-│   │       └── zh/             # 中文文章 (42 篇 Markdown)
+│   │       ├── en/             # 英文文章 (43 篇 Markdown)
+│   │       └── zh/             # 中文文章 (43 篇 Markdown)
 │   │
 │   ├── data/                   # 数据文件
 │   │   ├── examples.ts         # 工具示例数据
@@ -366,7 +366,7 @@ npm run build
 npm run preview
 ```
 
-当版本修改了工具页功能时，只更新 44 个工具页的日期，不覆盖首页、法律页或指南的真实日期：
+工具页功能有变更时，可用以下命令更新 sitemap 中每个工具六种语言版本的日期：
 
 ```bash
 node scripts/update-sitemap-lastmod.js --tools-date YYYY-MM-DD
@@ -467,18 +467,26 @@ HSM Kit 遵循 WCAG 2.1 AA 标准，提供全面的无障碍支持：
 
 ## 🌍 国际化
 
-HSM Kit 支持 6 种语言，100% 翻译覆盖：
+HSM Kit 支持 6 种界面语言：
 
 | 语言 | 代码 | 状态 |
 |------|------|------|
-| English | en | ✅ 100% |
-| 简体中文 | zh | ✅ 100% |
-| 日本語 | ja | ✅ 100% |
-| 한국어 | ko | ✅ 100% |
-| Deutsch | de | ✅ 100% |
-| Français | fr | ✅ 100% |
+| English | en | 可用 |
+| 简体中文 | zh | 可用 |
+| 日本語 | ja | 可用 |
+| 한국어 | ko | 可用 |
+| Deutsch | de | 可用 |
+| Français | fr | 可用 |
 
-翻译文件位于 `src/locales/` 目录，支持懒加载以优化性能。
+翻译文件位于 `src/locales/`，按语言和页面加载。`npm test` 校验词典键和插值参数。首页、全部工具和已翻译的法律页面以根路径提供英文版，其余语言使用 `/zh/`、`/ja/`、`/ko/`、`/de/` 和 `/fr/` 前缀。例如英文 Base64 工具是 `/base64/`，中文是 `/zh/base64/`。[网站地图](public/sitemap.xml) 收录这些地址和对应的 `hreflang` 链接。知识库入口为 `/guides/` 和 `/zh/guides/`。
+
+## 术语
+
+工具标题、知识库和帮助文案统一使用以下术语。ISO 8583、DE55、TR-31 等协议名和标识符保留原样。
+
+- 消息解析功能统一称为「报文解析器」。
+- KCV 统一称为「密钥校验值」。
+- 字节位置统一称为「字节偏移」。
 
 ---
 
@@ -520,7 +528,7 @@ npm run build
 1. 在 `src/content/guides/en/` 创建 `{slug}.md` 文件（同时在 `zh/` 创建中文版）
 2. 更新 `src/data/guides/en.json` 和 `zh.json` 添加元数据
 3. 在 `prerender.config.ts` 添加英文和中文路由
-4. 在 `public/sitemap.xml` 添加对应 URL
+4. 运行 `node scripts/update-sitemap-lastmod.js`，将新地址加入网站地图
 5. 运行 `npm run build` 验证
 
 ---

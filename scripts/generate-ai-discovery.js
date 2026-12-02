@@ -5,7 +5,7 @@ const root = process.cwd();
 const siteUrl = 'https://hsmkit.com';
 const outputDirectory = path.join(root, 'public', 'ai');
 
-const tools = JSON.parse(await fs.readFile(path.join(root, 'src', 'data', 'ai-tools.json'), 'utf8'));
+const { tools } = JSON.parse(await fs.readFile(path.join(root, 'src', 'data', 'tool-catalog.json'), 'utf8'));
 const englishGuides = JSON.parse(await fs.readFile(path.join(root, 'src', 'data', 'guides', 'en.json'), 'utf8'));
 const chineseGuides = JSON.parse(await fs.readFile(path.join(root, 'src', 'data', 'guides', 'zh.json'), 'utf8'));
 
@@ -16,7 +16,10 @@ const toolCatalog = {
   homepage: `${siteUrl}/`,
   repository: 'https://github.com/hsm-kit/hsmkit',
   privacy: 'Calculations run in the browser. Do not enter production keys, credentials, personal information, or live payment data.',
-  tools: tools.map(tool => ({ ...tool, url: `${siteUrl}${tool.path}` })),
+  tools: tools.map(({ id, name, category, path, description }) => ({
+    id, name, category, path, description, url: `${siteUrl}${path}`,
+    chineseUrl: `${siteUrl}/zh${path}`,
+  })),
 };
 
 const categories = [...new Set(tools.map(tool => tool.category))];

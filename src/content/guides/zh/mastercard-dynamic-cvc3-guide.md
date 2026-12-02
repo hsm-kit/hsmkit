@@ -159,10 +159,6 @@ ATC 确保即使：
 | CVC3 | 是 | 5 | 芯片/非接触 | 动态验证 |
 | iCVV | 否 | 3 | 芯片 | 静态芯片验证 |
 
-## 亲自尝试
+## CVC3 工具状态
 
-使用我们的 Mastercard CVC3 工具理解和验证动态卡验证：
-
-- [Mastercard CVC3 计算器](/payments-card-validation-mastercard-cvc3) —— 使用 ATC、不可预测数和磁道 2 数据计算 CVC3 值
-
-所有计算在您的浏览器中运行——您的卡片密钥不会离开您的设备。
+[CVC3 计算和验证](/payments-card-validation-mastercard-cvc3/) 已暂停，等待 Mastercard 测试向量验证。

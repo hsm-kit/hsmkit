@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { CipherTool } from '../../components/cipher';
+import CipherTool from '../../components/cipher/CipherTool';
 
 export default createToolPage(CipherTool, {
   seoKey: 'aes',

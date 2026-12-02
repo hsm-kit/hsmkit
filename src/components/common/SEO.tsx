@@ -1,4 +1,7 @@
 import { useLayoutEffect, useCallback } from 'react';
+import { useLocation } from 'react-router-dom';
+import { socialLocales } from '../../data/page-languages.json';
+import { getPageRouteLanguage } from '../../utils/pagePath';
 import { triggerPrerenderReady } from '../../utils/prerender';
 
 interface SEOProps {
@@ -40,7 +43,7 @@ export const SEO: React.FC<SEOProps> = ({
   ogTitle,
   ogDescription,
   ogType = 'website',
-  ogLocale = 'en_US',
+  ogLocale,
   ogImage,
   ogImageWidth,
   ogImageHeight,
@@ -52,6 +55,13 @@ export const SEO: React.FC<SEOProps> = ({
   alternates = [],
   prerenderReady = true,
 }) => {
+  const { pathname } = useLocation();
+  const pageLocale = socialLocales[getPageRouteLanguage(pathname) ?? 'en'];
+  const alternateLocales = alternates
+    .filter(({ lang }) => lang !== 'x-default')
+    .map(({ lang }) => socialLocales[lang as keyof typeof socialLocales])
+    .filter((locale): locale is string => Boolean(locale) && locale !== (ogLocale ?? pageLocale));
+
   const updateMetaTags = useCallback(() => {
     // Update document title
     if (title) {
@@ -100,7 +110,14 @@ export const SEO: React.FC<SEOProps> = ({
     updateMeta('og:description', ogDescription || description, true);
     updateMeta('og:url', canonical || window.location.href, true);
     updateMeta('og:type', ogType, true);
-    updateMeta('og:locale', ogLocale, true);
+    updateMeta('og:locale', ogLocale ?? pageLocale, true);
+    document.querySelectorAll('meta[property="og:locale:alternate"]').forEach(meta => meta.remove());
+    alternateLocales.forEach(locale => {
+      const meta = document.createElement('meta');
+      meta.setAttribute('property', 'og:locale:alternate');
+      meta.content = locale;
+      document.head.appendChild(meta);
+    });
     if (ogImage) {
       updateMeta('og:image', ogImage, true);
       updateMeta('twitter:image', ogImage);
@@ -151,7 +168,7 @@ export const SEO: React.FC<SEOProps> = ({
         triggerPrerenderReady();
       }, 100);
     }
-  }, [title, description, keywords, canonical, ogTitle, ogDescription, ogType, ogLocale, ogImage, ogImageWidth, ogImageHeight, ogImageAlt, articlePublishedTime, articleModifiedTime, articleSection, noindex, alternates, prerenderReady]);
+  }, [title, description, keywords, canonical, ogTitle, ogDescription, ogType, ogLocale, pageLocale, alternateLocales, ogImage, ogImageWidth, ogImageHeight, ogImageAlt, articlePublishedTime, articleModifiedTime, articleSection, noindex, alternates, prerenderReady]);
 
   useLayoutEffect(() => {
     updateMetaTags();

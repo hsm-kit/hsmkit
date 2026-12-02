@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Button, Tabs, message, Divider, Typography, Input, Select, Radio, Tag } from 'antd';
+import { Alert, Card, Button, Tabs, message, Divider, Typography, Input, Select, Tag } from 'antd';
 import { LockOutlined, UnlockOutlined, CopyOutlined } from '@ant-design/icons';
 import { CollapsibleInfo, ExampleButton, FieldLabel } from '../common';
 import { examples } from '../../data/examples';
@@ -7,6 +7,9 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { useTheme } from '../../hooks/useTheme';
 import CryptoJS from 'crypto-js';
 import { isValidHex, cleanHexInput, adjustDesKeyParity } from '../../utils/crypto';
+import { readTr31, unwrapTr31D, wrapTr31D } from '../../utils/tr31';
+import { prepareTr31Vector, tr31VectorExample } from '../../utils/tr31Vectors';
+import { VectorChecks } from '../common/VectorChecks';
 
 const { Title, Text } = Typography;
 
@@ -97,7 +100,7 @@ const EXPORTABILITY_OPTIONS = [
 ];
 
 const TR31KeyBlockTool: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { isDark } = useTheme();
   
   // 检测移动端
@@ -113,18 +116,14 @@ const TR31KeyBlockTool: React.FC = () => {
   
   // KBPK state
   const [kbpk, setKbpk] = useState('');
-  const [keyBlockVersion, setKeyBlockVersion] = useState<'ansi'>('ansi');
 
   // Encode state
   const [plainKey, setPlainKey] = useState('');
-  const [versionId, setVersionId] = useState('A');
   const [keyUsage, setKeyUsage] = useState('B0');
   const [algorithm, setAlgorithm] = useState('A');
   const [modeOfUse, setModeOfUse] = useState('B');
   const [keyVersion, setKeyVersion] = useState('00');
   const [exportability, setExportability] = useState('E');
-  const [optKeyBlocks, setOptKeyBlocks] = useState('');
-  const [reserved, setReserved] = useState('00');
   const [optionalHeaders, setOptionalHeaders] = useState('');
   const [encodeResult, setEncodeResult] = useState('');
   const [encodeError, setEncodeError] = useState('');
@@ -196,238 +195,44 @@ const TR31KeyBlockTool: React.FC = () => {
     message.success(t.common.copied);
   };
 
-  // Encode key block
   const handleEncode = () => {
     setEncodeError('');
     setEncodeResult('');
-    
     try {
-      const cleanKey = cleanHexInput(plainKey);
-      const cleanKbpk = cleanHexInput(kbpk);
-      
-      if (!isValidHex(cleanKey) || cleanKey.length < 16) {
-        setEncodeError(t.tr31KeyBlock?.errorInvalidKey || 'Invalid plain key format');
-        return;
-      }
-      
-      if (!isValidHex(cleanKbpk) || cleanKbpk.length < 32) {
-        setEncodeError(t.tr31KeyBlock?.errorInvalidKbpk || 'Invalid KBPK format (minimum 32 hex characters)');
-        return;
-      }
-
-      // Build header
-      const numOptBlocks = optionalHeaders ? Math.ceil(optionalHeaders.length / 4) : 0;
-      const keyLenBytes = cleanKey.length / 2;
-      const paddedKeyLen = Math.ceil(keyLenBytes / 8) * 8 * 2; // Round up to block size
-      const totalLen = 16 + paddedKeyLen + (versionId >= 'D' ? 32 : 16) + (numOptBlocks * 4);
-      const lenStr = totalLen.toString().padStart(4, '0');
-      const numOptStr = numOptBlocks.toString().padStart(2, '0');
-      
-      const header = `${versionId}${lenStr}${keyUsage}${algorithm}${modeOfUse}${keyVersion}${exportability}${numOptStr}${reserved}`;
-      
-      // For demonstration - simplified encoding
-      // Real TR-31 encoding requires proper key derivation and MAC calculation
-      let encryptedKey = '';
-      let mac = '';
-      
-      // Pad key data
-      let keyData = cleanKey;
-      const keyLenField = (cleanKey.length / 2).toString(16).padStart(4, '0').toUpperCase();
-      keyData = keyLenField + keyData;
-      while (keyData.length < paddedKeyLen + 4) {
-        keyData += '00';
-      }
-      
-      if (versionId === 'A' || versionId === 'C') {
-        // Variant binding - XOR with KBPK variant
-        let encKey = cleanKbpk;
-        if (encKey.length === 32) {
-          encKey = encKey + encKey.substring(0, 16);
-        }
-        const parityKey = adjustDesKeyParity(encKey);
-        
-        const keyWordArray = CryptoJS.enc.Hex.parse(keyData);
-        const encKeyWordArray = CryptoJS.enc.Hex.parse(parityKey);
-        
-        const encrypted = CryptoJS.TripleDES.encrypt(keyWordArray, encKeyWordArray, {
-          mode: CryptoJS.mode.CBC,
-          iv: CryptoJS.enc.Hex.parse('0000000000000000'),
-          padding: CryptoJS.pad.NoPadding
-        });
-        
-        encryptedKey = encrypted.ciphertext.toString().toUpperCase();
-        
-        // Calculate MAC
-        const macData = header + encryptedKey;
-        const macInput = CryptoJS.enc.Hex.parse(
-          macData.split('').map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('')
-        );
-        const macResult = CryptoJS.TripleDES.encrypt(macInput, encKeyWordArray, {
-          mode: CryptoJS.mode.CBC,
-          iv: CryptoJS.enc.Hex.parse('0000000000000000'),
-          padding: CryptoJS.pad.Pkcs7
-        });
-        mac = macResult.ciphertext.toString().substring(macResult.ciphertext.toString().length - 16).toUpperCase();
-      } else if (versionId === 'D' || versionId === 'E') {
-        // AES key derivation
-        const keyWordArray = CryptoJS.enc.Hex.parse(keyData);
-        const encKeyWordArray = CryptoJS.enc.Hex.parse(cleanKbpk);
-        
-        const encrypted = CryptoJS.AES.encrypt(keyWordArray, encKeyWordArray, {
-          mode: CryptoJS.mode.CBC,
-          iv: CryptoJS.enc.Hex.parse('00000000000000000000000000000000'),
-          padding: CryptoJS.pad.NoPadding
-        });
-        
-        encryptedKey = encrypted.ciphertext.toString().toUpperCase();
-        
-        // 16-byte MAC for AES versions
-        mac = CryptoJS.SHA256(header + encryptedKey).toString().substring(0, 32).toUpperCase();
-      } else {
-        // Version B - TDEA key derivation
-        let encKey = cleanKbpk;
-        if (encKey.length === 32) {
-          encKey = encKey + encKey.substring(0, 16);
-        }
-        const parityKey = adjustDesKeyParity(encKey);
-        
-        const keyWordArray = CryptoJS.enc.Hex.parse(keyData);
-        const encKeyWordArray = CryptoJS.enc.Hex.parse(parityKey);
-        
-        const encrypted = CryptoJS.TripleDES.encrypt(keyWordArray, encKeyWordArray, {
-          mode: CryptoJS.mode.CBC,
-          iv: CryptoJS.enc.Hex.parse('0000000000000000'),
-          padding: CryptoJS.pad.NoPadding
-        });
-        
-        encryptedKey = encrypted.ciphertext.toString().toUpperCase();
-        mac = CryptoJS.SHA256(header + encryptedKey).toString().substring(0, 16).toUpperCase();
-      }
-      
-      const result = header + optionalHeaders + encryptedKey + mac;
-      setEncodeResult(result);
+      const attributes = `${keyUsage}${algorithm}${modeOfUse}${keyVersion}${exportability}`;
+      setEncodeResult(wrapTr31D(kbpk, plainKey, attributes, optionalHeaders));
       message.success(t.tr31KeyBlock?.encodeSuccess || 'Key block encoded successfully');
-    } catch (err) {
-      setEncodeError((t.tr31KeyBlock?.errorEncode || 'Encoding failed: ') + (err instanceof Error ? err.message : 'Unknown error'));
+    } catch (error) {
+      setEncodeError(error instanceof Error ? error.message : String(error));
     }
   };
 
-  // Decode key block
   const handleDecode = () => {
     setDecodeError('');
     setDecodeResult(null);
-    
     try {
-      const blockData = keyBlock.trim().replace(/\s/g, '').toUpperCase();
-      
-      if (blockData.length < 32) {
-        setDecodeError(t.tr31KeyBlock?.errorKeyBlockShort || 'Key block is too short');
-        return;
-      }
-
-      // Parse header
-      const version = blockData[0];
-      const length = blockData.substring(1, 5);
-      const usage = blockData.substring(5, 7);
-      const algo = blockData.substring(7, 8);
-      const mode = blockData.substring(8, 9);
-      const keyVer = blockData.substring(9, 11);
-      const exp = blockData.substring(11, 12);
-      const numOptBlocks = parseInt(blockData.substring(12, 14));
-      const res = blockData.substring(14, 16);
-      
-      // Get optional headers if present
-      let optHeaders = '';
-      let dataStart = 16;
-      if (numOptBlocks > 0) {
-        optHeaders = blockData.substring(16, 16 + numOptBlocks * 4);
-        dataStart = 16 + numOptBlocks * 4;
-      }
-      
-      // Get encrypted data and MAC
-      const macLen = ['D', 'E'].includes(version) ? 32 : 16;
-      const encryptedData = blockData.substring(dataStart, blockData.length - macLen);
-      const mac = blockData.substring(blockData.length - macLen);
-      
-      // Decrypt key if KBPK is provided
-      let decryptedKey = '';
-      let keyKcv = '';
-      const cleanKbpk = cleanHexInput(kbpk);
-      
-      if (cleanKbpk && cleanKbpk.length >= 32) {
-        try {
-          if (version === 'A' || version === 'B' || version === 'C') {
-            let decKey = cleanKbpk;
-            if (decKey.length === 32) {
-              decKey = decKey + decKey.substring(0, 16);
-            }
-            const parityKey = adjustDesKeyParity(decKey);
-            
-            const encKeyWordArray = CryptoJS.enc.Hex.parse(parityKey);
-            const cipherParams = CryptoJS.lib.CipherParams.create({
-              ciphertext: CryptoJS.enc.Hex.parse(encryptedData)
-            });
-            
-            const decrypted = CryptoJS.TripleDES.decrypt(cipherParams, encKeyWordArray, {
-              mode: CryptoJS.mode.CBC,
-              iv: CryptoJS.enc.Hex.parse('0000000000000000'),
-              padding: CryptoJS.pad.NoPadding
-            });
-            
-            const decryptedHex = decrypted.toString(CryptoJS.enc.Hex).toUpperCase();
-            // Extract key length and actual key
-            const keyLenBytes = parseInt(decryptedHex.substring(0, 4), 16);
-            decryptedKey = decryptedHex.substring(4, 4 + keyLenBytes * 2);
-            keyKcv = calculateKCV(decryptedKey, algo === 'A' ? 'A' : 'T');
-          } else {
-            // AES decryption for version D/E
-            const encKeyWordArray = CryptoJS.enc.Hex.parse(cleanKbpk);
-            const cipherParams = CryptoJS.lib.CipherParams.create({
-              ciphertext: CryptoJS.enc.Hex.parse(encryptedData)
-            });
-            
-            const decrypted = CryptoJS.AES.decrypt(cipherParams, encKeyWordArray, {
-              mode: CryptoJS.mode.CBC,
-              iv: CryptoJS.enc.Hex.parse('00000000000000000000000000000000'),
-              padding: CryptoJS.pad.NoPadding
-            });
-            
-            const decryptedHex = decrypted.toString(CryptoJS.enc.Hex).toUpperCase();
-            const keyLenBytes = parseInt(decryptedHex.substring(0, 4), 16);
-            decryptedKey = decryptedHex.substring(4, 4 + keyLenBytes * 2);
-            keyKcv = calculateKCV(decryptedKey, 'A');
-          }
-        } catch {
-          decryptedKey = '(Decryption failed - check KBPK)';
-        }
-      }
-      
+      const block = readTr31(keyBlock);
+      const { header } = block;
+      const algorithm = header[7];
+      const decryptedKey = block.version === 'D' && kbpk.trim() ? unwrapTr31D(kbpk, block) : '';
       setDecodeResult({
-        version: VERSION_OPTIONS.find(o => o.value === version)?.label || version,
-        versionCode: version,
-        length: length,
-        keyUsage: KEY_USAGE_OPTIONS.find(o => o.value === usage)?.label || usage,
-        keyUsageCode: usage,
-        algorithm: ALGORITHM_OPTIONS.find(o => o.value === algo)?.label || algo,
-        algorithmCode: algo,
-        modeOfUse: MODE_OF_USE_OPTIONS.find(o => o.value === mode)?.label || mode,
-        modeCode: mode,
-        keyVersion: keyVer,
-        exportability: EXPORTABILITY_OPTIONS.find(o => o.value === exp)?.label || exp,
-        exportCode: exp,
-        numOptBlocks: numOptBlocks.toString(),
-        reserved: res,
-        optionalHeaders: optHeaders,
-        encryptedData,
-        mac,
+        versionCode: block.version,
+        length: header.slice(1, 5),
+        keyUsageCode: header.slice(5, 7),
+        algorithmCode: algorithm,
+        modeCode: header[8],
+        keyVersion: header.slice(9, 11),
+        exportCode: header[11],
+        numOptBlocks: String(block.blocks.length),
+        optionalHeaders: block.blocks.map(option => option.raw).join(' '),
+        encryptedData: block.encryptedKey,
+        mac: block.mac,
         decryptedKey,
-        keyKcv,
-        header: blockData.substring(0, dataStart),
+        keyKcv: decryptedKey && ['A', 'D', 'T'].includes(algorithm) ? calculateKCV(decryptedKey, algorithm) : '',
+        header: block.authenticatedHeader,
       });
-      
-      message.success(t.tr31KeyBlock?.decodeSuccess || 'Key block decoded successfully');
-    } catch (err) {
-      setDecodeError((t.tr31KeyBlock?.errorDecode || 'Decoding failed: ') + (err instanceof Error ? err.message : 'Unknown error'));
+    } catch (error) {
+      setDecodeError(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -443,7 +248,7 @@ const TR31KeyBlockTool: React.FC = () => {
             <FieldLabel label={`${t.tr31KeyBlock?.plainKey || 'Plain Key'}:`} current={cleanHexInput(plainKey).length} min={16} valid={isValidHex(cleanHexInput(plainKey))} extra={
               <ExampleButton onClick={() => {
                 setPlainKey(examples.tr31.key);
-                setKeyBlock(examples.tr31.key);
+                setKbpk('000102030405060708090A0B0C0D0E0F');
               }} />
             } />
             <Input
@@ -461,27 +266,7 @@ const TR31KeyBlockTool: React.FC = () => {
             </Text>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', paddingLeft: 0 }}>
-              {/* Version ID */}
-              <div style={{ 
-                display: 'flex', 
-                flexDirection: isMobile ? 'column' : 'row',
-                alignItems: isMobile ? 'flex-start' : 'center', 
-                gap: 12 
-              }}>
-                <Text style={{ 
-                  minWidth: isMobile ? 'auto' : 120,
-                  marginBottom: isMobile ? 4 : 0,
-                  fontSize: isMobile ? '13px' : '14px'
-                }}>
-                  {t.tr31KeyBlock?.versionId || 'Version Id'}:
-                </Text>
-                <Select
-                  value={versionId}
-                  onChange={setVersionId}
-                  options={VERSION_OPTIONS}
-                  style={{ flex: 1, width: isMobile ? '100%' : 'auto' }}
-                />
-              </div>
+              <Text>{t.tr31KeyBlock?.versionId || 'Version'} · {VERSION_OPTIONS[3].label}</Text>
 
               {/* Key Usage */}
               <div style={{ 
@@ -526,7 +311,7 @@ const TR31KeyBlockTool: React.FC = () => {
                 <Select
                   value={algorithm}
                   onChange={setAlgorithm}
-                  options={ALGORITHM_OPTIONS}
+                  options={ALGORITHM_OPTIONS.filter(option => ['A', 'D', 'T'].includes(option.value))}
                   style={{ flex: 1, width: isMobile ? '100%' : 'auto' }}
                 />
               </div>
@@ -601,57 +386,6 @@ const TR31KeyBlockTool: React.FC = () => {
                 />
               </div>
 
-              {/* # Opt. KeyBlocks */}
-              <div style={{ 
-                display: 'flex', 
-                flexDirection: isMobile ? 'column' : 'row',
-                alignItems: isMobile ? 'flex-start' : 'center', 
-                gap: 12 
-              }}>
-                <Text style={{ 
-                  minWidth: isMobile ? 'auto' : 120,
-                  marginBottom: isMobile ? 4 : 0,
-                  fontSize: isMobile ? '13px' : '14px'
-                }}>
-                  {t.tr31KeyBlock?.optKeyBlocks || '# Opt. KeyBlocks'}:
-                </Text>
-                <Input
-                  value={optKeyBlocks}
-                  onChange={e => setOptKeyBlocks(e.target.value)}
-                  placeholder="11111111C14017E00000"
-                  style={{ 
-                    flex: 1, 
-                    width: isMobile ? '100%' : 'auto',
-                    fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace' 
-                  }}
-                />
-              </div>
-
-              {/* Reserved */}
-              <div style={{ 
-                display: 'flex', 
-                flexDirection: isMobile ? 'column' : 'row',
-                alignItems: isMobile ? 'flex-start' : 'center', 
-                gap: 12 
-              }}>
-                <Text style={{ 
-                  minWidth: isMobile ? 'auto' : 120,
-                  marginBottom: isMobile ? 4 : 0,
-                  fontSize: isMobile ? '13px' : '14px'
-                }}>
-                  {t.tr31KeyBlock?.reserved || 'Reserved'}:
-                </Text>
-                <Input
-                  value={reserved}
-                  onChange={e => setReserved(e.target.value.substring(0, 2))}
-                  placeholder="00"
-                  maxLength={2}
-                  style={{ 
-                    width: isMobile ? '100%' : 100, 
-                    fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace' 
-                  }}
-                />
-              </div>
             </div>
           </div>
 
@@ -672,7 +406,7 @@ const TR31KeyBlockTool: React.FC = () => {
                 <Input
                   value={optionalHeaders}
                   onChange={e => setOptionalHeaders(e.target.value)}
-                  placeholder="11111111C14017E00000"
+                  placeholder="LB0BExample"
                   style={{ width: '100%', fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace' }}
                 />
               </div>
@@ -755,7 +489,7 @@ const TR31KeyBlockTool: React.FC = () => {
             <FieldLabel label={`${t.tr31KeyBlock?.keyBlock || 'Key block'}:`} current={keyBlock.replace(/\s/g, '').length} min={32} />
             <Input.TextArea
               value={keyBlock}
-              onChange={e => setKeyBlock(e.target.value)}
+              onChange={e => { setKeyBlock(e.target.value); setDecodeResult(null); setDecodeError(''); }}
               placeholder={t.tr31KeyBlock?.keyBlockPlaceholder || 'Enter TR-31 key block data'}
               rows={6}
               style={{ fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace' }}
@@ -802,6 +536,14 @@ const TR31KeyBlockTool: React.FC = () => {
                 borderRadius: '8px', 
                 border: isDark ? '1px solid #3c5a24' : '1px solid #b7eb8f',
               }}>
+                <Alert
+                  showIcon
+                  type={decodeResult.decryptedKey ? 'success' : 'info'}
+                  title={decodeResult.decryptedKey
+                    ? (language === 'zh' ? 'MAC 已验证' : 'MAC verified')
+                    : (language === 'zh' ? '仅解析结构，MAC 未验证。认证解包支持版本 D。' : 'Structure only. The MAC is unverified. Authenticated unwrapping supports version D.')}
+                  style={{ marginBottom: 16 }}
+                />
                 {/* Header Info */}
                 <div style={{ marginBottom: 16 }}>
                   <Text type="secondary" style={{ fontSize: '12px', display: 'block', marginBottom: 4 }}>
@@ -897,14 +639,8 @@ const TR31KeyBlockTool: React.FC = () => {
                           }}>
                             {decodeResult.decryptedKey}
                           </Text>
-                          {decodeResult.decryptedKey && !decodeResult.decryptedKey.includes('(') && (
-                            <Button 
-                              type="text" 
-                              icon={<CopyOutlined />} 
-                              size="small"
-                              onClick={() => copyToClipboard(decodeResult.decryptedKey)}
-                            />
-                          )}
+                          <Button type="text" icon={<CopyOutlined />} size="small"
+                            onClick={() => copyToClipboard(decodeResult.decryptedKey)} />
                         </div>
                       </div>
                       {decodeResult.keyKcv && (
@@ -946,13 +682,15 @@ const TR31KeyBlockTool: React.FC = () => {
 
           <Divider style={{ margin: '16px 0' }} />
 
+          <Alert type="info" showIcon title={t.tr31KeyBlock.compatibilityNotice} style={{ marginBottom: 16 }} />
+
           {/* KBPK Input */}
           <div style={{ marginBottom: 16 }}>
             <FieldLabel label="KBPK:" current={cleanHexInput(kbpk).length} expected={[32, 48, 64]} valid={isValidHex(cleanHexInput(kbpk))} />
             <div>
               <Input
                 value={kbpk}
-                onChange={e => setKbpk(e.target.value)}
+                onChange={e => { setKbpk(e.target.value); setDecodeResult(null); setDecodeError(''); setEncodeResult(''); }}
                 placeholder={t.tr31KeyBlock?.kbpkPlaceholder || 'Enter KBPK (Key Block Protection Key)'}
                 style={{ 
                   width: '100%',
@@ -962,30 +700,13 @@ const TR31KeyBlockTool: React.FC = () => {
             </div>
           </div>
 
-          {/* Key Block version */}
-          <div style={{ marginBottom: 24 }}>
-            <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: '12px' }}>
-              {t.tr31KeyBlock?.keyBlockVersion || 'Key Block version'}
-            </Text>
-            <div style={{ 
-              background: isDark 
-                ? 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)' 
-                : 'linear-gradient(135deg, #f0f5ff 0%, #fff 100%)', 
-              padding: 12, 
-              borderRadius: 8, 
-              border: isDark ? '1px solid #0f3460' : '1px solid #e6f0ff' 
-            }}>
-              <Radio.Group 
-                value={keyBlockVersion} 
-                onChange={e => setKeyBlockVersion(e.target.value)}
-              >
-                <Radio value="ansi">ANSI</Radio>
-              </Radio.Group>
-            </div>
-          </div>
-
           <Tabs items={tabItems} />
         </Card>
+        <VectorChecks load={async () => [prepareTr31Vector(tr31VectorExample)]}
+          vectorImport={{ example: tr31VectorExample, prepare: prepareTr31Vector }}
+          description={language === 'zh'
+            ? 'D 版向量支持 unwrap（block 和 kbpk）或 round-trip（key、kbpk、attributes，可选 optionalBlocks）。expected 是预期的明文密钥。'
+            : 'Version D vectors support unwrap (block and kbpk) or round-trip (key, kbpk, attributes, and optional optionalBlocks). Set expected to the clear key.'} />
       </div>
     </div>
   );

@@ -132,14 +132,14 @@ Secondary bitmap covers elements 65-128
 
 ### Reading the Bitmap
 
-Example bitmap: `723C048000000000`
+Example bitmap: `7224040000C00200`
 
 Convert to binary:
 ```
 7 = 0111
 2 = 0010
-3 = 0011
-C = 1100
+2 = 0010
+4 = 0100
 ...
 ```
 
@@ -172,7 +172,7 @@ ISO 8583 defines up to 128 data elements.
 | 43 | Card Acceptor Name/Location | ANS | 40 |
 | 52 | PIN Block | B | 8 |
 | 53 | Security Related Control Info | N | 16 |
-| 55 | ICC System Related Data | LLVAR | up to 999 |
+| 55 | ICC System Related Data | LLLVAR | up to 999 bytes |
 | 64 | Message Authentication Code | B | 8 |
 
 ### Data Formats
@@ -199,25 +199,26 @@ ISO 8583 defines up to 128 data elements.
 
 ```
 MTI: 0100
-Bitmap: 723C048000000000
+Bitmap: 7224040000C00200
 
 Fields present:
-- 2: PAN (4123456789012345)
+- 2: PAN (4111111111111111)
 - 3: Processing Code (000000)
 - 4: Amount (000000010000)
 - 7: Date/Time (0115103000)
 - 11: STAN (123456)
-- 14: Expiry (2512)
+- 14: Expiry (2912)
 - 22: POS Entry Mode (051)
 - 41: Terminal ID (TERM0001)
-- 42: Merchant ID (MERCH0001)
+- 42: Merchant ID (MERCHANT0000001)
+- 55: ICC Data (770C9F02060000000100009C0100)
 ```
 
 ### Authorization Response (0110)
 
 ```
 MTI: 0110
-Bitmap: 7230000002000000
+Bitmap: 7220000006000000
 
 Fields present:
 - 2: PAN (echo)
@@ -258,7 +259,7 @@ Wincor (now Diebold Nixdorf) ATMs use a similar but distinct format.
 
 ### Step-by-Step Parsing
 
-1. Read MTI (first 4 bytes or characters)
+1. Read the MTI according to the profile (4 bytes in ASCII, 2 in Packed BCD)
 2. Read bitmap (next 8 or 16 bytes)
 3. For each set bit in bitmap:
    - Read data element according to format
@@ -280,17 +281,13 @@ Wincor (now Diebold Nixdorf) ATMs use a similar but distinct format.
 2. **Handle both primary and secondary bitmaps** — check bit 1
 3. **Respect length prefixes** — LLVAR/LLLVAR must be parsed correctly
 4. **Validate field formats** — numeric fields should only contain digits
-5. **Log raw messages** — essential for debugging
+5. **Keep redacted test fixtures** to reproduce parsing issues.
 
-## Try It Yourself
+## Run a test-message walkthrough
 
-Use our [Message Parser tool](/message-parser) to:
+1. Open the [message parser](/message-parser/), select `ISO_8583_1987` and `Packed BCD`, then load and parse the example. Expect MTI `0100`, bitmap `7224040000C00200`, and DE55.
+2. Expand DE55. Template `77` contains tags `9F02` and `9C`. Paste the DE55 value into the [EMV TLV tool](/emv-tlv/) to inspect tag and value offsets separately.
+3. Switch to Compare, load the comparison example, and compare. The amount in DE4 changes. Expand DE55 to see the changed `9F02` and the added `9F27`. The redacted export includes field identifiers, statuses, offsets, and lengths.
+4. Return to the parsed result and choose Edit in builder. Change DE4, build the message, and open it in the parser to validate the result. Import or create the matching profile first if your test message includes a TPDU, length header, or private fields.
 
-- Parse ISO 8583 messages
-- Extract MTI and bitmap
-- Decode individual data elements
-- Understand message structure
-
-The tool supports various formats including ATM NDC and Wincor.
-
-The tool runs entirely in your browser — no data leaves your device.
+[Download the ASCII and Packed BCD fixtures with expected fields](/test-vectors/iso8583.json). If offsets disagree, check MTI encoding, bitmap encoding, and the length prefix before investigating the TLV length inside DE55. Use synthetic or redacted data for testing and logs.

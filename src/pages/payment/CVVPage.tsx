@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { CVVTool } from '../../components/payment';
+import CVVTool from '../../components/payment/CVVTool';
 
 export default createToolPage(CVVTool, {
   seoKey: 'cvv',

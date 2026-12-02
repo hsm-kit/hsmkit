@@ -1,8 +1,11 @@
+import common from './common';
+import { guideLinks } from './menu';
+
 // Korean translations - Guides section
 export default {
   guides: {
     // Page title and hero section
-    title: '보안 지식 베이스',
+    title: guideLinks.title,
     subtitle: '암호화, 결제 보안 및 HSM 관리에 대한 심층 가이드.',
     heroTagline: '도구 뒤에 있는 개념을 마스터하세요.',
     
@@ -32,12 +35,12 @@ export default {
     lastUpdated: '마지막 업데이트',
     noArticles: '기사를 찾을 수 없습니다.',
     searchPlaceholder: '가이드 검색...',
-    exploreTools: '도구 탐색',
+    exploreTools: guideLinks.exploreTools,
     noSearchResults: '검색 결과가 없습니다',
     readNext: '다음 읽기',
     
     // Article page
-    onThisPage: '이 페이지에서',
+    onThisPage: common.common.onThisPage,
     relatedTool: '관련 도구',
     openTool: '도구 열기',
     needToCalculate: '지금 계산이 필요하신가요?',

@@ -1,84 +1,13 @@
-/**
- * 预渲染配置文件
- * 定义所有需要预渲染的路由
- */
+import { tools as toolCatalog } from './src/data/tool-catalog.json';
+import { englishOnlyPaths, localizedStaticPaths } from './src/data/page-languages.json';
+import { pageLanguages, prefixPagePath } from './src/utils/pagePath';
+import { normalizeRoutePath } from './src/utils/publicUrl';
 
-// 所有需要预渲染的路由
 export const routes = [
-  // Home
-  '/',
-  
-  // PKI Tools
-  '/asn1-parser',
-  '/ssl-certificates',
-  
-  // Generic Tools
-  '/hashes',
-  '/character-encoding',
-  '/bcd',
-  '/check-digits',
-  '/base64',
-  '/base94',
-  '/message-parser',
-  '/rsa-der-public-key',
-  '/uuid',
-  
-  // Cipher Tools
-  '/aes-encryption',
-  '/des-encryption',
-  '/rsa-encryption',
-  '/ecc-encryption',
-  '/fpe-encryption',
-  
-  // Key Management
-  '/keys-dea',
-  '/futurex-keys',
-  '/tr31-key-block',
-  '/keyshare-generator',
-  '/atalla-keys',
-  '/safenet-keys',
-  '/thales-keys',
-  '/thales-key-block',
-  
-  // Payment Tools
-  '/payments-as2805',
-  '/payments-bitmap',
-  '/payments-card-validation-cvvs',
-  '/payments-card-validation-amex-cscs',
-  '/payments-card-validation-mastercard-cvc3',
-  '/payments-dukpt-iso9797',
-  '/payments-dukpt-aes',
-  '/payments-mac-iso9797-1',
-  '/payments-mac-ansix9',
-  '/payments-mac-as2805',
-  '/payments-mac-tdes-cbc-mac',
-  '/payments-mac-hmac',
-  '/payments-mac-cmac',
-  '/payments-mac-retail',
-  '/payments-pin-blocks-general',
-  '/payments-pin-blocks-aes',
-  '/payments-pin-offset',
-  '/payments-pin-pvv',
-  '/payments-visa-certificates',
-  '/payments-zka',
+  ...[...localizedStaticPaths, ...toolCatalog.map(tool => tool.path)].flatMap(path =>
+    pageLanguages.map(language => normalizeRoutePath(prefixPagePath(path, language)))),
 
-  // Chinese localized tools
-  '/zh/aes-encryption',
-  '/zh/base64',
-  '/zh/hashes',
-  '/zh/rsa-encryption',
-  '/zh/tr31-key-block',
-  '/zh/payments-pin-blocks-general',
-  '/zh/payments-bitmap',
-  '/zh/keys-dea',
-  
-  // Legal Pages
-  '/privacy-policy',
-  '/terms-of-service',
-  '/disclaimer',
-  '/about',
-  '/editorial-policy',
-  '/authors/editorial-team',
+  ...englishOnlyPaths.map(normalizeRoutePath),
   
   // Guides / Knowledge Base - English (default)
   '/guides',

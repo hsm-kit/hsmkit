@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { Card, Input, Button, Segmented, Checkbox, message, Typography, Divider } from 'antd';
 import { ThunderboltOutlined } from '@ant-design/icons';
-import CryptoJS from 'crypto-js';
+import { calculateCmac } from '../../utils/cmac';
+import { VectorChecks } from '../common/VectorChecks';
+import { readVectorChoice, readVectorHex } from '../../utils/toolVectors';
+import { isValidHex } from '../../utils/hex';
+import { asciiToWordArray, hexToWordArray } from '../../utils/cryptoHex';
 import { CollapsibleInfo, ResultCard, ExampleButton, FieldLabel } from '../common';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useTheme } from '../../hooks/useTheme';
@@ -25,178 +29,7 @@ const CMACTool: React.FC = () => {
   const [result, setResult] = useState<string>('');
   const [error, setError] = useState<string>('');
 
-  // Validate hex string
-  const isValidHex = (str: string): boolean => {
-    if (!str) return false;
-    const hexRegex = /^[0-9A-Fa-f]+$/;
-    return hexRegex.test(str) && str.length % 2 === 0;
-  };
-
-  // Left shift a byte array by 1 bit
-  const leftShift = (data: number[]): number[] => {
-    const result = new Array(data.length).fill(0);
-    let carry = 0;
-    
-    for (let i = data.length - 1; i >= 0; i--) {
-      result[i] = ((data[i] << 1) | carry) & 0xFF;
-      carry = (data[i] & 0x80) ? 1 : 0;
-    }
-    
-    return result;
-  };
-
-  // XOR two byte arrays
-  const xorBytes = (a: number[], b: number[]): number[] => {
-    const result = new Array(a.length);
-    for (let i = 0; i < a.length; i++) {
-      result[i] = a[i] ^ b[i];
-    }
-    return result;
-  };
-
-  // Generate CMAC subkeys
-  const generateSubkeys = (key: CryptoJS.lib.WordArray, blockSize: number): { K1: number[], K2: number[] } => {
-    // Rb constants
-    const Rb = blockSize === 16 ? 0x87 : 0x1B; // AES: 0x87, DES: 0x1B
-
-    // Encrypt zero block
-    const zeroBlock = CryptoJS.lib.WordArray.create(new Array(blockSize).fill(0), blockSize);
-    let L: CryptoJS.lib.WordArray;
-
-    if (blockSize === 16) {
-      // AES
-      const cipher = CryptoJS.AES.encrypt(zeroBlock, key, {
-        mode: CryptoJS.mode.ECB,
-        padding: CryptoJS.pad.NoPadding
-      });
-      L = cipher.ciphertext;
-    } else {
-      // Triple DES
-      const cipher = CryptoJS.TripleDES.encrypt(zeroBlock, key, {
-        mode: CryptoJS.mode.ECB,
-        padding: CryptoJS.pad.NoPadding
-      });
-      L = cipher.ciphertext;
-    }
-
-    // Convert to byte array
-    const LBytes: number[] = [];
-    for (let i = 0; i < L.words.length; i++) {
-      const word = L.words[i];
-      LBytes.push((word >>> 24) & 0xFF);
-      LBytes.push((word >>> 16) & 0xFF);
-      LBytes.push((word >>> 8) & 0xFF);
-      LBytes.push(word & 0xFF);
-    }
-    const LBytesSliced = LBytes.slice(0, blockSize);
-
-    // Generate K1
-    const K1 = leftShift(LBytesSliced);
-    if (LBytesSliced[0] & 0x80) {
-      K1[K1.length - 1] ^= Rb;
-    }
-
-    // Generate K2
-    const K2 = leftShift(K1);
-    if (K1[0] & 0x80) {
-      K2[K2.length - 1] ^= Rb;
-    }
-
-    return { K1, K2 };
-  };
-
-  // Calculate CMAC
-  const calculateCMAC = (
-    encryption: EncryptionType,
-    keyStr: string,
-    keyIsHex: boolean,
-    dataStr: string,
-    dataIsHex: boolean,
-    truncate96: boolean
-  ): string => {
-    try {
-      // Parse key
-      const key = keyIsHex 
-        ? CryptoJS.enc.Hex.parse(keyStr) 
-        : CryptoJS.enc.Utf8.parse(keyStr);
-
-      // Parse data
-      const data = dataIsHex 
-        ? CryptoJS.enc.Hex.parse(dataStr) 
-        : CryptoJS.enc.Utf8.parse(dataStr);
-
-      // Determine block size
-      const blockSize = encryption === 'AES' ? 16 : 8;
-
-      // Generate subkeys
-      const { K1, K2 } = generateSubkeys(key, blockSize);
-
-      // Prepare data with padding
-      const dataBytes: number[] = [];
-      for (let i = 0; i < data.words.length; i++) {
-        const word = data.words[i];
-        dataBytes.push((word >>> 24) & 0xFF);
-        dataBytes.push((word >>> 16) & 0xFF);
-        dataBytes.push((word >>> 8) & 0xFF);
-        dataBytes.push(word & 0xFF);
-      }
-      const dataBytesSliced = dataBytes.slice(0, data.sigBytes);
-
-      // Determine if padding is needed
-      const lastBlockComplete = (dataBytesSliced.length % blockSize === 0) && dataBytesSliced.length > 0;
-
-      let paddedData: number[];
-      if (lastBlockComplete) {
-        // XOR last block with K1
-        const lastBlock = dataBytesSliced.slice(-blockSize);
-        const xored = xorBytes(lastBlock, K1);
-        paddedData = dataBytesSliced.slice(0, -blockSize).concat(xored);
-      } else {
-        // Pad with 0x80 followed by zeros, then XOR with K2
-        const paddedBlock = dataBytesSliced.slice(-(dataBytesSliced.length % blockSize || blockSize));
-        paddedBlock.push(0x80);
-        while (paddedBlock.length < blockSize) {
-          paddedBlock.push(0x00);
-        }
-        const xored = xorBytes(paddedBlock, K2);
-        paddedData = dataBytesSliced.slice(0, dataBytesSliced.length - (dataBytesSliced.length % blockSize || blockSize)).concat(xored);
-      }
-
-      // Convert back to WordArray
-      const paddedWordArray = CryptoJS.lib.WordArray.create(paddedData as number[], paddedData.length);
-
-      // Encrypt using CBC mode with zero IV
-      const iv = CryptoJS.lib.WordArray.create(new Array(blockSize).fill(0), blockSize);
-      let encrypted: CryptoJS.lib.CipherParams;
-
-      if (encryption === 'AES') {
-        encrypted = CryptoJS.AES.encrypt(paddedWordArray, key, {
-          iv: iv,
-          mode: CryptoJS.mode.CBC,
-          padding: CryptoJS.pad.NoPadding
-        });
-      } else {
-        encrypted = CryptoJS.TripleDES.encrypt(paddedWordArray, key, {
-          iv: iv,
-          mode: CryptoJS.mode.CBC,
-          padding: CryptoJS.pad.NoPadding
-        });
-      }
-
-      // Get the last block as CMAC
-      const ciphertext = encrypted.ciphertext.toString();
-      const cmac = ciphertext.slice(-blockSize * 2);
-
-      // Apply truncation if AES CMAC 96
-      if (truncate96 && encryption === 'AES') {
-        return cmac.slice(0, 24).toUpperCase(); // 12 bytes = 96 bits
-      }
-
-      return cmac.toUpperCase();
-    } catch (err) {
-      throw new Error('CMAC calculation failed: ' + (err as Error).message);
-    }
-  };
+  const keyByteLengths = encryptionType === 'AES' ? [16, 24, 32] : [16, 24];
 
   // Handle calculate
   const handleCalculate = () => {
@@ -208,35 +41,20 @@ const CMACTool: React.FC = () => {
       if (!keyInput) {
         throw new Error(t.mac?.cmac?.error?.emptyKey);
       }
-      if (keyType === 'Hexadecimal') {
-        if (!isValidHex(keyInput)) {
-          throw new Error(t.mac?.cmac?.error?.invalidKeyFormat);
-        }
-        // Validate key length based on encryption type
-        const expectedLengths = encryptionType === 'AES' ? [32, 48, 64] : [32, 48]; // AES: 16/24/32 bytes, TDES: 16/24 bytes
-        if (!expectedLengths.includes(keyInput.length)) {
-          throw new Error(t.mac?.cmac?.error?.invalidKeyLength);
-        }
-      }
-
-      // Validate data
-      if (!dataInput) {
-        throw new Error(t.mac?.cmac?.error?.emptyData);
+      if (keyType === 'Hexadecimal' && !isValidHex(keyInput)) {
+        throw new Error(t.mac?.cmac?.error?.invalidKeyFormat);
       }
       if (dataType === 'Hexadecimal' && !isValidHex(dataInput)) {
         throw new Error(t.mac?.cmac?.error?.invalidDataFormat);
       }
 
-      // Calculate CMAC
-      const cmac = calculateCMAC(
-        encryptionType,
-        keyInput,
-        keyType === 'Hexadecimal',
-        dataInput,
-        dataType === 'Hexadecimal',
-        useCMAC96
-      );
-      setResult(cmac);
+      const key = keyType === 'Hexadecimal' ? hexToWordArray(keyInput) : asciiToWordArray(keyInput);
+      if (!keyByteLengths.includes(key.sigBytes)) {
+        throw new Error(t.mac?.cmac?.error?.invalidKeyLength);
+      }
+      const data = dataType === 'Hexadecimal' ? hexToWordArray(dataInput) : asciiToWordArray(dataInput);
+      const cmac = calculateCmac(encryptionType, key, data);
+      setResult(useCMAC96 && encryptionType === 'AES' ? cmac.slice(0, 24) : cmac);
       message.success(t.mac?.cmac?.success);
     } catch (err) {
       const errorMsg = (err as Error).message;
@@ -295,7 +113,7 @@ const CMACTool: React.FC = () => {
               <FieldLabel
                 label={`${t.mac?.cmac?.inputTypeLabel || 'Key Input'}:`}
                 current={keyInput.length}
-                expected={keyType === 'Hexadecimal' ? (encryptionType === 'AES' ? [32, 48, 64] : [32, 48]) : undefined}
+                expected={keyType === 'Hexadecimal' ? keyByteLengths.map(length => length * 2) : undefined}
                 valid={keyType === 'Hexadecimal' ? isValidHex(keyInput) : undefined}
                 extra={<ExampleButton onClick={() => {
                   setKeyInput(examples.cmac.key);
@@ -396,6 +214,32 @@ const CMACTool: React.FC = () => {
             icon={<ThunderboltOutlined />}
           />
         )}
+        <VectorChecks load={async () => [
+          { id: 'RFC 4493 · 0 B', data: '', expected: 'BB1D6929E95937287FA37D129B756746' },
+          { id: 'RFC 4493 · 16 B', data: '6BC1BEE22E409F96E93D7E117393172A', expected: '070A16B46B4D4144F79BDD9DD04A287C' },
+        ].map(vector => ({
+          id: vector.id, expected: vector.expected,
+          run: () => calculateCmac('AES', hexToWordArray('2B7E151628AED2A6ABF7158809CF4F3C'), hexToWordArray(vector.data)),
+          load: () => {
+            setEncryptionType('AES'); setKeyType('Hexadecimal'); setDataType('Hexadecimal');
+            setKeyInput('2B7E151628AED2A6ABF7158809CF4F3C'); setDataInput(vector.data); setUseCMAC96(false); setResult(''); setError('');
+          },
+        }))} vectorImport={{
+          example: { id: 'RFC 4493 · 16 B', algorithm: 'AES', key: '2B7E151628AED2A6ABF7158809CF4F3C', data: '6BC1BEE22E409F96E93D7E117393172A', expected: '070A16B46B4D4144F79BDD9DD04A287C' },
+          prepare: vector => {
+            const algorithm = readVectorChoice(vector, 'algorithm', ['AES', 'TDES']);
+            const key = readVectorHex(vector, 'key', algorithm === 'AES' ? [16, 24, 32] : [16, 24]);
+            const data = readVectorHex(vector, 'data');
+            const expected = readVectorHex(vector, 'expected', algorithm === 'AES' ? [12, 16] : [8]);
+            return { id: vector.id, expected,
+              run: () => calculateCmac(algorithm, hexToWordArray(key), hexToWordArray(data)).slice(0, expected.length),
+              load: () => {
+                setEncryptionType(algorithm); setKeyType('Hexadecimal'); setDataType('Hexadecimal');
+                setKeyInput(key); setDataInput(data); setUseCMAC96(expected.length === 24); setResult(''); setError('');
+              },
+            };
+          },
+        }} />
       </div>
     </div>
   );

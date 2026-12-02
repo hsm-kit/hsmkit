@@ -1,5 +1,18 @@
+import toolTitles from './toolTitles';
+
 // Chinese translations - Cipher tools
 export default {
+  aesControls: {
+    initialCounter: "初始计数器",
+    aadTagError: "AAD 必须为有效 Hex，解密需提供所选长度的认证标签。",
+    authError: "认证失败，请核对密钥、Nonce、AAD、密文和标签。",
+    vectorsError: "无法加载 AES 测试向量",
+    freshNonce: "每次加密须使用未与该密钥搭配使用过的 Nonce 或计数器。",
+    tagLength: "认证标签长度",
+    decryptTag: "解密认证标签 (Hex)",
+    authTag: "认证标签 (Hex)",
+    copyTag: "复制认证标签",
+  },
   cipher: {
     title: 'AES 加密/解密',
     description: '使用 AES 算法（多种模式）进行数据加密和解密',
@@ -331,5 +344,105 @@ export default {
     errorEncryption: 'Encryption failed',
     errorDecryption: 'Decryption failed',
     algorithmNotImplemented: 'This algorithm is not fully implemented yet',
+  },
+  toolTitles,
+  seo: {
+    aes: {
+      title: toolTitles.aes,
+      description: '免费在线 AES 加密和解密工具。支持 AES-128, AES-192, AES-256 以及 ECB, CBC, CFB, OFB, CTR, GCM 模式。计算 KCV，在浏览器中安全地加密/解密 Hex 或文本数据。100% 客户端运行，无数据发送至服务器。',
+      keywords: 'AES 加密, AES 解密, AES-128, AES-192, AES-256, AES 计算器, AES 在线工具, AES ECB, AES CBC, AES CFB, AES OFB, AES CTR, AES GCM, AES KCV, 高级加密标准, 对称加密',
+      faqTitle: 'AES 加密常见问题',
+      usageTitle: '如何使用 AES 加密工具',
+      faqs: [
+        { question: '什么是 AES 加密？', answer: 'AES (高级加密标准) 是一种对称分组密码，已成为全球加密标准。它使用 128、192 或 256 位的密钥对 128 位的数据块进行加密。' },
+        { question: '我应该使用哪种 AES 模式？', answer: 'CBC 模式通常推荐用于大多数应用。ECB 模式应避免用于加密大于一个块的数据，因为它会暴露模式。CTR 模式适合流数据。' },
+        { question: 'AES 支持什么密钥长度？', answer: 'AES 支持三种密钥长度：AES-128 (16 字节), AES-192 (24 字节), 和 AES-256 (32 字节)。密钥越长安全性越高。' },
+        { question: 'AES 加密中的 IV 是什么？', answer: 'IV (初始化向量) 是与 CBC, CFB, OFB, CTR 等模式一起使用的随机值，用于确保相同的明文产生不同的密文。IV 应该是唯一的，但不需要保密。' },
+      ],
+      usage: [
+        '选择 AES 密钥长度 (128, 192, 或 256 位) 和加密模式 (ECB, CBC 等)。',
+        '以十六进制格式输入您的加密密钥。',
+        '除 ECB 外的其他模式，请提供 IV (16 字节 Hex)。',
+        '输入要加密或解密的数据，然后点击相应的按钮。',
+      ],
+    },
+    des: {
+      title: toolTitles.des,
+      description: '免费在线 DES 和 Triple DES (3DES) 加密解密工具。支持 DES, 双密钥 3DES, 三密钥 3DES 以及 ECB/CBC 模式。提供多种填充选项，包括 PKCS5, ISO 7816 等。100% 客户端安全处理。',
+      keywords: 'DES 加密, 3DES 加密, Triple DES, DES 解密, DES 计算器, 3DES 在线工具, TDES, DES ECB, DES CBC, PKCS5 填充, 数据加密标准, 支付加密',
+      faqTitle: 'DES/3DES 加密常见问题',
+      usageTitle: '如何使用 DES/3DES 工具',
+      faqs: [
+        { question: 'DES 和 3DES 有什么区别？', answer: 'DES 使用单个 56 位密钥（带奇偶校验为 8 字节），而 3DES 使用两个或三个不同的密钥（16 或 24 字节）应用三次 DES 算法，提供更强的安全性。' },
+        { question: 'DES 仍然安全吗？', answer: '单次 DES 被认为是不安全的并已被弃用。3DES 仍在旧系统中使用，特别是在支付行业，但新应用推荐使用 AES。' },
+        { question: '什么是 DES 密钥中的奇偶校验位？', answer: '在 DES 中，密钥的每个字节都有一个奇偶校验位（最低有效位），使有效密钥长度从 64 位变为 56 位。此工具可以为您自动调整奇偶校验位。' },
+        { question: '我应该使用哪种填充？', answer: 'PKCS5/PKCS7 是最常见的选择。ISO 9797 常用于银行应用。选择应与您的通信方期望的一致。' },
+      ],
+      usage: [
+        '选择 DES (8 字节密钥) 或 3DES (16 或 24 字节密钥)。',
+        '选择加密模式 (ECB 或 CBC) 和填充方法。',
+        '以十六进制格式输入您的密钥。',
+        '对于 CBC 模式，提供一个 IV (8 字节 Hex)。',
+        '输入数据并点击加密或解密。',
+      ],
+    },
+    rsa: {
+      title: toolTitles.rsa,
+      description: '免费在线 RSA 加密、解密、签名和验证工具。生成 RSA 密钥对 (1024-4096 位)，公钥加密，私钥签名。支持 PKCS#1 和 OAEP 填充。所有操作均在客户端完成。',
+      keywords: 'RSA 加密, RSA 解密, RSA 密钥生成器, RSA 计算器, RSA 在线工具, RSA 签名, RSA 验证, 公钥加密, PKCS1, OAEP, 非对称加密, 数字签名',
+      faqTitle: 'RSA 加密常见问题',
+      usageTitle: '如何使用 RSA 工具',
+      faqs: [
+        { question: '什么是 RSA 加密？', answer: 'RSA 是一种非对称加密算法，使用一对密钥 - 用于加密的公钥和用于解密的私钥。它广泛用于安全数据传输和数字签名。' },
+        { question: '我应该使用什么密钥长度？', answer: '对于当前的安全标准，2048 位密钥被视为最低要求。推荐使用 4096 位密钥以获得长期安全性。1024 位密钥已被弃用。' },
+        { question: 'PKCS#1 和 OAEP 有什么区别？', answer: 'PKCS#1 v1.5 是一种较旧的填充方案。OAEP (最优非对称加密填充) 更安全，推荐用于新应用，因为它可以防止某些类型的攻击。' },
+        { question: 'RSA 加密的最大数据大小是多少？', answer: 'RSA 只能加密小于密钥大小减去填充开销的数据。对于带有 OAEP-SHA256 的 2048 位密钥，最大约为 190 字节。对于较大的数据，请使用混合加密。' },
+      ],
+      usage: [
+        '生成新的 RSA 密钥对或导入现有密钥。',
+        '加密：输入明文并点击加密（使用公钥）。',
+        '解密：输入密文并点击解密（需要私钥）。',
+        '签名：输入数据哈希并点击签名（需要私钥）。',
+        '验证：输入数据、签名并点击验证（使用公钥）。',
+      ],
+    },
+    ecc: {
+      title: toolTitles.ecc,
+      description: '免费在线 ECC (椭圆曲线密码学) 工具。生成 ECDSA 密钥对，使用 secp256k1, P-256, P-384 曲线签名和验证数据。适用于现代应用的强安全紧凑密钥。100% 浏览器运行。',
+      keywords: 'ECC 加密, ECDSA, 椭圆曲线, secp256k1, P-256, P-384, ECC 密钥生成器, ECDSA 签名, ECDSA 验证, 比特币密码学, 以太坊密码学, 数字签名',
+      faqTitle: 'ECC/ECDSA 常见问题',
+      usageTitle: '如何使用 ECC/ECDSA 工具',
+      faqs: [
+        { question: '什么是 ECC？', answer: '椭圆曲线密码学 (ECC) 是一种基于椭圆曲线代数结构的公钥加密方法。它以比 RSA 小得多的密钥尺寸提供同等的安全性。' },
+        { question: '什么是 secp256k1？', answer: 'secp256k1 是比特币和以太坊用于数字签名的椭圆曲线。它提供了安全性和性能的良好平衡。' },
+        { question: '为什么选择 ECC 而不是 RSA？', answer: 'ECC 提供与 RSA 相同的安全级别，但密钥更小（256 位 ECC ≈ 3072 位 RSA），从而实现更快的操作和更少的存储/带宽需求。' },
+        { question: '什么是 ECDSA？', answer: 'ECDSA (椭圆曲线数字签名算法) 是基于 ECC 的签名算法。它用于创建可验证数据真实性的数字签名。' },
+      ],
+      usage: [
+        '选择椭圆曲线 (secp256k1, P-256, 或 P-384)。',
+        '生成新密钥对或导入现有密钥。',
+        '签名：输入数据（或其哈希）并点击签名。',
+        '验证：输入原始数据、签名并点击验证。',
+      ],
+    },
+    fpe: {
+      title: toolTitles.fpe,
+      description: '免费在线格式保留加密工具，实现 NIST SP 800-38G 标准。加密数据的同时保留格式和长度。非常适合对信用卡号、SSN 和其他结构化数据进行令牌化。符合 PCI DSS 标准。',
+      keywords: 'FPE, 格式保留加密, FF1, FF3, FF3-1, NIST 800-38G, 令牌化, 信用卡加密, 数据脱敏, PCI DSS, 数据令牌化, 结构化数据加密',
+      faqTitle: '格式保留加密常见问题',
+      usageTitle: '如何使用 FPE 工具',
+      faqs: [
+        { question: '什么是格式保留加密？', answer: 'FPE 是一种生成与明文具有相同格式和长度的密文的加密方法。例如，一个 16 位信用卡号加密后仍然是另一个 16 位数字。' },
+        { question: 'FF1 和 FF3-1 有什么区别？', answer: '两者都是 NIST 批准的 FPE 算法。FF1 支持可变长度的 Tweak，而 FF3-1 使用固定的 56 位 Tweak。FF3-1 通常更快，但有更多限制。' },
+        { question: '什么是令牌化？', answer: '令牌化是用非敏感占位符（令牌）替换敏感数据。FPE 常用于令牌化，因为令牌保持了原始数据格式。' },
+        { question: 'FPE 符合 PCI DSS 吗？', answer: '是的，正确实施使用 NIST SP 800-38G 批准算法（FF1, FF3-1）的 FPE 可用于 PCI DSS 合规。' },
+      ],
+      usage: [
+        '选择 FPE 算法 (FF1 或 FF3-1) 和基数 (Radix)。',
+        '输入您的 AES 密钥 (16, 24, 或 32 字节 Hex)。',
+        '可选地提供一个 Tweak 值以增加安全性。',
+        '输入明文数据并点击加密以生成保留格式的密文。',
+      ],
+    },
   },
 };

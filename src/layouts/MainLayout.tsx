@@ -14,9 +14,9 @@ import { LanguageSwitcher } from '../components/common';
 import { ReloadPrompt } from '../components/common/ReloadPrompt';
 import { SiteFooter } from '../components/common/SiteFooter';
 import ErrorBoundary from '../components/common/ErrorBoundary';
-import { getGuidesPath, isGuidesPage } from '../utils/guidesPath';
+import { getGuidesContentLanguage, getGuidesPath, isGuidesPage } from '../utils/guidesPath';
 import { routeToKey, keyToRoute, prefetchRoute } from '../routeConfig';
-import { getLocalizedToolPath } from '../utils/toolPath';
+import { getLocalizedPagePath } from '../utils/pagePath';
 import { createMenuItems, createMobileMenuItems } from '../menuConfig';
 import '../menu-styles.css';
 
@@ -52,6 +52,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, initialContentHtml, i
   const { language, t } = useLanguage();
   const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const homePath = getLocalizedPagePath('/', language);
   const location = useLocation();
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
@@ -83,15 +84,12 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, initialContentHtml, i
 
   const handleMenuClick = useCallback((key: string) => {
     prefetchRoute(key);
-    const baseRoute = key === 'home' ? '/' : key === 'guides' ? getGuidesPath(language) : keyToRoute[key];
-    const route = baseRoute ? getLocalizedToolPath(baseRoute, language) : undefined;
-    if (route) {
-      if (key === 'guides') {
-        window.location.assign(route);
-        return;
-      }
-      navigate(route);
+    if (key === 'guides') {
+      window.location.assign(getGuidesPath(getGuidesContentLanguage(language)));
+      return;
     }
+    const baseRoute = key === 'home' ? '/' : keyToRoute[key];
+    if (baseRoute) navigate(getLocalizedPagePath(baseRoute, language));
     setDrawerVisible(false);
   }, [navigate, language]);
 
@@ -140,7 +138,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, initialContentHtml, i
           height: isMobile ? '56px' : '64px'
         }}
       >
-        <Link to="/" style={{ 
+        <Link to={homePath} style={{
           display: 'flex', 
           alignItems: 'center', 
           marginRight: isMobile ? 'auto' : 24,
@@ -192,20 +190,20 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, initialContentHtml, i
               gap: 8
             }}>
               {isGuidesPage(location.pathname) ? (
-                <Tooltip title={t.guides?.exploreTools || 'Explore Tools'}>
-                  <Link to="/">
+                <Tooltip title={t.menu.exploreTools}>
+                  <Link to={homePath}>
                     <Button
                       type="primary"
                       icon={<AppstoreOutlined />}
                       style={{ fontSize: 14, fontWeight: 500 }}
                     >
-                      {t.guides?.exploreTools || 'Explore Tools'}
+                      {t.menu.exploreTools}
                     </Button>
                   </Link>
                 </Tooltip>
               ) : (
-                <Tooltip title={t.guides?.title || 'Guides'}>
-                  <a href={getGuidesPath(language)}>
+                <Tooltip title={t.menu.guides}>
+                  <a href={getGuidesPath(getGuidesContentLanguage(language))}>
                     <Button
                       type="text"
                       icon={<ReadOutlined />}
@@ -215,7 +213,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, initialContentHtml, i
                         fontWeight: 500,
                       }}
                     >
-                      {t.guides?.title || 'Guides'}
+                      {t.menu.guides}
                     </Button>
                   </a>
                 </Tooltip>

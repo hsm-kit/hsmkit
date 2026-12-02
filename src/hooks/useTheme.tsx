@@ -1,6 +1,10 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useContext, useState, useEffect, useLayoutEffect, useMemo, useCallback, type ReactNode } from 'react';
 import { ConfigProvider, theme } from 'antd';
+import type { Locale } from 'antd/es/locale';
+import { useLanguageContext } from './languageContext';
+import type { Language } from '../locales';
+import enUS from 'antd/es/locale/en_US';
 
 type ThemeMode = 'light' | 'dark';
 
@@ -11,6 +15,24 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+
+const localeLoads = new Map<Language, Promise<Locale>>();
+const localeLoaders = {
+  zh: () => import('antd/es/locale/zh_CN'),
+  ja: () => import('antd/es/locale/ja_JP'),
+  ko: () => import('antd/es/locale/ko_KR'),
+  de: () => import('antd/es/locale/de_DE'),
+  fr: () => import('antd/es/locale/fr_FR'),
+};
+
+function loadComponentLocale(language: Exclude<Language, 'en'>): Promise<Locale> {
+  const cached = localeLoads.get(language);
+  if (cached) return cached;
+  const loading = localeLoaders[language]().then(module => module.default);
+  localeLoads.set(language, loading);
+  void loading.catch(() => localeLoads.delete(language));
+  return loading;
+}
 
 interface ThemeProviderProps {
   children: ReactNode;
@@ -43,8 +65,19 @@ const applyThemeToDOM = (isDark: boolean) => {
 };
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
+  const { language } = useLanguageContext();
+  const [loadedLocale, setLoadedLocale] = useState<{ language: Language; locale: Locale }>();
   const [themeMode, setThemeMode] = useState<ThemeMode>(getInitialTheme);
   const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    if (language === 'en') return;
+    let active = true;
+    void loadComponentLocale(language).then(locale => {
+      if (active) setLoadedLocale({ language, locale });
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [language]);
 
   // 使用 useLayoutEffect 确保在渲染前同步应用主题
   useLayoutEffect(() => {
@@ -97,6 +130,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     },
   }), [isDark]);
 
+  const componentLocale = loadedLocale?.language === language ? loadedLocale.locale : enUS;
   const contextValue = useMemo(() => ({
     themeMode,
     toggleTheme,
@@ -105,7 +139,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
 
   return (
     <ThemeContext.Provider value={contextValue}>
-      <ConfigProvider theme={themeConfig}>
+      <ConfigProvider theme={themeConfig} locale={componentLocale}>
         {children}
       </ConfigProvider>
     </ThemeContext.Provider>

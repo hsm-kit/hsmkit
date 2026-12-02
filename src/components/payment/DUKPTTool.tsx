@@ -6,72 +6,12 @@ import { useTheme } from '../../hooks/useTheme';
 import { CollapsibleInfo, ResultCard, ExampleButton, FieldLabel } from '../common';
 import CryptoJS from 'crypto-js';
 import { examples } from '../../data/examples';
+import { VectorChecks } from '../common/VectorChecks';
+import { readVectorChoice, readVectorHex } from '../../utils/toolVectors';
+import { deriveDukptPinKey, dukptPinVectors } from '../../utils/dukpt';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
-
-// DUKPT Key Derivation
-const derivePEK = (bdk: string, ksn: string): string => {
-  const cleanBdk = bdk.replace(/\s/g, '').toUpperCase();
-  const cleanKsn = ksn.replace(/\s/g, '').toUpperCase();
-  
-  // Extract IPEK derivation data from KSN (first 8 bytes)
-  const ksnBase = cleanKsn.substring(0, 16);
-  
-  // Derive IPEK from BDK
-  const bdkKey = CryptoJS.enc.Hex.parse(cleanBdk);
-  const ksnData = CryptoJS.enc.Hex.parse(ksnBase);
-  
-  // Left half: encrypt KSN with BDK
-  const leftHalf = CryptoJS.TripleDES.encrypt(ksnData, bdkKey, {
-    mode: CryptoJS.mode.ECB,
-    padding: CryptoJS.pad.NoPadding,
-  }).ciphertext;
-  
-  // Right half: XOR KSN with mask, then encrypt
-  const mask = CryptoJS.enc.Hex.parse('C0C0C0C000000000C0C0C0C000000000');
-  const ksnDataWords = ksnData.words;
-  const maskWords = mask.words;
-  const xoredWords = ksnDataWords.map((w, i) => w ^ maskWords[i]);
-  const xoredData = CryptoJS.lib.WordArray.create(xoredWords, 8);
-  
-  const rightHalf = CryptoJS.TripleDES.encrypt(xoredData, bdkKey, {
-    mode: CryptoJS.mode.ECB,
-    padding: CryptoJS.pad.NoPadding,
-  }).ciphertext;
-  
-  const ipek = leftHalf.concat(rightHalf);
-  
-  // Derive PEK from IPEK using KSN counter
-  const counter = parseInt(cleanKsn.substring(16), 16);
-  let currentKey = ipek;
-  
-  // Apply derivation steps based on counter bits
-  for (let i = 0; i < 21; i++) {
-    if ((counter >> i) & 1) {
-      // Derive next key
-      const curKeyData = CryptoJS.enc.Hex.parse(currentKey.toString());
-      const counterData = CryptoJS.enc.Hex.parse((1 << i).toString(16).padStart(16, '0'));
-      
-      // XOR current key right half with counter
-      const rightData = CryptoJS.lib.WordArray.create(curKeyData.words.slice(2, 4), 8);
-      const xorResult = CryptoJS.lib.WordArray.create(
-        rightData.words.map((w, idx) => w ^ counterData.words[idx]),
-        8
-      );
-      
-      const newRight = CryptoJS.TripleDES.encrypt(xorResult, curKeyData, {
-        mode: CryptoJS.mode.ECB,
-        padding: CryptoJS.pad.NoPadding,
-      }).ciphertext;
-      
-      const newLeft = CryptoJS.lib.WordArray.create(curKeyData.words.slice(0, 2), 8);
-      currentKey = newLeft.concat(newRight);
-    }
-  }
-  
-  return currentKey.toString().toUpperCase();
-};
 
 // DUKPT PIN Encryption
 const encryptPIN = (pek: string, pinBlock: string): string => {
@@ -255,9 +195,13 @@ const DUKPTTool: React.FC = () => {
     }
     
     try {
-      const pek = derivePEK(cleanBdk, cleanKsn);
+      const pek = deriveDukptPinKey(cleanBdk, cleanKsn, keyType);
       setDerivedPek(pek);
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && error.message.includes('counter')) {
+        setDerivError(error.message);
+        return;
+      }
       setDerivError(t.dukpt?.errorDerivation || 'Failed to derive PEK');
     }
   };
@@ -745,6 +689,14 @@ const DUKPTTool: React.FC = () => {
     </div>
   );
 
+  function preparePinVector(vector: { id: string; type: 'BDK' | 'IPEK'; key: string; ksn: string; expected: string }) {
+    return {
+      id: vector.id, expected: vector.expected,
+      run: () => deriveDukptPinKey(vector.key, vector.ksn, vector.type),
+      load: () => { setKeyType(vector.type); setBdk(vector.key); setKsn(vector.ksn); setDerivedPek(''); setDerivError(''); },
+    };
+  }
+
   return (
     <div style={{ animation: 'fadeIn 0.5s', width: '100%' }}>
       <Card style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
@@ -792,6 +744,16 @@ const DUKPTTool: React.FC = () => {
             },
           ]}
         />
+        <VectorChecks load={async () => dukptPinVectors.map(preparePinVector)} vectorImport={{
+          example: dukptPinVectors[0],
+          prepare: vector => preparePinVector({
+            id: vector.id,
+            type: readVectorChoice(vector, 'type', ['BDK', 'IPEK']),
+            key: readVectorHex(vector, 'key', [16]),
+            ksn: readVectorHex(vector, 'ksn', [10]),
+            expected: readVectorHex(vector, 'expected', [16]),
+          }),
+        }} />
       </Card>
     </div>
   );

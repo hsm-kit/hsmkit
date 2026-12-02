@@ -1,130 +1,11 @@
 import CryptoJS from 'crypto-js';
+import { generateIso0PinBlock, xorHex } from '@hsmkit/crypto-tools';
+import { calculateCmac } from './cmac';
+import { isValidHex as isValidByteHex } from './hex';
+import { hexToWordArray } from './cryptoHex';
 
-/**
- * CMAC-AES 实现
- */
-export const cmacAES = (keyHex: string, dataHex: string): string => {
-  const key = CryptoJS.enc.Hex.parse(keyHex);
-  const data = CryptoJS.enc.Hex.parse(dataHex);
-  
-  // 生成子密钥
-  const generateSubkeys = (key: CryptoJS.lib.WordArray) => {
-    const zero = CryptoJS.enc.Hex.parse('00000000000000000000000000000000');
-    const L = CryptoJS.AES.encrypt(zero, key, {
-      mode: CryptoJS.mode.ECB,
-      padding: CryptoJS.pad.NoPadding
-    }).ciphertext;
-    
-    const xorWithConst = (input: CryptoJS.lib.WordArray) => {
-      const words = input.words.slice();
-      const msb = (words[0] >>> 31) & 1;
-      
-      // 左移一位
-      for (let i = 0; i < words.length; i++) {
-        words[i] = (words[i] << 1) | (i < words.length - 1 ? (words[i + 1] >>> 31) : 0);
-      }
-      
-      // 如果MSB为1，与Rb异或
-      if (msb) {
-        words[words.length - 1] ^= 0x87;
-      }
-      
-      return CryptoJS.lib.WordArray.create(words, 16);
-    };
-    
-    const K1 = xorWithConst(L);
-    const K2 = xorWithConst(K1);
-    
-    return { K1, K2 };
-  };
-  
-  const { K1, K2 } = generateSubkeys(key);
-  
-  const blockSize = 16;
-  const dataBytes = data.words.length * 4;
-  const numBlocks = Math.ceil(dataBytes / blockSize);
-  
-  let M_last: CryptoJS.lib.WordArray;
-  
-  if (numBlocks === 0) {
-    // 数据为空
-    const padding = CryptoJS.enc.Hex.parse('80000000000000000000000000000000');
-    M_last = CryptoJS.lib.WordArray.create(
-      K2.words.map((w, i) => w ^ padding.words[i]),
-      16
-    );
-  } else {
-    const lastBlockStart = (numBlocks - 1) * blockSize;
-    const lastBlockSize = dataBytes - lastBlockStart;
-    
-    if (lastBlockSize === blockSize) {
-      // 完整块
-      const lastBlock = CryptoJS.lib.WordArray.create(
-        data.words.slice(-4),
-        blockSize
-      );
-      M_last = CryptoJS.lib.WordArray.create(
-        lastBlock.words.map((w, i) => w ^ K1.words[i]),
-        16
-      );
-    } else {
-      // 不完整块，需要padding
-      const lastBlockWords = data.words.slice(-(Math.ceil(lastBlockSize / 4)));
-      const paddedWords = lastBlockWords.slice();
-      
-      // 添加0x80后填充0
-      const paddingStart = lastBlockSize;
-      const wordIndex = Math.floor(paddingStart / 4);
-      const byteIndex = paddingStart % 4;
-      
-      if (wordIndex >= paddedWords.length) {
-        paddedWords.push(0x80000000);
-      } else {
-        paddedWords[wordIndex] |= (0x80 << (24 - byteIndex * 8));
-      }
-      
-      while (paddedWords.length < 4) {
-        paddedWords.push(0);
-      }
-      
-      const paddedBlock = CryptoJS.lib.WordArray.create(paddedWords, 16);
-      M_last = CryptoJS.lib.WordArray.create(
-        paddedBlock.words.map((w, i) => w ^ K2.words[i]),
-        16
-      );
-    }
-  }
-  
-  // CBC-MAC计算
-  let X = CryptoJS.enc.Hex.parse('00000000000000000000000000000000');
-  
-  for (let i = 0; i < numBlocks - 1; i++) {
-    const block = CryptoJS.lib.WordArray.create(
-      data.words.slice(i * 4, (i + 1) * 4),
-      blockSize
-    );
-    const xored = CryptoJS.lib.WordArray.create(
-      block.words.map((w, idx) => w ^ X.words[idx]),
-      16
-    );
-    X = CryptoJS.AES.encrypt(xored, key, {
-      mode: CryptoJS.mode.ECB,
-      padding: CryptoJS.pad.NoPadding
-    }).ciphertext;
-  }
-  
-  // 处理最后一块
-  const finalXored = CryptoJS.lib.WordArray.create(
-    M_last.words.map((w, i) => w ^ X.words[i]),
-    16
-  );
-  const T = CryptoJS.AES.encrypt(finalXored, key, {
-    mode: CryptoJS.mode.ECB,
-    padding: CryptoJS.pad.NoPadding
-  }).ciphertext;
-  
-  return T.toString().toUpperCase();
-};
+export const cmacAES = (keyHex: string, dataHex: string): string =>
+  calculateCmac('AES', hexToWordArray(keyHex), hexToWordArray(dataHex));
 
 /**
  * 十六进制字符串验证
@@ -218,41 +99,12 @@ export interface PinBlockOptions {
   pan: string;
 }
 
-/**
- * 处理 PAN：取最右侧 12 位（不包含最后一位校验位）
- */
-const processPAN = (pan: string): string => {
-  const cleanPan = pan.replace(/\s/g, '');
-  // 取最右侧 13 位，然后去掉最后一位（校验位），得到 12 位
-  return cleanPan.slice(-13, -1);
-};
-
-export const generatePinBlock = (options: PinBlockOptions): string => {
-  const { format, pin, pan } = options;
-  
+export const generatePinBlock = ({ format, pin, pan }: PinBlockOptions): string => {
   if (format !== 'ISO0') {
     throw new Error('Only ISO Format 0 is currently supported');
   }
-
-  // PIN 格式：长度（1 位十六进制）+ PIN + 填充 F
-  const pinLength = pin.length.toString(16).toUpperCase();
-  const pinPart = (pinLength + pin).padEnd(16, 'F');
-  
-  // PAN 处理：取 PAN 最右侧 12 位（不含校验位）
-  const pan12 = processPAN(pan);
-  const panPart = ('0000' + pan12).slice(-16);
-  
-  // XOR 运算
-  let result = '';
-  for (let i = 0; i < 16; i++) {
-    const a = parseInt(pinPart[i], 16);
-    const b = parseInt(panPart[i], 16);
-    result += (a ^ b).toString(16).toUpperCase();
-  }
-  
-  return result;
+  return generateIso0PinBlock(pin, pan.replace(/\s/g, ''));
 };
-
 
 /**
  * 密钥分量合成（XOR）
@@ -267,7 +119,7 @@ export const combineKeyComponents = (components: string[]): string => {
   
   // 验证所有分量是否为有效十六进制
   for (let i = 0; i < cleanedComponents.length; i++) {
-    if (!isValidHex(cleanedComponents[i])) {
+    if (!cleanedComponents[i] || !isValidByteHex(cleanedComponents[i])) {
       throw new Error(`Component ${i + 1} is not valid hexadecimal`);
     }
   }
@@ -280,19 +132,7 @@ export const combineKeyComponents = (components: string[]): string => {
     }
   }
 
-  // XOR 所有分量
-  let result = cleanedComponents[0];
-  for (let i = 1; i < cleanedComponents.length; i++) {
-    let xorResult = '';
-    for (let j = 0; j < result.length; j += 2) {
-      const byte1 = parseInt(result.substr(j, 2), 16);
-      const byte2 = parseInt(cleanedComponents[i].substr(j, 2), 16);
-      xorResult += (byte1 ^ byte2).toString(16).toUpperCase().padStart(2, '0');
-    }
-    result = xorResult;
-  }
-
-  return result;
+  return xorHex(...cleanedComponents);
 };
 
 
@@ -457,50 +297,10 @@ export const validateKey = (hexKey: string): KeyValidationResult => {
       kcvAtallaR = kcvVisa.substring(0, 4);
     }
 
-    // KCV (CMAC) - 使用3DES-CMAC
-    if ([8, 16, 24].includes(keyBytes)) {
-      // 3DES-CMAC计算
-      const L = CryptoJS.TripleDES.encrypt(zero8, key, {
-        mode: CryptoJS.mode.ECB,
-        padding: CryptoJS.pad.NoPadding
-      }).ciphertext;
-      
-      const xorWithConst = (input: CryptoJS.lib.WordArray) => {
-        const words = input.words.slice();
-        const msb = (words[0] >>> 31) & 1;
-        
-        for (let i = 0; i < words.length; i++) {
-          if (i < words.length - 1) {
-            words[i] = (words[i] << 1) | (words[i + 1] >>> 31);
-          } else {
-            words[i] = words[i] << 1;
-          }
-        }
-        
-        if (msb) {
-          words[words.length - 1] ^= 0x1B;
-        }
-        
-        return CryptoJS.lib.WordArray.create(words, 8);
-      };
-      
-      const K1 = xorWithConst(L);
-      const M_last = CryptoJS.lib.WordArray.create(
-        K1.words.map((w, i) => w ^ zero8.words[i]),
-        8
-      );
-      
-      const T = CryptoJS.TripleDES.encrypt(M_last, key, {
-        mode: CryptoJS.mode.ECB,
-        padding: CryptoJS.pad.NoPadding
-      }).ciphertext;
-      
-      kcvCmac = T.toString().toUpperCase().substring(0, 6);
-    } else {
-      // AES-CMAC
-      const cmacResult = cmacAES(clean, '00000000000000000000000000000000');
-      kcvCmac = cmacResult.substring(0, 6);
-    }
+    const cmac = [8, 16, 24].includes(keyBytes)
+      ? calculateCmac('TDES', key, zero8)
+      : calculateCmac('AES', key, zero16);
+    kcvCmac = cmac.substring(0, 6);
 
     // KCV (AES) - AES加密16字节0
     const encryptedAes = CryptoJS.AES.encrypt(zero16, key, {

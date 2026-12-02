@@ -62,10 +62,9 @@ describe('crypto utilities', () => {
       const pinBlock = generatePinBlock({
         format: 'ISO0',
         pin: '1234',
-        pan: '4111111111111111',
+        pan: '4111 1111 1111 1111',
       })
-      expect(pinBlock).toHaveLength(16)
-      expect(pinBlock).toMatch(/^[0-9A-F]+$/)
+      expect(pinBlock).toBe('041225EEEEEEEEEE')
     })
 
     it('throws for unsupported format', () => {
@@ -100,6 +99,10 @@ describe('crypto utilities', () => {
       expect(() => combineKeyComponents(['ABCD', 'ABCDEF'])).toThrow(
         'All components must have the same length'
       )
+    })
+
+    it('rejects a partial byte', () => {
+      expect(() => combineKeyComponents(['ABC', '123'])).toThrow('not valid hexadecimal')
     })
   })
 
@@ -138,6 +141,14 @@ describe('crypto utilities', () => {
   })
 
   describe('validateKey', () => {
+    it.each([
+      ['0123456789ABCDEF', '03C815'],
+      ['0123456789ABCDEFFEDCBA9876543210', '0A8245'],
+      ['0123456789ABCDEFFEDCBA98765432100011223344556677', 'CFB1A5'],
+    ])('preserves the OpenSSL CMAC check value for DES-family key %s', (key, kcv) => {
+      expect(validateKey(key).kcvCmac).toBe(kcv);
+    })
+
     it('validates a valid DES key', () => {
       const result = validateKey('0123456789ABCDEF')
       expect(result.valid).toBe(true)

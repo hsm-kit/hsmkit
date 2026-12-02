@@ -6,46 +6,12 @@ import { examples } from '../../data/examples';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useTheme } from '../../hooks/useTheme';
 import logger from '../../utils/logger';
+import { luhnCalculateCheckDigit, luhnValidate } from '@hsmkit/crypto-tools';
 
 const { Title, Text } = Typography;
 
 type Operation = 'check' | 'generate';
 type HashType = 'luhn' | 'amex';
-
-// Luhn algorithm (MOD 10)
-const luhnCheck = (number: string): boolean => {
-  const digits = number.replace(/\D/g, '').split('').map(Number);
-  let sum = 0;
-  let isEven = false;
-  
-  for (let i = digits.length - 1; i >= 0; i--) {
-    let digit = digits[i];
-    
-    if (isEven) {
-      digit *= 2;
-      if (digit > 9) {
-        digit -= 9;
-      }
-    }
-    
-    sum += digit;
-    isEven = !isEven;
-  }
-  
-  return sum % 10 === 0;
-};
-
-const luhnGenerate = (number: string): string => {
-  const digits = number.replace(/\D/g, '');
-  // Try each digit 0-9 as check digit
-  for (let i = 0; i <= 9; i++) {
-    const testNumber = digits + i.toString();
-    if (luhnCheck(testNumber)) {
-      return i.toString();
-    }
-  }
-  return '0';
-};
 
 // Amex SE Number (MOD 9)
 const amexMod9Check = (number: string): boolean => {
@@ -108,7 +74,7 @@ const CheckDigitsTool: React.FC = () => {
         // Check if the number is valid
         let valid = false;
         if (hashType === 'luhn') {
-          valid = luhnCheck(cleanInput);
+          valid = luhnValidate(cleanInput);
         } else {
           valid = amexMod9Check(cleanInput);
         }
@@ -121,7 +87,7 @@ const CheckDigitsTool: React.FC = () => {
         // Generate check digit
         let checkDigit = '';
         if (hashType === 'luhn') {
-          checkDigit = luhnGenerate(cleanInput);
+          checkDigit = luhnCalculateCheckDigit(cleanInput);
         } else {
           checkDigit = amexMod9Generate(cleanInput);
         }

@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { Base94Tool } from '../../components/generic';
+import Base94Tool from '../../components/generic/Base94Tool';
 
 export default createToolPage(Base94Tool, {
   seoKey: 'base94',

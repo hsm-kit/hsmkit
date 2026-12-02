@@ -6,6 +6,7 @@ import GuidesLanguageSwitcher from '../components/common/GuidesLanguageSwitcher'
 import { useLanguageContext as useLanguage } from '../hooks/languageContext';
 import { useTheme } from '../hooks/useTheme';
 import { getGuidesPath } from '../utils/guidesPath';
+import { prefixPagePath } from '../utils/pagePath';
 import { SiteFooter } from '../components/common/SiteFooter';
 
 const { Header, Content } = Layout;
@@ -19,6 +20,7 @@ const GuidesFallback = () => (
 const GuidesLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { t, language } = useLanguage();
   const { isDark, toggleTheme } = useTheme();
+  const homePath = prefixPagePath('/', language);
 
   useLayoutEffect(() => {
     let link = document.querySelector<HTMLLinkElement>('link[data-guide-feed]');
@@ -50,7 +52,7 @@ const GuidesLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
           borderBottom: '1px solid var(--border-color)',
         }}
       >
-        <a href="/" style={{ display: 'flex', alignItems: 'center', color: 'var(--text-primary)', flexShrink: 0 }}>
+        <a href={homePath} style={{ display: 'flex', alignItems: 'center', color: 'var(--text-primary)', flexShrink: 0 }}>
           <img src="/favicon.svg" alt="HSM Kit" width="32" height="32" style={{ marginRight: 10 }} />
           <strong style={{ fontSize: 18 }}>HSM Kit</strong>
         </a>
@@ -63,13 +65,15 @@ const GuidesLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
           <span className="guides-section-label">{t.guides?.title || 'Guides'}</span>
         </Link>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <a href="/">
+          <a href={homePath}>
             <Button type="text" icon={<AppstoreOutlined />}>
               <span className="guides-desktop-label">{t.guides?.exploreTools || 'Explore Tools'}</span>
             </Button>
           </a>
           <Button
             data-guide-theme-toggle
+            data-light-mode-label={t.common.lightMode}
+            data-dark-mode-label={t.common.darkMode}
             className="header-theme-toggle"
             type="text"
             onClick={toggleTheme}

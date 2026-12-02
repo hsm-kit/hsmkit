@@ -53,27 +53,14 @@ ICC（芯片卡）格式，从不传输：
 类似格式 0，但使用随机填充：
 
 - 字节 0：`0x3` | PIN 长度
-- PIN 数字后跟随机填充（0xA-0xE 范围）
+- PIN 数字后跟随机填充（0xA–0xF 范围）
 - 与 PAN 字段 XOR
 
 由于随机性，比格式 0 更安全。
 
 ### 格式 4（ISO-4）
 
-最新、最安全的格式，专为 [AES 加密](/zh/guides/aes-encryption-explained/) 设计：
-
-- 16 字节（128 位）而非 8 字节
-- 使用 AES-128 加密
-- 包含额外安全特性
-
-结构：
-- 带格式标识符的控制字段
-- PIN 长度
-- PIN 数字
-- 随机填充
-- PAN 哈希
-
-格式 4 是支付系统从 3DES 迁移到 AES 的一部分，与 [DUKPT AES](/payments-dukpt-aes) 和 [TR-31 Version D](/zh/guides/what-is-tr31-key-block/) 一起使用。
+[AES PIN 块格式 4](/zh/guides/pin-block-aes-format4-guide/) 使用 16 字节块、随机填充和独立的完整 PAN 字段。
 
 ## 安全对比
 

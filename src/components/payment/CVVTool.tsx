@@ -4,70 +4,13 @@ import { LockOutlined, CreditCardOutlined, CheckCircleOutlined } from '@ant-desi
 import { useLanguage } from '../../hooks/useLanguage';
 import { useTheme } from '../../hooks/useTheme';
 import { CollapsibleInfo, ResultCard, ExampleButton, FieldLabel } from '../common';
-import CryptoJS from 'crypto-js';
+import { calculateCardVerificationValue, type StaticCardVerificationType } from '../../utils/cardVerification';
+import { cleanHex } from '../../utils/hex';
 import { examples } from '../../data/examples';
 
 const { Title, Text } = Typography;
 
-// CVV/CVC calculation using DES
-const calculateCVV = (
-  cvkA: string, 
-  cvkB: string, 
-  pan: string, 
-  expDate: string, 
-  serviceCode: string,
-  atc?: string
-): string => {
-  const cleanCvkA = cvkA.replace(/\s/g, '').toUpperCase();
-  const cleanCvkB = cvkB.replace(/\s/g, '').toUpperCase();
-  const cleanPan = pan.replace(/\s/g, '');
-  
-  // Build data block: PAN (rightmost 16 digits, left-padded with 0) + Exp Date (YYMM) + Service Code
-  const panPart = cleanPan.slice(-16).padStart(16, '0');
-  let data = panPart + expDate + serviceCode;
-  
-  // For iCVV and dCVV, append ATC
-  if (atc) {
-    data += atc.padStart(4, '0');
-  }
-  
-  // Pad to multiple of 8 bytes
-  if (data.length % 16 !== 0) {
-    data = data.padEnd(Math.ceil(data.length / 16) * 16, '0');
-  }
-  
-  // Triple DES encryption
-  const dataWords = CryptoJS.enc.Hex.parse(data);
-  
-  // Concatenate keys for 3DES
-  const key3DES = CryptoJS.enc.Hex.parse(cleanCvkA + cleanCvkB);
-  
-  const encrypted = CryptoJS.TripleDES.encrypt(dataWords, key3DES, {
-    mode: CryptoJS.mode.ECB,
-    padding: CryptoJS.pad.NoPadding,
-  });
-  
-  const result = encrypted.ciphertext.toString().toUpperCase();
-  
-  // Extract decimal digits from hex result
-  const decimals = result.replace(/[A-F]/g, '').substring(0, 3);
-  
-  return decimals.padStart(3, '0');
-};
-
-// Validate CVV
-const validateCVV = (
-  cvkA: string,
-  cvkB: string,
-  pan: string,
-  expDate: string,
-  serviceCode: string,
-  cvv: string,
-  atc?: string
-): boolean => {
-  const calculated = calculateCVV(cvkA, cvkB, pan, expDate, serviceCode, atc);
-  return calculated === cvv;
-};
+const keyHalfPattern = /^[0-9A-F]{16}$/;
 
 const CVVTool: React.FC = () => {
   const { t } = useLanguage();
@@ -79,8 +22,7 @@ const CVVTool: React.FC = () => {
   const [genPan, setGenPan] = useState('');
   const [genExpDate, setGenExpDate] = useState('');
   const [genServiceCode, setGenServiceCode] = useState('');
-  const [genAtc, setGenAtc] = useState('');
-  const [genType, setGenType] = useState<'CVV' | 'iCVV' | 'CVV2' | 'dCVV'>('CVV');
+  const [genType, setGenType] = useState<StaticCardVerificationType>('CVV');
   const [genResult, setGenResult] = useState('');
   const [genError, setGenError] = useState('');
   
@@ -90,15 +32,10 @@ const CVVTool: React.FC = () => {
   const [valPan, setValPan] = useState('');
   const [valExpDate, setValExpDate] = useState('');
   const [valServiceCode, setValServiceCode] = useState('');
-  const [valAtc, setValAtc] = useState('');
-  const [valType, setValType] = useState<'CVV' | 'iCVV' | 'CVV2' | 'dCVV'>('CVV');
+  const [valType, setValType] = useState<StaticCardVerificationType>('CVV');
   const [valCvv, setValCvv] = useState('');
   const [valResult, setValResult] = useState<'valid' | 'invalid' | null>(null);
   const [valError, setValError] = useState('');
-
-  const sanitizeHex = (value: string) => {
-    return value.replace(/[^0-9A-Fa-f]/g, '').toUpperCase();
-  };
 
   const sanitizeDigits = (value: string) => {
     return value.replace(/[^0-9]/g, '');
@@ -109,16 +46,16 @@ const CVVTool: React.FC = () => {
     setGenResult('');
     
     // Validation
-    const cleanCvkA = sanitizeHex(genCvkA);
-    const cleanCvkB = sanitizeHex(genCvkB);
+    const cleanCvkA = cleanHex(genCvkA);
+    const cleanCvkB = cleanHex(genCvkB);
     
-    if (cleanCvkA.length !== 32) {
-      setGenError(t.cvv?.errorInvalidCvkA || 'CVK A must be 32 hex characters (16 bytes)');
+    if (!keyHalfPattern.test(cleanCvkA)) {
+      setGenError(t.cvv?.errorInvalidCvkA || 'CVK A must be 16 hex characters (8 bytes)');
       return;
     }
     
-    if (cleanCvkB.length !== 32) {
-      setGenError(t.cvv?.errorInvalidCvkB || 'CVK B must be 32 hex characters (16 bytes)');
+    if (!keyHalfPattern.test(cleanCvkB)) {
+      setGenError(t.cvv?.errorInvalidCvkB || 'CVK B must be 16 hex characters (8 bytes)');
       return;
     }
     
@@ -129,28 +66,23 @@ const CVVTool: React.FC = () => {
     }
     
     if (genExpDate.length !== 4 || !/^\d{4}$/.test(genExpDate)) {
-      setGenError(t.cvv?.errorInvalidExpDate || 'Exp. date must be 4 digits (YYMM)');
+      setGenError(t.cvv?.errorInvalidExpDate || 'Expiry must contain 4 digits in the card profile’s order');
       return;
     }
     
-    if (genServiceCode.length !== 3 || !/^\d{3}$/.test(genServiceCode)) {
+    if (genType === 'CVV' && !/^\d{3}$/.test(genServiceCode)) {
       setGenError(t.cvv?.errorInvalidServiceCode || 'Service code must be 3 digits');
       return;
     }
     
-    if ((genType === 'iCVV' || genType === 'dCVV') && genAtc.length !== 4) {
-      setGenError(t.cvv?.errorInvalidAtc || 'ATC must be 4 digits for iCVV/dCVV');
-      return;
-    }
-    
     try {
-      const cvv = calculateCVV(
+      const cvv = calculateCardVerificationValue(
         cleanCvkA,
         cleanCvkB,
         cleanPan,
         genExpDate,
         genServiceCode,
-        (genType === 'iCVV' || genType === 'dCVV') ? genAtc : undefined
+        genType,
       );
       setGenResult(cvv);
     } catch {
@@ -163,16 +95,16 @@ const CVVTool: React.FC = () => {
     setValResult(null);
     
     // Validation
-    const cleanCvkA = sanitizeHex(valCvkA);
-    const cleanCvkB = sanitizeHex(valCvkB);
+    const cleanCvkA = cleanHex(valCvkA);
+    const cleanCvkB = cleanHex(valCvkB);
     
-    if (cleanCvkA.length !== 32) {
-      setValError(t.cvv?.errorInvalidCvkA || 'CVK A must be 32 hex characters (16 bytes)');
+    if (!keyHalfPattern.test(cleanCvkA)) {
+      setValError(t.cvv?.errorInvalidCvkA || 'CVK A must be 16 hex characters (8 bytes)');
       return;
     }
     
-    if (cleanCvkB.length !== 32) {
-      setValError(t.cvv?.errorInvalidCvkB || 'CVK B must be 32 hex characters (16 bytes)');
+    if (!keyHalfPattern.test(cleanCvkB)) {
+      setValError(t.cvv?.errorInvalidCvkB || 'CVK B must be 16 hex characters (8 bytes)');
       return;
     }
     
@@ -183,19 +115,15 @@ const CVVTool: React.FC = () => {
     }
     
     if (valExpDate.length !== 4 || !/^\d{4}$/.test(valExpDate)) {
-      setValError(t.cvv?.errorInvalidExpDate || 'Exp. date must be 4 digits (YYMM)');
+      setValError(t.cvv?.errorInvalidExpDate || 'Expiry must contain 4 digits in the card profile’s order');
       return;
     }
     
-    if (valServiceCode.length !== 3 || !/^\d{3}$/.test(valServiceCode)) {
+    if (valType === 'CVV' && !/^\d{3}$/.test(valServiceCode)) {
       setValError(t.cvv?.errorInvalidServiceCode || 'Service code must be 3 digits');
       return;
     }
     
-    if ((valType === 'iCVV' || valType === 'dCVV') && valAtc.length !== 4) {
-      setValError(t.cvv?.errorInvalidAtc || 'ATC must be 4 digits for iCVV/dCVV');
-      return;
-    }
     
     if (valCvv.length !== 3 || !/^\d{3}$/.test(valCvv)) {
       setValError(t.cvv?.errorInvalidCvv || 'CVV must be 3 digits');
@@ -203,16 +131,15 @@ const CVVTool: React.FC = () => {
     }
     
     try {
-      const isValid = validateCVV(
+      const expected = calculateCardVerificationValue(
         cleanCvkA,
         cleanCvkB,
         cleanPan,
         valExpDate,
         valServiceCode,
-        valCvv,
-        (valType === 'iCVV' || valType === 'dCVV') ? valAtc : undefined
+        valType,
       );
-      setValResult(isValid ? 'valid' : 'invalid');
+      setValResult(expected === valCvv ? 'valid' : 'invalid');
     } catch {
       setValError(t.cvv?.errorValidation || 'Failed to validate CVV');
     }
@@ -230,7 +157,7 @@ const CVVTool: React.FC = () => {
   const generateTab = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div>
-        <FieldLabel label="CVK A:" current={sanitizeHex(genCvkA).length} expected={32} extra={
+        <FieldLabel label="CVK A:" current={cleanHex(genCvkA).length} expected={16} valid={/^[0-9A-F]*$/.test(cleanHex(genCvkA))} extra={
           <ExampleButton onClick={() => {
             setGenCvkA(examples.cvv.cvkA);
             setGenCvkB(examples.cvv.cvkB);
@@ -241,9 +168,8 @@ const CVVTool: React.FC = () => {
         } />
         <Input
           value={genCvkA}
-          onChange={e => setGenCvkA(sanitizeHex(e.target.value))}
-          placeholder="0123456789ABCDEFFEDCBA9876543210"
-          maxLength={32}
+          onChange={e => setGenCvkA(cleanHex(e.target.value))}
+          placeholder="0123456789ABCDEF"
           style={{ 
             fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace',
             fontSize: '14px'
@@ -253,12 +179,11 @@ const CVVTool: React.FC = () => {
       </div>
 
       <div>
-        <FieldLabel label="CVK B:" current={sanitizeHex(genCvkB).length} expected={32} />
+        <FieldLabel label="CVK B:" current={cleanHex(genCvkB).length} expected={16} valid={/^[0-9A-F]*$/.test(cleanHex(genCvkB))} />
         <Input
           value={genCvkB}
-          onChange={e => setGenCvkB(sanitizeHex(e.target.value))}
-          placeholder="FEDCBA98765432100123456789ABCDEF"
-          maxLength={32}
+          onChange={e => setGenCvkB(cleanHex(e.target.value))}
+          placeholder="FEDCBA9876543210"
           style={{ 
             fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace',
             fontSize: '14px'
@@ -299,38 +224,23 @@ const CVVTool: React.FC = () => {
           />
         </div>
 
-        <div>
-          <FieldLabel label="Service Code:" current={genServiceCode.length} expected={3} />
-          <Input
-            value={genServiceCode}
-            onChange={e => setGenServiceCode(sanitizeDigits(e.target.value))}
-            placeholder="101"
-            maxLength={3}
-            style={{ 
-              fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace',
-              fontSize: '14px'
-            }}
-            size="large"
-          />
-        </div>
+        {genType === 'CVV' && (
+          <div>
+            <FieldLabel label="Service Code:" current={genServiceCode.length} expected={3} />
+            <Input
+              value={genServiceCode}
+              onChange={e => setGenServiceCode(sanitizeDigits(e.target.value))}
+              placeholder="101"
+              maxLength={3}
+              style={{
+                fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace',
+                fontSize: '14px'
+              }}
+              size="large"
+            />
+          </div>
+        )}
       </div>
-
-      {(genType === 'iCVV' || genType === 'dCVV') && (
-        <div>
-          <FieldLabel label="ATC:" current={genAtc.length} expected={4} />
-          <Input
-            value={genAtc}
-            onChange={e => setGenAtc(sanitizeDigits(e.target.value))}
-            placeholder="1234"
-            maxLength={4}
-            style={{ 
-              fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace',
-              fontSize: '14px'
-            }}
-            size="large"
-          />
-        </div>
-      )}
 
       <div>
         <Text strong style={{ display: 'block', marginBottom: 8 }}>
@@ -338,17 +248,17 @@ const CVVTool: React.FC = () => {
         </Text>
         <Segmented
           value={genType}
-          onChange={(value) => {
-            setGenType(value as 'CVV' | 'iCVV' | 'CVV2' | 'dCVV');
-            if (value !== 'iCVV' && value !== 'dCVV') {
-              setGenAtc('');
-            }
+          onChange={value => {
+            if (value !== 'CVV' && value !== 'CVV2' && value !== 'iCVV') return;
+            setGenType(value);
+            setGenResult('');
+            setGenError('');
           }}
           options={[
             { label: 'CVV/CVC', value: 'CVV' },
             { label: 'iCVV', value: 'iCVV' },
             { label: 'CVV2/CVC2', value: 'CVV2' },
-            { label: 'dCVV', value: 'dCVV' },
+            { label: 'dCVV', value: 'dCVV', disabled: true, title: t.cvv?.dynamicUnavailable },
           ]}
           block
         />
@@ -390,12 +300,11 @@ const CVVTool: React.FC = () => {
   const validateTab = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div>
-        <FieldLabel label="CVK A:" current={sanitizeHex(valCvkA).length} expected={32} />
+        <FieldLabel label="CVK A:" current={cleanHex(valCvkA).length} expected={16} valid={/^[0-9A-F]*$/.test(cleanHex(valCvkA))} />
         <Input
           value={valCvkA}
-          onChange={e => setValCvkA(sanitizeHex(e.target.value))}
-          placeholder="0123456789ABCDEFFEDCBA9876543210"
-          maxLength={32}
+          onChange={e => setValCvkA(cleanHex(e.target.value))}
+          placeholder="0123456789ABCDEF"
           style={{ 
             fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace',
             fontSize: '14px'
@@ -405,12 +314,11 @@ const CVVTool: React.FC = () => {
       </div>
 
       <div>
-        <FieldLabel label="CVK B:" current={sanitizeHex(valCvkB).length} expected={32} />
+        <FieldLabel label="CVK B:" current={cleanHex(valCvkB).length} expected={16} valid={/^[0-9A-F]*$/.test(cleanHex(valCvkB))} />
         <Input
           value={valCvkB}
-          onChange={e => setValCvkB(sanitizeHex(e.target.value))}
-          placeholder="FEDCBA98765432100123456789ABCDEF"
-          maxLength={32}
+          onChange={e => setValCvkB(cleanHex(e.target.value))}
+          placeholder="FEDCBA9876543210"
           style={{ 
             fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace',
             fontSize: '14px'
@@ -451,38 +359,23 @@ const CVVTool: React.FC = () => {
           />
         </div>
 
-        <div>
-          <FieldLabel label="Service Code:" current={valServiceCode.length} expected={3} />
-          <Input
-            value={valServiceCode}
-            onChange={e => setValServiceCode(sanitizeDigits(e.target.value))}
-            placeholder="101"
-            maxLength={3}
-            style={{ 
-              fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace',
-              fontSize: '14px'
-            }}
-            size="large"
-          />
-        </div>
+        {valType === 'CVV' && (
+          <div>
+            <FieldLabel label="Service Code:" current={valServiceCode.length} expected={3} />
+            <Input
+              value={valServiceCode}
+              onChange={e => setValServiceCode(sanitizeDigits(e.target.value))}
+              placeholder="101"
+              maxLength={3}
+              style={{
+                fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace',
+                fontSize: '14px'
+              }}
+              size="large"
+            />
+          </div>
+        )}
       </div>
-
-      {(valType === 'iCVV' || valType === 'dCVV') && (
-        <div>
-          <FieldLabel label="ATC:" current={valAtc.length} expected={4} />
-          <Input
-            value={valAtc}
-            onChange={e => setValAtc(sanitizeDigits(e.target.value))}
-            placeholder="1234"
-            maxLength={4}
-            style={{ 
-              fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace',
-              fontSize: '14px'
-            }}
-            size="large"
-          />
-        </div>
-      )}
 
       <div>
         <FieldLabel label="Ver.Val.:" current={valCvv.length} expected={3} />
@@ -505,17 +398,17 @@ const CVVTool: React.FC = () => {
         </Text>
         <Segmented
           value={valType}
-          onChange={(value) => {
-            setValType(value as 'CVV' | 'iCVV' | 'CVV2' | 'dCVV');
-            if (value !== 'iCVV' && value !== 'dCVV') {
-              setValAtc('');
-            }
+          onChange={value => {
+            if (value !== 'CVV' && value !== 'CVV2' && value !== 'iCVV') return;
+            setValType(value);
+            setValResult(null);
+            setValError('');
           }}
           options={[
             { label: 'CVV/CVC', value: 'CVV' },
             { label: 'iCVV', value: 'iCVV' },
             { label: 'CVV2/CVC2', value: 'CVV2' },
-            { label: 'dCVV', value: 'dCVV' },
+            { label: 'dCVV', value: 'dCVV', disabled: true, title: t.cvv?.dynamicUnavailable },
           ]}
           block
         />
@@ -580,12 +473,12 @@ const CVVTool: React.FC = () => {
           </Title>
           <CollapsibleInfo title={t.cvv?.infoTitle || 'About CVV/CVC'}>
             <div>{t.cvv?.info1 || 'CVV (Card Verification Value) and CVC (Card Verification Code) are security features for card-not-present transactions.'}</div>
-            <div style={{ marginTop: 8 }}>{t.cvv?.info2 || 'CVV/CVC: Printed on card (3 digits). CVV2/CVC2: Enhanced version. iCVV: Integrated chip CVV. dCVV: Dynamic CVV for contactless.'}</div>
+            <div style={{ marginTop: 8 }}>{t.cvv?.info2 || 'CVV/CVC uses the track service code. CVV2/CVC2 and iCVV use fixed service codes.'}</div>
             <div style={{ marginTop: 8 }}>{t.cvv?.info3 || 'Generated using card data (PAN, expiry, service code) encrypted with issuer CVK keys.'}</div>
           </CollapsibleInfo>
         </div>
         <Text type="secondary" style={{ fontSize: '13px' }}>
-          {t.cvv?.description || 'Generate and validate CVV/CVC, iCVV, CVV2/CVC2, and dCVV for payment card security.'}
+          {t.cvv?.description || 'Generate and validate CVV/CVC, CVV2/CVC2, and iCVV.'}
         </Text>
 
         <Divider style={{ margin: '16px 0' }} />

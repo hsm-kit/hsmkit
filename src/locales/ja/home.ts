@@ -110,13 +110,17 @@ export default {
       },
       visaCertificates: {
         title: 'VISA 証明書',
-        description: 'VSDC CA V92/V94 およびカスタム CA キーを使用した VISA 発行者証明書の検証。',
+        description: 'VISA 発行者証明書データの 16 進数形式と最小長を確認します。',
       },
       zka: {
         title: 'ZKA',
         description: 'セッションキー導出、PIN 暗号化、MAC 計算を備えたドイツ銀行標準。',
       },
-      bitmap: {
+      emvTlv: {
+      title: 'EMV TLV デコーダー',
+      description: 'ブラウザーで EMV タグツリーと ISO 8583 DE55 データを確認します。',
+    },
+    bitmap: {
         title: 'ISO8583 ビットマップ',
         description: '決済メッセージ用の ISO 8583 ビットマップのエンコードとデコード。プライマリおよびセカンダリビットマップをサポート。',
       },
@@ -221,6 +225,29 @@ export default {
         title: 'HSM & 決済対応',
         description: 'Thales、Futurex、Atalla、SafeNet HSM 用のプロフェッショナルツール。TR-31、KCV、PIN ブロックなどをサポート。',
       },
+    },
+  },
+  seo: {
+    home: {
+      title: 'HSM Kit - 無料オンライン暗号化＆鍵管理ツール',
+      description: 'HSM鍵管理のための無料オンライン暗号化ツール。Thales、Futurex、Atalla、SafeNet HSMをサポート。KCV計算、TR-31キーブロックエンコード、安全な鍵生成、AES/DES/RSA暗号化など。すべての計算はクライアントサイドで実行されます。完全無料、登録不要です。',
+      keywords: 'HSMツール, Thales HSM, Futurex HSM, Atalla AKB, SafeNetキー, 暗号化ツールキット, 鍵管理, KCV計算機, TR-31キーブロック, AES暗号化, DES暗号化, RSA暗号化, PINブロック, 鍵生成, 暗号化ツール, 決済セキュリティ, LMK暗号化, オンライン暗号化ツール, 無料暗号化ツール',
+      faqTitle: 'よくある質問 (FAQ)',
+      usageTitle: 'HSM Kit について',
+      faqs: [
+        { question: 'HSM Kit は無料で使用できますか？', answer: 'はい、HSM Kitは100%無料で、44種類以上の暗号化ツールを利用できます。登録、ログイン、支払いは一切不要です。すべての機能を即座にご利用いただけます。' },
+        { question: 'データは安全ですか？', answer: 'もちろんです。すべての操作はJavaScriptを使用してブラウザ内でのみ実行されます。鍵、PIN、機密データがデバイスから離れることはなく、サーバーとの通信は一切行われません（ゼロ・サーバー・コミュニケーション）。' },
+        { question: 'どのHSMベンダーをサポートしていますか？', answer: 'HSM Kitは、Thales (LMK暗号化、キーブロック)、Futurex (MFKバリアント)、Atalla (AKB形式)、SafeNet (KMキーバリアント) のHSM鍵操作をサポートしています。' },
+        { question: 'どの暗号化アルゴリズムをサポートしていますか？', answer: 'AES (128/192/256-bit)、DES、3DES、RSA、ECC/ECDSA、およびフォーマット保持暗号化 (FPE FF1/FF3-1) をサポートしています。複数のモードとパディングオプションが利用可能です。' },
+        { question: 'HSM Kit を決済セキュリティに使用できますか？', answer: 'はい！HSM Kitには、PINブロック生成 (ISO 9564)、TR-31/Thalesキーブロック、KCV計算、キーシェア生成、HSM鍵の暗号化/復号などの専門的なツールが含まれています。' },
+        { question: 'どのようなエンコーディングツールが利用可能ですか？', answer: 'Base64、Base94、BCD、文字コード変換 (ASCII/EBCDIC/Hex)、ASN.1/DER解析、UUID生成、ハッシュ計算 (MD5/SHA/BLAKE2)、およびチェックデジット検証ツールがあります。' },
+      ],
+      usage: [
+        'HSM Kitは、セキュリティ専門家、開発者、および暗号化や決済システムに関わるすべての人のために設計された、44種類以上の暗号化ツールを含む包括的なスイートです。',
+        'すべてのツールはブラウザ内で完全に動作します。サーバー通信がゼロであるため、機密データ、鍵、PINがデバイスから外部に漏れることはありません。',
+        'Thales、Futurex、Atalla、SafeNetの鍵操作、TR-31キーブロック、KCV計算をサポートするプロフェッショナルグレードのHSMツールです。',
+        '暗号学、決済セキュリティ、HSM鍵管理におけるテスト、開発、教育目的に最適です。',
+      ],
     },
   },
 };

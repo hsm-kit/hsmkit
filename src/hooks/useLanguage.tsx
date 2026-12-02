@@ -1,80 +1,70 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
-import type { ReactNode } from 'react';
-import i18n, { loadLanguage } from '../i18n';
+import { startTransition, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
+import { englishShell, getInitialLanguage, htmlLanguages, loadShellTranslations, type ShellTranslations } from '../i18n';
 import type { Language, Translations } from '../locales';
-import { LanguageContext, useLanguageContext, type LanguageContextType } from './languageContext';
-import { getToolRouteLanguage } from '../utils/toolPath';
+import logger from '../utils/logger';
+import { LanguageContext, useLanguageContext } from './languageContext';
 
-const langMap: Record<Language, string> = {
-  en: 'en',
-  zh: 'zh-CN',
-  ja: 'ja',
-  ko: 'ko',
-  de: 'de',
-  fr: 'fr',
-};
+interface LanguageProviderProps {
+  children: ReactNode;
+  initialLanguage: Language;
+  initialTranslations: ShellTranslations;
+}
 
-export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [language, setLanguageState] = useState<Language>(() => {
-    const routeLanguage = getToolRouteLanguage(window.location.pathname);
-    if (routeLanguage) return routeLanguage;
-    try {
-      const saved = localStorage.getItem('language') as Language;
-      return saved || 'en';
-    } catch {
-      return 'en';
+export function LanguageProvider({ children, initialLanguage, initialTranslations }: LanguageProviderProps) {
+  const [{ language, translations }, setCurrent] = useState({ language: initialLanguage, translations: initialTranslations });
+  const { pathname } = useLocation();
+  const previousPathname = useRef(pathname);
+  const preferredLanguage = useRef<Language>(undefined);
+  const requestedLanguage = useRef<Language | undefined>(initialLanguage);
+  const request = useRef(0);
+
+  const applyLanguage = useCallback((nextLanguage: Language) => {
+    if (nextLanguage === requestedLanguage.current) return;
+    requestedLanguage.current = nextLanguage;
+    const id = ++request.current;
+
+    if (nextLanguage === 'en') {
+      startTransition(() => setCurrent({ language: 'en', translations: englishShell }));
+      return;
     }
-  });
 
-  const [translations, setTranslations] = useState<Translations>(
-    () => (i18n.getResourceBundle(language, 'translation') || i18n.getResourceBundle('en', 'translation')) as Translations
-  );
-
-  const setLanguage = useCallback((lang: Language) => {
-    try {
-      localStorage.setItem('language', lang);
-    } catch { /* localStorage unavailable */ }
-
-    loadLanguage(lang).then(() => {
-      void i18n.changeLanguage(lang);
+    void loadShellTranslations(nextLanguage).then(nextTranslations => {
+      if (id === request.current) {
+        startTransition(() => setCurrent({ language: nextLanguage, translations: nextTranslations }));
+      }
+    }).catch(error => {
+      if (id === request.current) requestedLanguage.current = undefined;
+      logger.error('Failed to load language', nextLanguage, error);
     });
   }, []);
 
-  useEffect(() => {
-    const savedLang = language;
-    document.documentElement.lang = langMap[savedLang];
+  const setLanguage = useCallback((nextLanguage: Language) => {
+    preferredLanguage.current = nextLanguage;
+    try {
+      localStorage.setItem('language', nextLanguage);
+    } catch { /* localStorage unavailable */ }
+    applyLanguage(nextLanguage);
+  }, [applyLanguage]);
 
-    const onLangChanged = (lng: string) => {
-      const bundle = i18n.getResourceBundle(lng, 'translation');
-      if (bundle) {
-        document.documentElement.lang = langMap[lng as Language] || lng;
-        setTranslations(bundle as Translations);
-        setLanguageState(lng as Language);
-      }
-    };
+  useLayoutEffect(() => {
+    if (previousPathname.current === pathname) return;
+    previousPathname.current = pathname;
+    applyLanguage(getInitialLanguage(pathname, preferredLanguage.current));
+  }, [applyLanguage, pathname]);
 
-    i18n.on('languageChanged', onLangChanged);
+  useLayoutEffect(() => {
+    document.documentElement.lang = htmlLanguages[language];
+  }, [language]);
 
-    if (savedLang !== 'en' && i18n.language !== savedLang) {
-      void loadLanguage(savedLang).then(() => {
-        void i18n.changeLanguage(savedLang);
-      });
-    }
-
-    return () => {
-      i18n.off('languageChanged', onLangChanged);
-    };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const value: LanguageContextType = useMemo(() => ({
+  const value = useMemo(() => ({
     language,
     setLanguage,
-    t: translations,
+    t: translations as Translations,
   }), [language, setLanguage, translations]);
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
-};
+}
 
 export const useLanguage = useLanguageContext;

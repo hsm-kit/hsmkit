@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { MessageParserTool } from '../../components/generic';
+import MessageParserTool from '../../components/generic/MessageParserTool';
 
 export default createToolPage(MessageParserTool, {
   seoKey: 'messageParser',

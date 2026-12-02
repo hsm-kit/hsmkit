@@ -1,20 +1,21 @@
 import React, { useEffect, useLayoutEffect } from 'react';
 import { Typography, Result, Card, Button } from 'antd';
 import { ReadOutlined, RightOutlined, ClockCircleOutlined, ShareAltOutlined, StarFilled, StarOutlined, AppstoreAddOutlined } from '@ant-design/icons';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { PageLayout } from './PageLayout';
+import { RoutePrefetchLink } from './RoutePrefetchLink';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useTheme } from '../../hooks/useTheme';
 import { useToast } from '../../hooks/useToast';
-import seoContent from '../../locales/seo';
+import type { Translations } from '../../locales';
 import { getRelatedGuides, type RelatedGuide } from '../../data/toolGuidesMap';
-import { getGuidesPath } from '../../utils/guidesPath';
+import { getGuidesPath, getGuidesContentLanguage } from '../../utils/guidesPath';
 import { getRelatedTools } from '../../data/toolRelations';
 import { useFavoriteTools, useRecentTools } from '../../hooks/useRecentTools';
 import { trackToolEvent } from '../../utils/analytics';
 import { normalizePublicPath, normalizeRoutePath, normalizeSiteUrl } from '../../utils/publicUrl';
-import { prefetchRoutePath } from '../../routeConfig';
-import { getEnglishToolPath, getLocalizedToolPath, getToolAlternates, getToolRouteLanguage } from '../../utils/toolPath';
+import { getEnglishPagePath, getLocalizedPagePath, getPageAlternates, getPageRouteLanguage } from '../../utils/pagePath';
+import { getIsPrerendering } from '../../utils/prerender';
 
 const { Paragraph, Text, Title } = Typography;
 
@@ -28,10 +29,9 @@ interface ToolPageProps {
 
 const RelatedGuidesSection: React.FC<{
   guides: RelatedGuide[];
-  language: string;
   isDark: boolean;
   toolId: string;
-}> = ({ guides, language, isDark, toolId }) => {
+}> = ({ guides, isDark, toolId }) => {
   const { t } = useLanguage();
   if (guides.length === 0) return null;
 
@@ -52,7 +52,8 @@ const RelatedGuidesSection: React.FC<{
         {guides.map(guide => (
           <a
             key={guide.slug}
-            href={getGuidesPath(language as 'en' | 'zh' | 'ja' | 'ko' | 'de' | 'fr', guide.slug)}
+            href={getGuidesPath(guide.language, guide.slug)}
+            lang={guide.language === 'zh' ? 'zh-CN' : 'en'}
             onClick={() => trackToolEvent('guide_click', { toolId, targetId: guide.slug })}
             style={{ textDecoration: 'none' }}
           >
@@ -104,21 +105,22 @@ export const ToolPage: React.FC<ToolPageProps> = ({
   const location = useLocation();
   const routePath = normalizeRoutePath(location.pathname);
   const publicPath = normalizePublicPath(location.pathname);
-  const routeLanguage = getToolRouteLanguage(routePath);
+  const toolPath = normalizePublicPath(getEnglishPagePath(routePath));
+  const routeLanguage = getPageRouteLanguage(routePath);
   const canonicalUrl = routeLanguage
-    ? `https://hsmkit.com${publicPath}`
+    ? `https://hsmkit.com${getLocalizedPagePath(routePath, routeLanguage)}`
     : normalizeSiteUrl(canonical);
-  const alternates = getToolAlternates(routePath);
+  const alternates = getPageAlternates(routePath);
   const { addRecentTool } = useRecentTools();
   const { favoriteTools, toggleFavorite } = useFavoriteTools();
-  const seo = seoContent[language]?.[seoKey as keyof typeof seoContent.en] 
-    || seoContent.en[seoKey as keyof typeof seoContent.en];
+  const seo = t.seo?.[seoKey as keyof Translations['seo']];
 
-  const relatedGuides = getRelatedGuides(getEnglishToolPath(routePath));
+  const relatedGuides = getRelatedGuides(getEnglishPagePath(routePath), getGuidesContentLanguage(language));
   const relatedTools = getRelatedTools(seoKey);
-  const favorite = favoriteTools.includes(publicPath);
+  const favorite = favoriteTools.includes(toolPath);
 
   useEffect(() => {
+    if (getIsPrerendering()) return;
     addRecentTool(publicPath);
     let source = 'direct';
     if (document.referrer) {
@@ -139,7 +141,7 @@ export const ToolPage: React.FC<ToolPageProps> = ({
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://hsmkit.com/' },
+        { '@type': 'ListItem', position: 1, name: t.common.home || 'Home', item: `https://hsmkit.com${getLocalizedPagePath('/', language)}` },
         { '@type': 'ListItem', position: 2, name: seo.title, item: canonicalUrl },
       ],
     };
@@ -154,7 +156,7 @@ export const ToolPage: React.FC<ToolPageProps> = ({
       const el = document.getElementById('tool-breadcrumb-schema');
       if (el) el.remove();
     };
-  }, [seo, canonicalUrl]);
+  }, [seo, canonicalUrl, language, t.common.home]);
 
   if (!seo) {
     return (
@@ -202,7 +204,7 @@ export const ToolPage: React.FC<ToolPageProps> = ({
       }
       relatedContent={(
         <>
-          <RelatedGuidesSection guides={relatedGuides} language={language} isDark={isDark} toolId={seoKey} />
+          <RelatedGuidesSection guides={relatedGuides} isDark={isDark} toolId={seoKey} />
           {relatedTools.length > 0 && (
             <Card className="tool-page-related-tools">
               <Title level={4} style={{ marginTop: 0, marginBottom: 16 }}>
@@ -211,22 +213,18 @@ export const ToolPage: React.FC<ToolPageProps> = ({
               </Title>
               <div className="tool-related-grid">
                 {relatedTools.map(tool => {
-                  const targetSeo = (seoContent[language] as Record<string, { title?: string }> | undefined)?.[tool.seoKey]
-                    || (seoContent.en as Record<string, { title?: string }>)[tool.seoKey];
-                  const targetPath = getLocalizedToolPath(tool.path, language);
+                  const targetTitle = t.toolTitles[tool.seoKey as keyof Translations['toolTitles']];
+                  const targetPath = getLocalizedPagePath(tool.path, language);
                   return (
-                    <Link
+                    <RoutePrefetchLink
                       key={tool.path}
                       to={targetPath}
                       className="tool-related-link"
-                      onPointerEnter={() => prefetchRoutePath(targetPath)}
-                      onFocus={() => prefetchRoutePath(targetPath)}
-                      onTouchStart={() => prefetchRoutePath(targetPath)}
                       onClick={() => trackToolEvent('next_tool_click', { toolId: seoKey, targetId: tool.seoKey })}
                     >
-                      <span>{getShortTitle(targetSeo?.title || tool.seoKey)}</span>
+                      <span>{getShortTitle(targetTitle || tool.seoKey)}</span>
                       <RightOutlined />
-                    </Link>
+                    </RoutePrefetchLink>
                   );
                 })}
               </div>
@@ -252,7 +250,8 @@ export const ToolPage: React.FC<ToolPageProps> = ({
             type="primary"
             icon={<ShareAltOutlined />}
             onClick={() => {
-              navigator.clipboard.writeText(window.location.href);
+              const sharePath = getLocalizedPagePath(`${location.pathname}${location.search}${location.hash}`, language);
+              navigator.clipboard.writeText(new URL(sharePath, window.location.origin).href);
               trackToolEvent('tool_share', { toolId: seoKey, source: 'copy_link' });
               toast.copySuccess();
             }}

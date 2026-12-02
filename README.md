@@ -20,12 +20,12 @@
 
 ## 📖 Introduction
 
-HSM Kit is a professional online encryption toolkit designed for developers, testers, and security engineers in finance, payment, and security domains. It provides 44+ tools covering HSM key management, payment security, PKI certificates, and cryptographic algorithms, all running entirely in the browser.
+HSM Kit is a professional online encryption toolkit designed for developers, testers, and security engineers in finance, payment, and security domains. It provides 45+ tools covering HSM key management, payment security, PKI certificates, and cryptographic algorithms, all running entirely in the browser.
 
 ### Core Values
 
 - **Security First** - 100% client-side computation, keys and sensitive data never leave your device
-- **Professional & Complete** - 44+ tools covering HSM key management, payment security, PKI certificates, and cryptographic algorithms
+- **Professional & Complete** - 45+ tools covering HSM key management, payment security, PKI certificates, and cryptographic algorithms
 - **Ready to Use** - Open browser and start working, supports PWA installation, works on Mac/Windows/Linux/mobile
 - **Open Source** - Code is publicly auditable, meets financial industry compliance requirements
 
@@ -38,20 +38,20 @@ HSM Kit is a professional online encryption toolkit designed for developers, tes
 | 🔒 **Local Computation** | All crypto operations run in browser, data never uploaded |
 | 📱 **PWA Support** | Installable to desktop, works like native app, offline available |
 | 🌐 **Cross Platform** | Mac/Windows/Linux/iOS/Android supported |
-| 🌍 **Multi-language** | English, Chinese, Japanese, Korean, German, French - 100% coverage |
+| 🌍 **Multi-language** | English, Chinese, Japanese, Korean, German, French interfaces |
 | 🌙 **Dark Mode** | Day/night theme switching to protect your eyes |
 | ♿ **Accessible** | ARIA labels, keyboard navigation, skip-to-content, aria-live regions, WCAG 2.1 AA compliant |
 | ⚡ **Lazy Loading** | Route-level code splitting, only loads current page |
 | 🔍 **SEO Optimized** | Pre-rendered static HTML, Schema markup, multi-language hreflang |
 | 📚 **Knowledge Base** | 43 English + 43 Chinese technical articles with static, indexable delivery |
-| 🇨🇳 **Localized Tool URLs** | 8 high-demand tools have canonical Chinese URLs with reciprocal hreflang |
+| 🌐 **Localized Tool URLs** | Each tool has a canonical URL in all six languages, with reciprocal hreflang |
 | 🧪 **Published Test Vectors** | Downloadable AES JSON vectors verified by CryptoJS and Web Crypto regression tests |
 | 📝 **Context-safe Examples** | One-click examples preserve the selected mode, format, tab, and enabling toggles |
 | ✅ **Consistent Input Validation** | Shared gray/green/red length and format states across all tool inputs |
 | ⭐ **Favorites & Recent Tools** | Local favorites plus 90-day recent-tool history, with no account required |
 | 🔗 **Workflow Discovery** | Each tool links to the next relevant tools and its supporting guides |
 | 📊 **Privacy-safe Events** | Optional GA/Zaraz events contain action/tool IDs only, never form values or results |
-| 🧪 **Test Coverage** | 100+ Vitest tests plus production page smoke checks for all 44 tools |
+| 🧪 **Test Coverage** | 100+ Vitest tests plus production page smoke checks for all 45 tools |
 
 ---
 
@@ -61,7 +61,7 @@ HSM Kit is a professional online encryption toolkit designed for developers, tes
 
 | Tool | Description | Route |
 |------|-------------|-------|
-| AES Encryption | AES-128/192/256, ECB/CBC/CFB/OFB/CTR modes | `/aes-encryption` |
+| AES Encryption | AES-128/192/256, ECB/CBC/CFB/OFB/CTR/GCM modes | `/aes-encryption` |
 | DES/3DES Encryption | DES/Triple DES, multiple padding options | `/des-encryption` |
 | RSA Encryption | RSA encrypt/decrypt/sign/verify, PKCS#1/OAEP | `/rsa-encryption` |
 | ECC/ECDSA | Elliptic curve, secp256k1/P-256/P-384 | `/ecc-encryption` |
@@ -77,15 +77,15 @@ HSM Kit is a professional online encryption toolkit designed for developers, tes
 | Atalla Keys (AKB) | Atalla AKB format key encrypt/decrypt | `/atalla-keys` |
 | SafeNet Keys | SafeNet HSM key encrypt/decrypt/lookup | `/safenet-keys` |
 | Thales Keys | Thales HSM LMK key encrypt/decrypt/lookup | `/thales-keys` |
-| Thales Key Block | Thales proprietary key block encode/decode | `/thales-key-block` |
-| TR-31 Key Block | ANSI X9.143 key block encode/decode | `/tr31-key-block` |
+| Thales Key Block | Thales version 0/1 key block header inspection | `/thales-key-block` |
+| TR-31 Key Block | Authenticated TR-31 version D wrap and unwrap, with A/B/C/E inspection | `/tr31-key-block` |
 
 ### 🔐 PKI Tools (2)
 
 | Tool | Description | Route |
 |------|-------------|-------|
 | ASN.1 Decoder | DER/BER structure decoding, X.509 certificate parsing | `/asn1-parser` |
-| SSL Certificates (X509) | SSL/TLS certificate parsing & validation | `/ssl-certificates` |
+| SSL Certificates (X509) | RSA/ECDSA certificate inspection, PEM chain checks, and DNS SAN matching | `/ssl-certificates` |
 
 ### 💳 Payment Security Tools (21)
 
@@ -122,7 +122,7 @@ HSM Kit is a professional online encryption toolkit designed for developers, tes
 | Check Digits | Luhn (MOD 10) / Amex SE (MOD 9) | `/check-digits` |
 | Base64 Encode/Decode | Standard Base64 encoding/decoding | `/base64` |
 | Base94 Encode/Decode | Base94 encoding/decoding | `/base94` |
-| Message Parser | ISO 8583, ATM NDC/Wincor parsing | `/message-parser` |
+| Message Parser | ISO 8583 ASCII/BCD, DE55 EMV TLV, and ATM NDC/Wincor parsing | `/message-parser` |
 | RSA DER Public Key | RSA public key DER/PEM encode/decode | `/rsa-der-public-key` |
 | UUID Generator | UUID v1/v3/v4/v5 generation | `/uuid` |
 
@@ -130,7 +130,7 @@ HSM Kit is a professional online encryption toolkit designed for developers, tes
 
 ## 📚 Knowledge Base
 
-HSM Kit includes a built-in knowledge base (`/guides/`) with 42 in-depth technical articles in each of English and Chinese, covering encryption algorithms, payment security, HSM key management, and more. Articles are cross-linked and directly connected to corresponding tools.
+HSM Kit includes a built-in knowledge base (`/guides/`) with 43 in-depth technical articles in each of English and Chinese, covering encryption algorithms, payment security, HSM key management, and more. Articles are cross-linked and directly connected to corresponding tools.
 
 ### Knowledge Base Features
 
@@ -150,7 +150,7 @@ hsmkit/
 │   ├── favicon.svg             # Website logo
 │   ├── favicon-*.png           # PWA icons (48/192/512)
 │   ├── apple-touch-icon.png    # iOS icon
-│   ├── sitemap.xml             # Sitemap (144 URLs with hreflang)
+│   ├── sitemap.xml             # Canonical URLs and hreflang links
 │   ├── robots.txt              # Crawler instructions
 │   ├── _headers                # HTTP headers (Cloudflare)
 │   └── _redirects              # SPA route redirects
@@ -258,7 +258,7 @@ npm run build
 npm run preview
 ```
 
-When a release changes tool-page functionality, refresh only the 44 tool-page dates without rewriting homepage, legal, or guide dates:
+When a release changes tool-page functionality, update the sitemap dates for all six language versions of each tool:
 
 ```bash
 node scripts/update-sitemap-lastmod.js --tools-date YYYY-MM-DD
@@ -356,18 +356,32 @@ HSM Kit follows WCAG 2.1 AA standards with comprehensive accessibility support:
 
 ## 🌍 Internationalization
 
-HSM Kit supports 6 languages with 100% translation coverage:
+HSM Kit provides six interface languages. The knowledge base contains 43 English and 43 Chinese articles.
 
 | Language | Code | Status |
 |----------|------|--------|
-| English | en | ✅ 100% |
-| 简体中文 | zh | ✅ 100% |
-| 日本語 | ja | ✅ 100% |
-| 한국어 | ko | ✅ 100% |
-| Deutsch | de | ✅ 100% |
-| Français | fr | ✅ 100% |
+| English | en | Available |
+| 简体中文 | zh | Available |
+| 日本語 | ja | Available |
+| 한국어 | ko | Available |
+| Deutsch | de | Available |
+| Français | fr | Available |
 
-Translation files are located in `src/locales/` with lazy loading for optimal performance.
+Translation files in `src/locales/` load by language and page. `npm test` checks dictionary keys and interpolation parameters. The homepage, all tools, and translated legal pages use the English root path and the `/zh/`, `/ja/`, `/ko/`, `/de/`, and `/fr/` prefixes. For example, share `/base64/` for English or `/zh/base64/` for Chinese. The [sitemap](public/sitemap.xml) lists these URLs and their `hreflang` links. Guides are available at `/guides/` and `/zh/guides/`.
+
+## Terminology
+
+Keep these terms consistent in tool titles, guides, and help text. Preserve protocol names and identifiers such as ISO 8583, DE55, and TR-31.
+
+| Message parser | Key check value | Abbreviation |
+|---|---|---|
+| Message Parser | key check value | KCV |
+| 报文解析器 | 密钥校验值 | KCV |
+| メッセージパーサー | 鍵チェック値 | KCV |
+| 메시지 파서 | 키 검증 값 | KCV |
+| Nachrichtenparser | Schlüsselprüfwert | KCV |
+| Analyseur de messages | valeur de contrôle de clé | KCV |
+
 
 ---
 
@@ -389,6 +403,7 @@ npm run build
 ### Search Discovery
 
 - Set `BING_SITE_AUTH` in the build environment to the verification value supplied by Bing Webmaster Tools.
+- Run `npm run test:deployed -- https://hsmkit.com` to check tool HTML, localized canonical URLs and alternates, the sitemap, and the HTTP 404 response after deployment. The **Check deployed pages** workflow can also check an origin supplied at dispatch.
 - After Cloudflare Pages finishes deploying, open GitHub **Actions → Submit URLs to IndexNow → Run workflow**. Leave the URL empty to submit the sitemap, or enter one changed URL. Local submission remains available through `npm run submit:indexnow`.
 - AI-readable resources are published at [`/llms.txt`](https://hsmkit.com/llms.txt), [`/ai/tools.json`](https://hsmkit.com/ai/tools.json), and each guide's `index.md` URL.
 
@@ -409,7 +424,7 @@ Welcome to submit Issues and Pull Requests!
 1. Create `{slug}.md` in `src/content/guides/en/` (and `zh/` for Chinese)
 2. Update `src/data/guides/en.json` and `zh.json` with metadata
 3. Add routes in `prerender.config.ts`
-4. Add URL in `public/sitemap.xml`
+4. Run `node scripts/update-sitemap-lastmod.js` to add the new URLs to the sitemap
 5. Run `npm run build` to verify
 
 ---

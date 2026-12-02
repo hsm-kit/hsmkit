@@ -1,26 +1,22 @@
 import React, { useState } from 'react';
 import { Card, Button, Segmented, message, Divider, Typography, Input } from 'antd';
 import { LockOutlined, KeyOutlined, CreditCardOutlined } from '@ant-design/icons';
-import CryptoJS from 'crypto-js';
+import { decryptFormat4PinBlock, encryptFormat4PinBlock, PinBlockError } from '../../utils/pinBlocks';
 import { CollapsibleInfo, ResultCard, ExampleButton, FieldLabel } from '../common';
 import { useLanguage } from '../../hooks/useLanguage';
-import { useTheme } from '../../hooks/useTheme';
 import { sanitizeDigits, formatHexDisplay } from '../../utils/format';
+import { cleanHex } from '../../utils/hex';
 import { examples } from '../../data/examples';
+import { format4PinVectorExample, prepareFormat4PinVector } from '../../utils/pinBlockVectors';
+import { VectorChecks } from '../common/VectorChecks';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
-// Sanitize hex input
-const sanitizeHex = (value: string): string => {
-  return value.replace(/[^0-9A-Fa-f]/g, '').toUpperCase();
-};
-
 type OperationMode = 'encrypt' | 'decrypt';
 
 const PinBlockAESTool: React.FC = () => {
-  const { t } = useLanguage();
-  useTheme();
+  const { t, language } = useLanguage();
   
   const [mode, setMode] = useState<OperationMode>('encrypt');
   const [aesKey, setAesKey] = useState('');
@@ -28,161 +24,22 @@ const PinBlockAESTool: React.FC = () => {
   const [pin, setPin] = useState('');
   const [encryptedBlock, setEncryptedBlock] = useState('');
   const [result, setResult] = useState('');
-  const [, setPinBlock] = useState('');
-  const [, setPanBlock] = useState('');
   const [error, setError] = useState('');
-
-  // Generate AES PIN Block Format 4 (clear text, before encryption)
-  const generatePinBlockFormat4 = (pinValue: string, panValue: string): { pinBlock: string; panBlock: string } => {
-    const cleanPin = pinValue.replace(/\D/g, '');
-    const cleanPan = panValue.replace(/\D/g, '');
-    
-    if (!/^\d{4,12}$/.test(cleanPin)) {
-      throw new Error(t.pinBlockAes?.errorInvalidPin || 'PIN must be 4-12 digits');
-    }
-    
-    if (!/^\d{13,19}$/.test(cleanPan)) {
-      throw new Error(t.pinBlockAes?.errorInvalidPan || 'PAN must be 13-19 digits');
-    }
-
-    // PIN Block: 4 + 2-digit length + PIN + padding (total 32 hex chars for AES)
-    const pinLen = cleanPin.length.toString(16).toUpperCase().padStart(2, '0');
-    const paddedPin = cleanPin + 'A'.repeat(30 - cleanPin.length);
-    const pinBlock = '4' + pinLen + paddedPin;
-    
-    // PAN Block: extract rightmost 12 digits (excluding check digit)
-    const pan12 = cleanPan.substring(cleanPan.length - 13, cleanPan.length - 1);
-    const panBlock = '0000' + pan12 + '8' + '7'.repeat(15);
-    
-    // XOR operation (32 characters)
-    let clearBlock = '';
-    for (let i = 0; i < 32; i++) {
-      const p = parseInt(pinBlock[i], 16);
-      const a = parseInt(panBlock[i], 16);
-      clearBlock += (p ^ a).toString(16).toUpperCase();
-    }
-    
-    return { pinBlock: clearBlock, panBlock };
-  };
-
-  // Encrypt PIN Block with AES
-  const encryptPinBlock = (clearBlock: string, key: string): string => {
-    const cleanKey = sanitizeHex(key);
-    
-    if (cleanKey.length !== 32) {
-      throw new Error(t.pinBlockAes?.errorInvalidKey || 'AES key must be 32 hex characters (16 bytes)');
-    }
-    
-    if (clearBlock.length !== 32) {
-      throw new Error(t.pinBlockAes?.errorInvalidBlock || 'PIN Block must be 32 hex characters');
-    }
-    
-    try {
-      const keyWords = CryptoJS.enc.Hex.parse(cleanKey);
-      const dataWords = CryptoJS.enc.Hex.parse(clearBlock);
-      
-      const encrypted = CryptoJS.AES.encrypt(dataWords, keyWords, {
-        mode: CryptoJS.mode.ECB,
-        padding: CryptoJS.pad.NoPadding
-      });
-      
-      return encrypted.ciphertext.toString(CryptoJS.enc.Hex).toUpperCase();
-    } catch {
-      throw new Error(t.pinBlockAes?.errorEncryption || 'Encryption failed');
-    }
-  };
-
-  // Decrypt PIN Block with AES
-  const decryptPinBlock = (encryptedBlock: string, key: string, panValue: string): { pin: string; pinBlock: string; panBlock: string } => {
-    const cleanKey = sanitizeHex(key);
-    const cleanEncrypted = sanitizeHex(encryptedBlock);
-    const cleanPan = panValue.replace(/\D/g, '');
-    
-    if (cleanKey.length !== 32) {
-      throw new Error(t.pinBlockAes?.errorInvalidKey || 'AES key must be 32 hex characters (16 bytes)');
-    }
-    
-    if (cleanEncrypted.length !== 32) {
-      throw new Error(t.pinBlockAes?.errorInvalidBlock || 'Encrypted block must be 32 hex characters');
-    }
-    
-    if (!/^\d{13,19}$/.test(cleanPan)) {
-      throw new Error(t.pinBlockAes?.errorInvalidPan || 'PAN must be 13-19 digits');
-    }
-    
-    try {
-      const keyWords = CryptoJS.enc.Hex.parse(cleanKey);
-      const ciphertext = CryptoJS.enc.Hex.parse(cleanEncrypted);
-      
-      const decrypted = CryptoJS.AES.decrypt(
-        { ciphertext } as CryptoJS.lib.CipherParams,
-        keyWords,
-        {
-          mode: CryptoJS.mode.ECB,
-          padding: CryptoJS.pad.NoPadding
-        }
-      );
-      
-      const clearBlock = decrypted.toString(CryptoJS.enc.Hex).toUpperCase();
-      
-      if (clearBlock.length !== 32) {
-        throw new Error(t.pinBlockAes?.errorDecryption || 'Decryption failed');
-      }
-      
-      // Generate PAN block
-      const pan12 = cleanPan.substring(cleanPan.length - 13, cleanPan.length - 1);
-      const panBlock = '0000' + pan12 + '8' + '7'.repeat(15);
-      
-      // XOR to get PIN block
-      let pinBlockClear = '';
-      for (let i = 0; i < 32; i++) {
-        const c = parseInt(clearBlock[i], 16);
-        const a = parseInt(panBlock[i], 16);
-        pinBlockClear += (c ^ a).toString(16).toUpperCase();
-      }
-      
-      // Validate format
-      if (pinBlockClear[0] !== '4') {
-        throw new Error(t.pinBlockAes?.errorInvalidFormat || 'Invalid PIN Block format (not Format 4)');
-      }
-      
-      const pinLength = parseInt(pinBlockClear.substring(1, 3), 16);
-      if (pinLength < 4 || pinLength > 12) {
-        throw new Error(t.pinBlockAes?.errorInvalidPinLength || 'Invalid PIN length');
-      }
-      
-      const pin = pinBlockClear.substring(3, 3 + pinLength);
-      
-      return { pin, pinBlock: clearBlock, panBlock };
-    } catch (err) {
-      if (err instanceof Error) {
-        throw err;
-      }
-      throw new Error(t.pinBlockAes?.errorDecryption || 'Decryption failed');
-    }
-  };
 
   const handleProcess = () => {
     setError('');
     setResult('');
-    setPinBlock('');
-    setPanBlock('');
-
     try {
-      if (mode === 'encrypt') {
-        const { pinBlock: clearBlock, panBlock: panBlockValue } = generatePinBlockFormat4(pin, pan);
-        const encrypted = encryptPinBlock(clearBlock, aesKey);
-        setResult(encrypted);
-        setPinBlock(clearBlock);
-        setPanBlock(panBlockValue);
-      } else {
-        const decrypted = decryptPinBlock(encryptedBlock, aesKey, pan);
-        setResult(decrypted.pin);
-        setPinBlock(decrypted.pinBlock);
-        setPanBlock(decrypted.panBlock);
-      }
+      setResult(mode === 'encrypt' ? encryptFormat4PinBlock(pin, pan, aesKey) : decryptFormat4PinBlock(encryptedBlock, pan, aesKey));
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.pinBlockAes?.errorProcessing || 'Processing failed');
+      const errors = {
+        pin: t.pinBlockAes?.errorInvalidPin,
+        pan: t.pinBlockAes?.errorInvalidPan,
+        key: t.pinBlockAes?.errorInvalidKey,
+        block: t.pinBlockAes?.errorInvalidBlock,
+        format: t.pinBlockAes?.errorInvalidFormat,
+      };
+      setError(err instanceof PinBlockError ? errors[err.field] || err.message : t.pinBlockAes?.errorProcessing || 'Processing failed');
     }
   };
 
@@ -197,7 +54,7 @@ const PinBlockAESTool: React.FC = () => {
             <CollapsibleInfo title={t.pinBlockAes?.infoTitle || 'About AES PIN Block'}>
               <div>{t.pinBlockAes?.info1 || 'PIN Block Format 4 is designed specifically for AES encryption with 128-bit block size.'}</div>
               <div style={{ marginTop: 8 }}>{t.pinBlockAes?.info2 || 'Unlike older formats, Format 4 uses a 32 hex character block (16 bytes) suitable for AES.'}</div>
-              <div style={{ marginTop: 8 }}>{t.pinBlockAes?.info3 || 'The PIN block is XORed with the PAN block before AES encryption for enhanced security.'}</div>
+              <div style={{ marginTop: 8 }}>{t.pinBlockAes?.info3 || 'Format 4 combines two AES operations with PAN binding and a random PIN field suffix.'}</div>
             </CollapsibleInfo>
           </div>
           <Text type="secondary" style={{ fontSize: '13px' }}>
@@ -211,7 +68,7 @@ const PinBlockAESTool: React.FC = () => {
             <div>
               <Segmented
                 value={mode}
-                onChange={(value) => setMode(value as OperationMode)}
+                onChange={(value) => { setMode(value as OperationMode); setError(''); setResult(''); }}
                 options={[
                   { label: t.pinBlockAes?.encrypt || 'Encrypt', value: 'encrypt' },
                   { label: t.pinBlockAes?.decrypt || 'Decrypt', value: 'decrypt' },
@@ -223,28 +80,31 @@ const PinBlockAESTool: React.FC = () => {
 
             {/* AES Key Input */}
             <div>
-              <FieldLabel label={t.pinBlockAes?.keyLabel || 'Key:'} current={sanitizeHex(aesKey).length} expected={32} extra={
+              <FieldLabel label={t.pinBlockAes?.keyLabel || 'Key:'} current={cleanHex(aesKey).length} expected={[32, 48, 64]} valid={/^[0-9A-F]*$/.test(cleanHex(aesKey))} extra={
                 <ExampleButton onClick={() => {
+                  setError('');
+                  setResult('');
                   setAesKey(examples.pinBlockAes.key);
                   setPin(examples.pinBlockAes.pin);
                   setPan(examples.pinBlockAes.pan);
+                  setEncryptedBlock(examples.pinBlockAes.encryptedBlock);
                 }} />
               } />
               <TextArea
                 value={aesKey}
-                onChange={(e) => setAesKey(sanitizeHex(e.target.value))}
+                onChange={(e) => setAesKey(cleanHex(e.target.value))}
                 placeholder={t.pinBlockAes?.keyPlaceholder || 'C1D0F8FB4958670DBA40AB1F3752EF0D'}
                 autoSize={{ minRows: 2, maxRows: 3 }}
                 style={{ fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace', fontSize: '16px' }}
               />
               <Text type="secondary" style={{ fontSize: '11px', marginTop: 4, display: 'block' }}>
-                {t.pinBlockAes?.keyHint || 'AES-128 key: 32 hex characters (16 bytes)'}
+                {t.pinBlockAes?.keyHint || 'AES key: 32, 48 or 64 hex characters'}
               </Text>
             </div>
 
             {/* PAN Input */}
             <div>
-              <FieldLabel label={t.pinBlockAes?.panLabel || 'PAN/PAN Block:'} current={pan.replace(/\D/g, '').length} min={13} max={19} />
+              <FieldLabel label={t.pinBlockAes?.panLabel || 'PAN:'} current={pan.replace(/\D/g, '').length} min={1} max={19} />
               <Input
                 value={pan}
                 onChange={(e) => setPan(sanitizeDigits(e.target.value))}
@@ -259,7 +119,7 @@ const PinBlockAESTool: React.FC = () => {
             {/* Encrypt Mode: PIN Input */}
             {mode === 'encrypt' && (
               <div>
-                <FieldLabel label={t.pinBlockAes?.pinLabel || 'PIN/PIN Block:'} current={pin.length} min={4} max={12} />
+                <FieldLabel label={t.pinBlockAes?.pinLabel || 'PIN:'} current={pin.length} min={4} max={12} />
                 <Input
                   value={pin}
                   onChange={(e) => setPin(sanitizeDigits(e.target.value))}
@@ -275,10 +135,10 @@ const PinBlockAESTool: React.FC = () => {
             {/* Decrypt Mode: Encrypted Block Input */}
             {mode === 'decrypt' && (
               <div>
-                <FieldLabel label={t.pinBlockAes?.encryptedBlockLabel || 'Encrypted PIN Block:'} current={sanitizeHex(encryptedBlock).length} expected={32} />
+                <FieldLabel label={t.pinBlockAes?.encryptedBlockLabel || 'Encrypted PIN Block:'} current={cleanHex(encryptedBlock).length} expected={32} valid={/^[0-9A-F]*$/.test(cleanHex(encryptedBlock))} />
                 <TextArea
                   value={encryptedBlock}
-                  onChange={(e) => setEncryptedBlock(sanitizeHex(e.target.value))}
+                  onChange={(e) => setEncryptedBlock(cleanHex(e.target.value))}
                   placeholder={t.pinBlockAes?.encryptedBlockPlaceholder || 'Enter encrypted PIN block (32 hex chars)'}
                   autoSize={{ minRows: 2, maxRows: 4 }}
                   style={{ fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace', fontSize: '16px' }}
@@ -322,6 +182,11 @@ const PinBlockAESTool: React.FC = () => {
             icon={<LockOutlined />}
           />
         )}
+        <VectorChecks load={async () => [prepareFormat4PinVector(format4PinVectorExample)]}
+          vectorImport={{ example: format4PinVectorExample, prepare: prepareFormat4PinVector }}
+          description={language === 'zh'
+            ? '格式 4 支持 decrypt（block）或 round-trip（pin）。两种操作均需填写 key 和 pan，expected 是预期的 PIN 字符串。'
+            : 'Format 4 supports decrypt (block) and round-trip (pin). Both require key and pan. Set expected to the PIN string.'} />
       </div>
     </div>
   );

@@ -1,5 +1,18 @@
+import toolTitles from './toolTitles';
+
 // Korean translations - Cipher tools
 export default {
+  aesControls: {
+    initialCounter: "초기 카운터",
+    aadTagError: "AAD에 올바른 16진수를 입력하고 복호화 시 선택한 길이의 인증 태그를 입력하세요.",
+    authError: "인증에 실패했습니다. 키, nonce, AAD, 암호문 및 태그를 확인하세요.",
+    vectorsError: "AES 테스트 벡터를 불러올 수 없습니다",
+    freshNonce: "같은 키로 암호화할 때마다 이전에 사용하지 않은 nonce 또는 카운터를 사용하세요.",
+    tagLength: "인증 태그 길이",
+    decryptTag: "복호화 인증 태그(16진수)",
+    authTag: "인증 태그(16진수)",
+    copyTag: "인증 태그 복사",
+  },
   cipher: {
     title: 'AES 암호화/복호화',
     description: '다양한 모드의 AES 알고리즘을 사용하여 데이터를 암호화 및 복호화',
@@ -331,5 +344,105 @@ export default {
     errorEncryption: '암호화 실패',
     errorDecryption: '복호화 실패',
     algorithmNotImplemented: '이 알고리즘은 아직 완전히 구현되지 않았습니다',
+  },
+  toolTitles,
+  seo: {
+    aes: {
+      title: toolTitles.aes,
+      description: '무료 온라인 AES 암호화 및 복호화 도구입니다. ECB, CBC, CFB, OFB, CTR, GCM 모드와 함께 AES-128, AES-192, AES-256을 지원합니다. 브라우저에서 안전하게 KCV를 계산하고 16진수 또는 텍스트 데이터를 암호화/복호화하세요. 100% 클라이언트 측 처리.',
+      keywords: 'AES 암호화, AES 복호화, AES-128, AES-192, AES-256, AES 계산기, AES 온라인 도구, AES ECB, AES CBC, AES CFB, AES OFB, AES CTR, AES GCM, AES KCV, 고급 암호화 표준, 대칭 암호화',
+      faqTitle: 'AES 암호화 FAQ',
+      usageTitle: 'AES 암호화 도구 사용 방법',
+      faqs: [
+        { question: 'AES 암호화란 무엇인가요?', answer: 'AES(Advanced Encryption Standard)는 암호화의 글로벌 표준이 된 대칭 블록 암호입니다. 128, 192 또는 256비트 키를 사용하여 128비트 블록 단위로 데이터를 암호화합니다.' },
+        { question: '어떤 AES 모드를 사용해야 하나요?', answer: '대부분의 애플리케이션에는 CBC 모드가 권장됩니다. ECB 모드는 패턴이 드러나므로 한 블록보다 큰 데이터를 암호화할 때는 피해야 합니다. CTR 모드는 스트리밍 데이터에 적합합니다.' },
+        { question: 'AES는 어떤 키 크기를 지원하나요?', answer: 'AES는 AES-128(16바이트), AES-192(24바이트), AES-256(32바이트)의 세 가지 키 크기를 지원합니다. 키가 길수록 더 강력한 보안을 제공합니다.' },
+        { question: 'AES 암호화에서 IV란 무엇인가요?', answer: 'IV(초기화 벡터)는 CBC, CFB, OFB, CTR과 같은 모드에서 동일한 평문이 서로 다른 암호문을 생성하도록 보장하기 위해 사용되는 무작위 값입니다. IV는 고유해야 하지만 비밀일 필요는 없습니다.' },
+      ],
+      usage: [
+        'AES 키 크기(128, 192, 256비트)와 암호화 모드(ECB, CBC 등)를 선택하세요.',
+        '암호화 키를 16진수 형식으로 입력하세요.',
+        'ECB 외의 모드인 경우 IV(16바이트 hex)를 제공하세요.',
+        '암호화 또는 복호화할 데이터를 입력하고 해당 버튼을 클릭하세요.',
+      ],
+    },
+    des: {
+      title: toolTitles.des,
+      description: '무료 온라인 DES 및 Triple DES(3DES) 암호화/복호화 도구입니다. ECB/CBC 모드에서 DES, 2-key 3DES, 3-key 3DES를 지원합니다. PKCS5, ISO 7816 등 다양한 패딩 옵션을 제공합니다. 100% 클라이언트 측 보안 처리.',
+      keywords: 'DES 암호화, 3DES 암호화, Triple DES, DES 복호화, DES 계산기, 3DES 온라인 도구, TDES, DES ECB, DES CBC, PKCS5 패딩, 데이터 암호화 표준, 결제 암호화',
+      faqTitle: 'DES/3DES 암호화 FAQ',
+      usageTitle: 'DES/3DES 도구 사용 방법',
+      faqs: [
+        { question: 'DES와 3DES의 차이점은 무엇인가요?', answer: 'DES는 단일 56비트 키(패리티 포함 8바이트)를 사용하는 반면, 3DES는 DES 알고리즘을 2개 또는 3개의 서로 다른 키(16 또는 24바이트)로 세 번 적용하여 훨씬 강력한 보안을 제공합니다.' },
+        { question: 'DES는 여전히 안전한가요?', answer: '단일 DES는 안전하지 않은 것으로 간주되어 사용이 중단되었습니다. 3DES는 레거시 시스템, 특히 결제 산업에서 여전히 사용되지만, 새로운 애플리케이션에는 AES가 권장됩니다.' },
+        { question: 'DES 키의 패리티 비트란 무엇인가요?', answer: 'DES에서 키의 각 바이트에는 하나의 패리티 비트(최하위 비트)가 있어 64비트 중 유효 키 길이는 56비트가 됩니다. 이 도구는 패리티 비트를 자동으로 조정할 수 있습니다.' },
+        { question: '어떤 패딩을 사용해야 하나요?', answer: 'PKCS5/PKCS7이 가장 일반적인 선택입니다. ISO 9797은 금융 애플리케이션에서 자주 사용됩니다. 상대방 시스템이 기대하는 것과 일치하는 패딩을 선택해야 합니다.' },
+      ],
+      usage: [
+        'DES(8바이트 키) 또는 3DES(16 또는 24바이트 키)를 선택하세요.',
+        '암호화 모드(ECB 또는 CBC)와 패딩 방법을 선택하세요.',
+        '키를 16진수 형식으로 입력하세요.',
+        'CBC 모드의 경우 IV(8바이트 hex)를 제공하세요.',
+        '데이터를 입력하고 암호화 또는 복호화를 클릭하세요.',
+      ],
+    },
+    rsa: {
+      title: toolTitles.rsa,
+      description: '무료 온라인 RSA 암호화, 복호화, 서명 및 검증 도구입니다. RSA 키 쌍(1024-4096비트) 생성, 공개 키로 암호화, 개인 키로 서명. PKCS#1 및 OAEP 패딩 지원. 모든 작업은 클라이언트 측에서 수행됩니다.',
+      keywords: 'RSA 암호화, RSA 복호화, RSA 키 생성기, RSA 계산기, RSA 온라인 도구, RSA 서명, RSA 검증, 공개 키 암호화, PKCS1, OAEP, 비대칭 암호화, 전자 서명',
+      faqTitle: 'RSA 암호화 FAQ',
+      usageTitle: 'RSA 도구 사용 방법',
+      faqs: [
+        { question: 'RSA 암호화란 무엇인가요?', answer: 'RSA는 암호화용 공개 키와 복호화용 개인 키라는 한 쌍의 키를 사용하는 비대칭 암호화 알고리즘입니다. 안전한 데이터 전송과 전자 서명에 널리 사용됩니다.' },
+        { question: '어떤 키 크기를 사용해야 하나요?', answer: '현재 보안 표준상 2048비트 키가 최소로 간주됩니다. 장기적인 보안을 위해서는 4096비트 키가 권장됩니다. 1024비트 키는 사용이 중단되었습니다.' },
+        { question: 'PKCS#1과 OAEP의 차이점은 무엇인가요?', answer: 'PKCS#1 v1.5는 오래된 패딩 방식입니다. OAEP(Optimal Asymmetric Encryption Padding)는 더 안전하며 특정 공격을 방지하므로 새로운 애플리케이션에 권장됩니다.' },
+        { question: 'RSA 암호화의 최대 데이터 크기는 얼마인가요?', answer: 'RSA는 키 크기에서 패딩 오버헤드를 뺀 것보다 작은 데이터만 암호화할 수 있습니다. OAEP-SHA256을 사용하는 2048비트 키의 경우 최대 약 190바이트입니다. 더 큰 데이터는 하이브리드 암호화를 사용하세요.' },
+      ],
+      usage: [
+        '새 RSA 키 쌍을 생성하거나 기존 키를 가져오세요.',
+        '암호화: 평문을 입력하고 암호화(Encrypt)를 클릭하세요(공개 키 사용).',
+        '복호화: 암호문을 입력하고 복호화(Decrypt)를 클릭하세요(개인 키 필요).',
+        '서명: 데이터 해시를 입력하고 서명(Sign)을 클릭하세요(개인 키 필요).',
+        '검증: 데이터, 서명을 입력하고 검증(Verify)을 클릭하세요(공개 키 사용).',
+      ],
+    },
+    ecc: {
+      title: toolTitles.ecc,
+      description: '무료 온라인 ECC(타원 곡선 암호) 도구입니다. secp256k1, P-256, P-384 곡선으로 ECDSA 키 쌍을 생성하고 데이터를 서명 및 검증하세요. 최신 애플리케이션을 위한 강력한 보안의 작은 키. 100% 브라우저 기반.',
+      keywords: 'ECC 암호화, ECDSA, 타원 곡선, secp256k1, P-256, P-384, ECC 키 생성기, ECDSA 서명, ECDSA 검증, 비트코인 암호화, 이더리움 암호화, 전자 서명',
+      faqTitle: 'ECC/ECDSA FAQ',
+      usageTitle: 'ECC/ECDSA 도구 사용 방법',
+      faqs: [
+        { question: 'ECC란 무엇인가요?', answer: '타원 곡선 암호(ECC)는 타원 곡선의 대수적 구조를 기반으로 한 공개 키 암호화 방식입니다. 훨씬 작은 키 크기로 RSA와 동등한 보안을 제공합니다.' },
+        { question: 'secp256k1이란 무엇인가요?', answer: 'secp256k1은 비트코인과 이더리움이 전자 서명에 사용하는 타원 곡선입니다. 보안과 성능의 균형이 좋습니다.' },
+        { question: '왜 RSA 대신 ECC를 사용하나요?', answer: 'ECC는 RSA보다 훨씬 작은 키(256비트 ECC ≈ 3072비트 RSA)로 동일한 보안 수준을 제공하므로 연산 속도가 빠르고 저장 공간/대역폭 요구 사항이 적습니다.' },
+        { question: 'ECDSA란 무엇인가요?', answer: 'ECDSA(Elliptic Curve Digital Signature Algorithm)는 ECC 기반의 서명 알고리즘입니다. 데이터의 무결성을 검증할 수 있는 전자 서명을 생성하는 데 사용됩니다.' },
+      ],
+      usage: [
+        '타원 곡선(secp256k1, P-256, P-384)을 선택하세요.',
+        '새 키 쌍을 생성하거나 기존 키를 가져오세요.',
+        '서명: 데이터(또는 해시)를 입력하고 서명(Sign)을 클릭하세요.',
+        '검증: 원본 데이터, 서명을 입력하고 검증(Verify)을 클릭하세요.',
+      ],
+    },
+    fpe: {
+      title: toolTitles.fpe,
+      description: 'NIST SP 800-38G를 구현한 무료 온라인 형태 보존 암호화(FPE) 도구입니다. 포맷과 길이를 유지하면서 데이터를 암호화하세요. 신용카드 번호, 주민등록번호 등 정형 데이터의 토큰화에 이상적입니다. PCI DSS 준수.',
+      keywords: 'FPE, 형태 보존 암호화, FF1, FF3, FF3-1, NIST 800-38G, 토큰화, 신용카드 암호화, 데이터 마스킹, PCI DSS, 데이터 토큰화, 정형 데이터 암호화',
+      faqTitle: '형태 보존 암호화(FPE) FAQ',
+      usageTitle: 'FPE 도구 사용 방법',
+      faqs: [
+        { question: '형태 보존 암호화(FPE)란 무엇인가요?', answer: 'FPE는 평문과 동일한 형식과 길이를 가진 암호문을 생성하는 암호화 방법입니다. 예를 들어, 16자리 신용카드 번호는 다른 16자리 번호로 암호화됩니다.' },
+        { question: 'FF1과 FF3-1의 차이점은 무엇인가요?', answer: '둘 다 NIST 승인 FPE 알고리즘입니다. FF1은 가변 길이 트윅(tweak)을 지원하는 반면 FF3-1은 고정된 56비트 트윅을 사용합니다. FF3-1은 일반적으로 더 빠르지만 제약 조건이 더 많습니다.' },
+        { question: '토큰화란 무엇인가요?', answer: '토큰화는 민감한 데이터를 민감하지 않은 대체 값(토큰)으로 바꾸는 것입니다. FPE는 토큰이 원본 데이터 형식을 유지하기 때문에 토큰화에 자주 사용됩니다.' },
+        { question: 'FPE는 PCI DSS를 준수하나요?', answer: '네, NIST SP 800-38G 승인 알고리즘(FF1, FF3-1)을 사용하여 올바르게 구현된 FPE는 PCI DSS 준수 대상으로 인정됩니다.' },
+      ],
+      usage: [
+        'FPE 알고리즘(FF1 또는 FF3-1)과 기수(Radix, 진법)를 선택하세요.',
+        'AES 키(16, 24, 32바이트 hex)를 입력하세요.',
+        '추가 보안을 위해 선택적으로 트윅(Tweak) 값을 제공하세요.',
+        '평문 데이터를 입력하고 암호화(Encrypt)를 클릭하여 형태가 보존된 암호문을 생성하세요.',
+      ],
+    },
   },
 };

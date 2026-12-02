@@ -53,27 +53,14 @@ ICC (chip card) format, never transmitted:
 Similar to Format 0 but with random fill:
 
 - Byte 0: `0x3` | PIN length  
-- PIN digits followed by random fill (0xA-0xE range)
+- PIN digits followed by random fill (0xA–0xF range)
 - XORed with PAN field
 
 More secure than Format 0 due to randomness.
 
 ### Format 4 (ISO-4)
 
-The newest and most secure format, designed for [AES encryption](/guides/aes-encryption-explained/):
-
-- 16 bytes (128 bits) instead of 8 bytes
-- Uses AES-128 encryption
-- Includes additional security features
-
-Structure:
-- Control field with format indicator
-- PIN length
-- PIN digits
-- Random fill
-- PAN hash
-
-Format 4 is part of the migration from 3DES to AES in payment systems, alongside [DUKPT AES](/payments-dukpt-aes) and [TR-31 Version D](/guides/what-is-tr31-key-block/).
+[AES PIN Block Format 4](/guides/pin-block-aes-format4-guide/) uses a 16-byte block, random fill, and a separate field for the full PAN.
 
 ## Security Comparison
 

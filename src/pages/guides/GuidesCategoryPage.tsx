@@ -1,10 +1,9 @@
-import React, { useEffect, useLayoutEffect } from 'react';
+import React, { useLayoutEffect } from 'react';
 import { Breadcrumb, Card, Col, Row, Typography } from 'antd';
 import { ClockCircleOutlined, HomeOutlined, RightOutlined } from '@ant-design/icons';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { SEO } from '../../components/common/SEO';
 import { useLanguageContext as useLanguage } from '../../hooks/languageContext';
-import type { Language } from '../../locales';
 import { getGuidesPath, getGuidesUrl } from '../../utils/guidesPath';
 import categoriesData from '../../data/guides/categories.json';
 import articlesEn from '../../data/guides/en.json';
@@ -22,16 +21,10 @@ const articlesMap: Record<string, ArticleMeta[]> = {
 const categoryMap = new Map(categoriesData.map(category => [category.slug, category]));
 
 const GuidesCategoryPage: React.FC = () => {
-  const { lang } = useParams<{ lang?: string }>();
   const location = useLocation();
-  const { language: contextLanguage, setLanguage, t } = useLanguage();
-  const language: Language = lang === 'zh' || location.pathname.startsWith('/zh/') ? 'zh' : 'en';
+  const { language, t } = useLanguage();
   const categorySlug = location.pathname.split('/').filter(Boolean).at(-1) || '';
   const category = categoryMap.get(categorySlug);
-
-  useEffect(() => {
-    if (contextLanguage !== language) setLanguage(language);
-  }, [contextLanguage, language, setLanguage]);
 
   const articles = category
     ? (articlesMap[language] || articlesMap.en).filter(article => article.category === category.category)

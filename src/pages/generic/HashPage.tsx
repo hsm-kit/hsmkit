@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { HashCalculator } from '../../components/generic';
+import HashCalculator from '../../components/generic/HashCalculator';
 
 export default createToolPage(HashCalculator, {
   seoKey: 'hash',

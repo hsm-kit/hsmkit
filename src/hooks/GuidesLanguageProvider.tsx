@@ -1,6 +1,9 @@
-import React, { useCallback, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
+import React, { useCallback, useLayoutEffect, useMemo, type ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import type { Language, Translations } from '../locales';
 import { LanguageContext } from './languageContext';
+import { htmlLanguages } from '../i18n';
+import { getGuidesContentLanguage, getGuidesPath, getGuidesSlug, parseGuidesLanguage } from '../utils/guidesPath';
 import enCommon from '../locales/en/common';
 import enGuides from '../locales/en/guides';
 import enHeader from '../locales/en/header';
@@ -15,36 +18,21 @@ const dictionaries = {
   zh: { ...zhCommon, ...zhGuides, ...zhHeader, ...zhFooter },
 };
 
-const htmlLanguages: Record<Language, string> = {
-  en: 'en',
-  zh: 'zh-CN',
-  ja: 'ja',
-  ko: 'ko',
-  de: 'de',
-  fr: 'fr',
-};
-
 export const GuidesLanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [language, setLanguageState] = useState<Language>(() => {
-    try {
-      return localStorage.getItem('language') === 'zh' ? 'zh' : 'en';
-    } catch {
-      return 'en';
-    }
-  });
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+  const language = getGuidesContentLanguage(parseGuidesLanguage(pathname) ?? 'en');
 
   const setLanguage = useCallback((nextLanguage: Language) => {
-    setLanguageState(nextLanguage);
-    try {
-      localStorage.setItem('language', nextLanguage);
-    } catch { /* localStorage unavailable */ }
-  }, []);
+    const slug = getGuidesSlug(pathname) ?? undefined;
+    navigate(`${getGuidesPath(getGuidesContentLanguage(nextLanguage), slug)}${search}${hash}`);
+  }, [hash, navigate, pathname, search]);
 
   useLayoutEffect(() => {
     document.documentElement.lang = htmlLanguages[language];
   }, [language]);
 
-  const translations = language === 'zh' ? dictionaries.zh : dictionaries.en;
+  const translations = dictionaries[language];
   const value = useMemo(() => ({
     language,
     setLanguage,

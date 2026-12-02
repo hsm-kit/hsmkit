@@ -11,8 +11,11 @@
     root.setAttribute('data-theme', theme);
     root.style.setProperty('--bg-color', dark ? '#141414' : '#f5f7fa');
     if (themeButton) {
-      themeButton.setAttribute('aria-label', dark ? 'Light mode' : 'Dark mode');
-      themeButton.setAttribute('title', dark ? 'Light mode' : 'Dark mode');
+      const label = dark ? themeButton.dataset.lightModeLabel : themeButton.dataset.darkModeLabel;
+      if (label) {
+        themeButton.setAttribute('aria-label', label);
+        themeButton.setAttribute('title', label);
+      }
     }
   };
 
@@ -34,21 +37,18 @@
     languagePopup.hidden = !open;
   };
 
+  document.querySelectorAll('a.header-language-option').forEach(option => {
+    const url = new URL(option.href);
+    url.search = location.search;
+    url.hash = location.hash;
+    option.href = url.href;
+  });
+
   document.addEventListener('click', event => {
     if (!(event.target instanceof Element)) return;
     const languageTrigger = event.target.closest('[data-language-menu] .header-language-trigger');
     if (languageTrigger) {
       setLanguageMenuOpen(languageTrigger.getAttribute('aria-expanded') !== 'true');
-      return;
-    }
-
-    const option = event.target.closest('[data-language-menu] .header-language-option');
-    if (option) {
-      const language = option.dataset.language === 'zh' ? 'zh' : 'en';
-      const parts = location.pathname.split('/').filter(Boolean);
-      const slug = parts[0] === 'zh' ? parts[2] : parts[1];
-      localStorage.setItem('language', language);
-      location.assign(`${language === 'zh' ? '/zh' : ''}/guides/${slug ? `${slug}/` : ''}`);
     }
   });
   document.addEventListener('keydown', event => {
@@ -72,9 +72,11 @@
   const searchInput = document.querySelector('.guides-search-input input');
   if (searchInput) {
     searchInput.addEventListener('input', () => {
-      const query = searchInput.value.trim().toLocaleLowerCase();
+      const query = searchInput.value.trim().toLowerCase();
+      const walkthroughs = document.querySelector('[data-guide-walkthroughs]');
+      if (walkthroughs) walkthroughs.hidden = Boolean(query);
       document.querySelectorAll('[data-guide-card]').forEach((card) => {
-        const haystack = (card.getAttribute('data-guide-search') || '').toLocaleLowerCase();
+        const haystack = (card.getAttribute('data-guide-search') || '').toLowerCase();
         card.hidden = Boolean(query) && !haystack.includes(query);
       });
       document.querySelectorAll('[data-guide-section]').forEach((section) => {

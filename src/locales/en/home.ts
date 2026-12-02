@@ -110,11 +110,15 @@ export default {
     },
     visaCertificates: {
       title: 'VISA Certificates',
-      description: 'Validate VISA issuer certificates with VSDC CA V92/V94 and custom CA keys.',
+      description: 'Check the hexadecimal encoding and minimum length of VISA issuer certificate data.',
     },
     zka: {
       title: 'ZKA',
       description: 'German banking standard with session key derivation, PIN encryption, and MAC calculation.',
+    },
+    emvTlv: {
+      title: 'EMV TLV Decoder',
+      description: 'Inspect EMV tag trees and ISO 8583 DE55 data in your browser.',
     },
     bitmap: {
       title: 'ISO8583 Bitmap',
@@ -222,5 +226,28 @@ export default {
       description: 'Professional tools for Thales, Futurex, Atalla, SafeNet HSMs. TR-31, KCV, PIN Block and more.',
     },
   },
+  },
+  seo: {
+    home: {
+      title: 'HSM Kit - Free Online Encryption & Key Management Tools',
+      description: 'Free online cryptographic tools for HSM key management. Support Thales, Futurex, Atalla, SafeNet HSMs. Calculate KCV, encode TR-31 key blocks, generate secure keys, encrypt with AES/DES/RSA. All calculations performed client-side. 100% free, no registration required.',
+      keywords: 'HSM tools, Thales HSM, Futurex HSM, Atalla AKB, SafeNet keys, encryption toolkit, key management, KCV calculator, TR-31 key block, AES encryption, DES encryption, RSA encryption, PIN block, key generator, cryptography tools, payment security, LMK encryption, online encryption tools, free cryptography tools',
+      faqTitle: 'Frequently Asked Questions',
+      usageTitle: 'About HSM Kit',
+      faqs: [
+        { question: 'Is HSM Kit free to use?', answer: 'Yes, HSM Kit is 100% free with 44+ cryptographic tools. No registration, login, or payment required. All features are available instantly.' },
+        { question: 'Is my data secure?', answer: 'Absolutely. All operations run entirely in your browser using JavaScript. Your keys, PINs, and sensitive data never leave your device - zero server communication.' },
+        { question: 'What HSM vendors are supported?', answer: 'HSM Kit supports Thales (LMK encryption, key blocks), Futurex (MFK variants), Atalla (AKB format), and SafeNet (KM key variants) HSM key operations.' },
+        { question: 'What encryption algorithms are supported?', answer: 'We support AES (128/192/256-bit), DES, 3DES, RSA, ECC/ECDSA, and Format-Preserving Encryption (FPE FF1/FF3-1). Multiple modes and padding options available.' },
+        { question: 'Can I use HSM Kit for payment security?', answer: 'Yes! HSM Kit includes professional tools for PIN Block generation (ISO 9564), TR-31/Thales key blocks, KCV calculation, key share generation, and HSM key encryption/decryption.' },
+        { question: 'What encoding tools are available?', answer: 'Base64, Base94, BCD, character encoding (ASCII/EBCDIC/Hex), ASN.1/DER parsing, UUID generation, hash calculation (MD5/SHA/BLAKE2), and check digit verification.' },
+      ],
+      usage: [
+        'HSM Kit is a comprehensive suite of 44+ cryptographic tools designed for security professionals, developers, and anyone working with encryption and payment systems.',
+        'All tools work entirely in your browser - zero server communication means your sensitive data, keys, and PINs never leave your device.',
+        'Professional-grade HSM tools supporting Thales, Futurex, Atalla, and SafeNet key operations, TR-31 key blocks, and KCV calculations.',
+        'Perfect for testing, development, and educational purposes in cryptography, payment security, and HSM key management.',
+      ],
+    },
   },
 };

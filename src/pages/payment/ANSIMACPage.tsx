@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { ANSIMACTool } from '../../components/payment';
+import ANSIMACTool from '../../components/payment/ANSIMACTool';
 
 export default createToolPage(ANSIMACTool, {
   seoKey: 'ansiMac',

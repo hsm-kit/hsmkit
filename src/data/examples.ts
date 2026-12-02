@@ -57,17 +57,18 @@ export const examples = {
     key: 'C1D0F8FB4958670DBA40AB1F3752EF0D',
     pin: '441234',
     pan: '6432198765432109870',
+    encryptedBlock: '03078F6C0E8F090A35D6A1BA085AD8E4',
   },
 
   pinBlockGeneral: {
     pin: '123456',
     pan: '4567890123456789',
-    pinBlock: '041226FFFFFFFF1234',
+    pinBlock: '0612AEFEDCBA9879',
   },
 
   cvv: {
-    cvkA: '0123456789ABCDEFFEDCBA9876543210',
-    cvkB: 'FEDCBA98765432100123456789ABCDEF',
+    cvkA: '0123456789ABCDEF',
+    cvkB: 'FEDCBA9876543210',
     pan: '4999988887777000',
     expDate: '2512',
     serviceCode: '101',

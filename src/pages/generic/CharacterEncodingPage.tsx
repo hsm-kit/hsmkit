@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { CharacterEncodingTool } from '../../components/generic';
+import CharacterEncodingTool from '../../components/generic/CharacterEncodingTool';
 
 export default createToolPage(CharacterEncodingTool, {
   seoKey: 'encoding',

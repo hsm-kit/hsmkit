@@ -1,8 +1,11 @@
+import common from './common';
+import { guideLinks } from './menu';
+
 // German translations - Guides section
 export default {
   guides: {
     // Page title and hero section
-    title: 'Sicherheits-Wissensdatenbank',
+    title: guideLinks.title,
     subtitle: 'Ausführliche Anleitungen zu Kryptographie, Zahlungssicherheit und HSM-Management.',
     heroTagline: 'Beherrschen Sie die Konzepte hinter den Werkzeugen.',
     
@@ -32,12 +35,12 @@ export default {
     lastUpdated: 'Zuletzt aktualisiert',
     noArticles: 'Keine Artikel gefunden.',
     searchPlaceholder: 'Anleitungen suchen...',
-    exploreTools: 'Tools erkunden',
+    exploreTools: guideLinks.exploreTools,
     noSearchResults: 'Keine Suchergebnisse',
     readNext: 'Weiterlesen',
     
     // Article page
-    onThisPage: 'Auf dieser Seite',
+    onThisPage: common.common.onThisPage,
     relatedTool: 'Verwandtes Werkzeug',
     openTool: 'Werkzeug öffnen',
     needToCalculate: 'Müssen Sie jetzt berechnen?',

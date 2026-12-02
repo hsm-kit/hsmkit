@@ -371,7 +371,7 @@ openssl s_client -connect example.com:443
 
 ## 在线工具
 
-使用 [SSL 证书解析器](/ssl-certificates)：
+使用 [SSL 证书解析器](/zh/ssl-certificates/)：
 
 - 解析和检查 X.509 证书
 - 查看所有证书字段和扩展
@@ -380,3 +380,9 @@ openssl s_client -connect example.com:443
 - 检查有效期和颁发者信息
 
 所有处理都在浏览器中进行——您的证书永远不会离开您的设备。
+
+## 证书换发排查
+
+1. 在[证书工具](/zh/ssl-certificates/)的「证书链检查」中载入示例。测试叶子证书及中间证书出现在上方输入区，测试根证书出现在信任区。也可下载 [证书链 PEM](/test-vectors/x509-chain.pem) 和 [测试根证书 PEM](/test-vectors/x509-root.pem) 手动导入。
+2. 使用 `api.example.test` 检查证书链。测试证书在有效期内时，应得到一条包含叶子证书、中间证书和受信任根证书的链。把域名改成 `ignored.test`，应看到 DNS SAN 不匹配。
+3. 换发时，分别解析旧、新证书，核对域名是否仍在 DNS SAN、有效期是否覆盖切换时间，以及中间证书和根证书是否符合你的信任配置。遇到「找不到匹配的受信任根」时，先确认中间证书是否随叶子证书一起导出。

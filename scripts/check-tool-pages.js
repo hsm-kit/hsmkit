@@ -1,13 +1,15 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { JSDOM } from 'jsdom';
 import sharp from 'sharp';
 
 const root = process.cwd();
-const routeConfig = await fs.readFile(path.join(root, 'src/routeConfig.ts'), 'utf8');
-const routeSection = routeConfig.slice(0, routeConfig.indexOf('] as const;'));
-const toolPaths = [...routeSection.matchAll(/\{ key: '[^']+', path: '([^']+)' \}/g)]
-  .map(([, routePath]) => routePath)
-  .filter((routePath) => routePath !== '/' && routePath !== '/guides');
+const { tools: toolCatalog } = JSON.parse(await fs.readFile(path.join(root, 'src/data/tool-catalog.json'), 'utf8'));
+const { htmlLanguages, localizedStaticPaths } = JSON.parse(await fs.readFile(path.join(root, 'src/data/page-languages.json'), 'utf8'));
+const toolPaths = toolCatalog.map(tool => tool.path.slice(0, -1));
+const toolPathSet = new Set(toolPaths);
+const localeCodes = new Set(Object.keys(htmlLanguages));
+const localePrefix = language => language === 'en' ? '' : `/${language}`;
 
 const blockedPatterns = [
   /Temporarily unavailable/i,
@@ -17,7 +19,6 @@ const blockedPatterns = [
 ];
 
 const failures = [];
-const localizedTools = JSON.parse(await fs.readFile(path.join(root, 'src/data/localized-tools.json'), 'utf8'));
 const hasExtractedStyles = html => /<link\b[^>]*\bdata-prerender-styles\b[^>]*>/i.test(html);
 const hasNonEmptyAntStyles = html => [...html.matchAll(/<style\b([^>]*)>([\s\S]*?)<\/style>/gi)]
   .some(([, attributes, css]) => /\b(?:data-rc-order|data-css-hash|data-icon)(?:=|\s|>)/i.test(attributes) && css.trim());
@@ -30,6 +31,28 @@ const hasLayeredThemeStyles = async html => {
     layeredThemeStyles.set(href, css.includes('@layer prerender-theme'));
   }
   return layeredThemeStyles.get(href);
+};
+
+const checkFaqHtml = (html, routePath) => {
+  const page = JSDOM.fragment(html);
+  const schema = page.querySelector('script[type="application/ld+json"][id^="schema-faq-"]');
+  const faqs = [...page.querySelectorAll('.tool-page-faq details')];
+  let entities;
+  try {
+    entities = schema && JSON.parse(schema.textContent).mainEntity;
+  } catch {
+    failures.push(`${routePath}: invalid FAQ JSON-LD`);
+    return;
+  }
+  if (!Array.isArray(entities) || faqs.length === 0 || faqs.length !== entities.length
+    || faqs.some((faq, index) => {
+      const question = faq.querySelector(':scope > summary')?.textContent;
+      const answer = faq.querySelector(':scope > p')?.textContent;
+      return faq.open || !question || !answer
+        || question !== entities[index]?.name || answer !== entities[index]?.acceptedAnswer?.text;
+    })) {
+    failures.push(`${routePath}: FAQ questions and answers must appear in closed disclosures and match JSON-LD`);
+  }
 };
 
 for (const routePath of toolPaths) {
@@ -63,6 +86,7 @@ for (const routePath of toolPaths) {
   if (!hasExtractedStyles(html) || hasNonEmptyAntStyles(html) || !await hasLayeredThemeStyles(html)) {
     failures.push(`${routePath}: Ant Design prerender styles were not extracted`);
   }
+  checkFaqHtml(html, routePath);
 
   const sectionOrder = [
     ['usage', html.indexOf('tool-page-usage')],
@@ -75,25 +99,25 @@ for (const routePath of toolPaths) {
   }
 }
 
-let checkedLocalizedTools = 0;
-for (const tool of localizedTools) {
+let checkedLocalizedPages = 0;
+for (const basePath of [...localizedStaticPaths, ...toolCatalog.map(tool => tool.path)]) {
   const alternates = [
-    ['en', `https://hsmkit.com${tool.englishPath}/`],
-    ['zh', `https://hsmkit.com${tool.chinesePath}/`],
-    ['x-default', `https://hsmkit.com${tool.englishPath}/`],
+    ...[...localeCodes].map(language => [language, `https://hsmkit.com${localePrefix(language)}${basePath}`]),
+    ['x-default', `https://hsmkit.com${basePath}`],
   ];
-  for (const [language, routePath] of [['en', tool.englishPath], ['zh', tool.chinesePath]]) {
-    checkedLocalizedTools += 1;
+  for (const [language, htmlLang] of Object.entries(htmlLanguages)) {
+    checkedLocalizedPages += 1;
+    const routePath = `${localePrefix(language)}${basePath}`;
     const htmlPath = path.join(root, 'dist', routePath.slice(1), 'index.html');
     let html;
     try {
       html = await fs.readFile(htmlPath, 'utf8');
     } catch {
-      failures.push(`${routePath}: missing localized tool HTML`);
+      failures.push(`${routePath}: missing localized HTML`);
       continue;
     }
-    const canonical = `https://hsmkit.com${routePath}/`;
-    if (!html.includes(`<html lang="${language === 'zh' ? 'zh-CN' : 'en'}"`)) {
+    const canonical = `https://hsmkit.com${routePath}`;
+    if (!html.includes(`<html lang="${htmlLang}"`)) {
       failures.push(`${routePath}: incorrect localized html lang`);
     }
     if (!html.includes(`<link rel="canonical" href="${canonical}">`)) {
@@ -102,8 +126,12 @@ for (const tool of localizedTools) {
     if (alternates.some(([lang, href]) => !html.includes(`hreflang="${lang}" href="${href}"`))) {
       failures.push(`${routePath}: missing reciprocal localized hreflang`);
     }
+    if (language !== 'en' && toolPathSet.has(basePath.slice(0, -1))) checkFaqHtml(html, routePath);
   }
 }
+
+const mainHtml = await fs.readFile(path.join(root, 'dist/index.html'), 'utf8');
+checkFaqHtml(mainHtml, '/');
 
 for (const routePath of ['/about', '/editorial-policy', '/authors/editorial-team']) {
   const html = await fs.readFile(path.join(root, 'dist', routePath.slice(1), 'index.html'), 'utf8');
@@ -124,7 +152,7 @@ if (failures.length > 0) {
   failures.forEach((failure) => console.error(`- ${failure}`));
   process.exitCode = 1;
 } else {
-  console.log(`Tool page smoke check passed: ${toolPaths.length}/${toolPaths.length} shared routes and ${checkedLocalizedTools}/${checkedLocalizedTools} localized variants rendered.`);
+  console.log(`Tool page smoke check passed: ${toolPaths.length} tools and ${checkedLocalizedPages} localized pages rendered.`);
 }
 
 const guideFailures = [];
@@ -133,8 +161,10 @@ const guideLanguages = [
   { language: 'zh', metadata: 'zh.json', routePrefix: '/zh/guides' },
 ];
 const categories = JSON.parse(await fs.readFile(path.join(root, 'src/data/guides/categories.json'), 'utf8'));
-const mainHtml = await fs.readFile(path.join(root, 'dist/index.html'), 'utf8');
 const mainEntry = mainHtml.match(/<script\b[^>]*\bsrc="([^"]*\/assets\/main-[^"]+\.js)"/)?.[1];
+if (/\bdata-recent-tools(?:=|\s|>)/i.test(mainHtml)) {
+  guideFailures.push('home HTML includes a recently used tool history');
+}
 const usesStaticGuideDelivery = html => /<script\b[^>]*\bsrc="\/guides-static\.js\?v=[a-f0-9]{12}"[^>]*>/i.test(html)
   && !/<script\b[^>]*\btype="module"/i.test(html);
 const hasFinalGuideUrls = html => /<link\b[^>]*\brel="canonical"[^>]*\bhref="https:\/\/hsmkit\.com\/(?:zh\/)?guides(?:\/[a-z0-9-]+)?\/"/i.test(html)
@@ -147,6 +177,23 @@ let checkedIndexes = 0;
 const findRedirectingGuideLinks = (html, language) => {
   const hrefs = [...html.matchAll(/href="(\/(?:zh\/)?guides(?:\/[a-z0-9-]+)?)"/gi)].map(match => match[1]);
   return hrefs.filter(href => !href.endsWith('/') || (language === 'zh' && href.startsWith('/guides/')));
+};
+
+const finalToolPath = (pathname, language) => {
+  const cleanPath = pathname.replace(/\/+$/, '');
+  const segments = cleanPath.split('/');
+  const englishPath = segments.length === 3 && localeCodes.has(segments[1]) ? `/${segments[2]}` : cleanPath;
+  if (!toolPathSet.has(englishPath)) return undefined;
+  return `${localePrefix(language)}${englishPath}/`;
+};
+
+const findInvalidToolLinks = (html, language) => {
+  const hrefs = [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gi)].map(([, href]) => href);
+  return [...new Set(hrefs.filter(href => {
+    const url = new URL(href, 'https://hsmkit.com');
+    const expected = url.origin === 'https://hsmkit.com' && finalToolPath(url.pathname, language);
+    return expected && (url.pathname !== expected || url.searchParams.has('lang'));
+  }))];
 };
 
 for (const { language, metadata, routePrefix } of guideLanguages) {
@@ -247,6 +294,17 @@ for (const { language, metadata, routePrefix } of guideLanguages) {
     }
     if (!hasFinalGuideUrls(html)) guideFailures.push(`${routePath}: canonical or hreflang URL redirects`);
     if (findRedirectingGuideLinks(html, language).length > 0) guideFailures.push(`${routePath}: internal guide link redirects or changes language`);
+    const invalidToolLinks = findInvalidToolLinks(html, language);
+    if (invalidToolLinks.length > 0) {
+      guideFailures.push(`${routePath}: tool links redirect or change language (${invalidToolLinks.join(', ')})`);
+    }
+    if (article.relatedTool) {
+      const expectedCta = finalToolPath(article.relatedTool, language);
+      const ctas = [...html.matchAll(/<a\b[^>]*\bdata-guide-tool-link(?=[=\s>])[^>]*>/gi)];
+      if (!expectedCta || ctas.length !== 2 || ctas.some(([tag]) => !tag.includes(`href="${expectedCta}"`))) {
+        guideFailures.push(`${routePath}: related tool buttons do not link to the final URL`);
+      }
+    }
   }
 }
 

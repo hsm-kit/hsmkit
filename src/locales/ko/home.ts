@@ -110,13 +110,17 @@ export default {
       },
       visaCertificates: {
         title: 'VISA 인증서',
-        description: 'VSDC CA V92/V94 및 사용자 지정 CA 키로 VISA 발급사 인증서를 검증합니다.',
+        description: 'VISA 발급사 인증서 데이터의 16진수 인코딩과 최소 길이를 확인합니다.',
       },
       zka: {
         title: 'ZKA',
         description: '세션 키 유도, PIN 암호화, MAC 계산을 포함한 독일 뱅킹 표준 도구입니다.',
       },
-      bitmap: {
+      emvTlv: {
+      title: 'EMV TLV 디코더',
+      description: '브라우저에서 EMV 태그 트리와 ISO 8583 DE55 데이터를 확인합니다.',
+    },
+    bitmap: {
         title: 'ISO8583 비트맵',
         description: '결제 메시지용 ISO 8583 비트맵을 인코딩 및 디코딩합니다. 1차 및 2차 비트맵을 지원합니다.',
       },
@@ -221,6 +225,29 @@ export default {
         title: 'HSM & 결제 준비 완료',
         description: 'Thales, Futurex, Atalla, SafeNet HSM을 위한 전문 도구입니다. TR-31, KCV, PIN 블록 등을 지원합니다.',
       },
+    },
+  },
+  seo: {
+    home: {
+      title: 'HSM Kit - 무료 온라인 암호화 및 키 관리 도구',
+      description: 'HSM 키 관리를 위한 무료 온라인 암호화 도구입니다. Thales, Futurex, Atalla, SafeNet HSM을 지원합니다. KCV 계산, TR-31 키 블록 인코딩, 보안 키 생성, AES/DES/RSA 암호화 기능을 제공합니다. 모든 계산은 클라이언트 측에서 수행됩니다. 100% 무료이며 회원가입이 필요 없습니다.',
+      keywords: 'HSM 도구, Thales HSM, Futurex HSM, Atalla AKB, SafeNet 키, 암호화 툴킷, 키 관리, KCV 계산기, TR-31 키 블록, AES 암호화, DES 암호화, RSA 암호화, PIN 블록, 키 생성기, 암호학 도구, 결제 보안, LMK 암호화, 온라인 암호화 도구, 무료 암호학 도구',
+      faqTitle: '자주 묻는 질문 (FAQ)',
+      usageTitle: 'HSM Kit 소개',
+      faqs: [
+        { question: 'HSM Kit는 무료인가요?', answer: '네, HSM Kit는 44개 이상의 암호화 도구를 100% 무료로 제공합니다. 회원가입, 로그인 또는 결제가 필요하지 않습니다. 모든 기능을 즉시 사용할 수 있습니다.' },
+        { question: '제 데이터는 안전한가요?', answer: '물론입니다. 모든 작업은 JavaScript를 사용하여 브라우저 내에서 전적으로 실행됩니다. 키, PIN 및 민감한 데이터는 기기를 절대 벗어나지 않으며 서버 통신이 전혀 없습니다.' },
+        { question: '어떤 HSM 벤더를 지원하나요?', answer: 'HSM Kit는 Thales(LMK 암호화, 키 블록), Futurex(MFK 변형), Atalla(AKB 포맷), SafeNet(KM 키 변형) HSM 키 작업을 지원합니다.' },
+        { question: '어떤 암호화 알고리즘을 지원하나요?', answer: 'AES(128/192/256비트), DES, 3DES, RSA, ECC/ECDSA 및 형태 보존 암호화(FPE FF1/FF3-1)를 지원합니다. 다양한 모드와 패딩 옵션을 사용할 수 있습니다.' },
+        { question: '결제 보안을 위해 HSM Kit를 사용할 수 있나요?', answer: '네! HSM Kit에는 PIN 블록 생성(ISO 9564), TR-31/Thales 키 블록, KCV 계산, 키 공유(Key Share) 생성 및 HSM 키 암호화/복호화를 위한 전문 도구가 포함되어 있습니다.' },
+        { question: '어떤 인코딩 도구가 있나요?', answer: 'Base64, Base94, BCD, 문자 인코딩(ASCII/EBCDIC/Hex), ASN.1/DER 파싱, UUID 생성, 해시 계산(MD5/SHA/BLAKE2) 및 체크 디지트 검증 도구가 있습니다.' },
+      ],
+      usage: [
+        'HSM Kit는 보안 전문가, 개발자 및 암호화 및 결제 시스템 관련 종사자를 위해 설계된 44개 이상의 포괄적인 암호화 도구 모음입니다.',
+        '모든 도구는 브라우저에서 완전히 작동합니다. 서버 통신이 없으므로 민감한 데이터, 키, PIN이 기기 외부로 유출되지 않습니다.',
+        'Thales, Futurex, Atalla 및 SafeNet 키 작업, TR-31 키 블록 및 KCV 계산을 지원하는 전문가급 HSM 도구입니다.',
+        '암호학, 결제 보안 및 HSM 키 관리 분야의 테스트, 개발 및 교육 목적으로 사용하기에 완벽합니다.',
+      ],
     },
   },
 };

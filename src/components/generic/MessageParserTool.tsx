@@ -1,23 +1,24 @@
 import React, { useState, useCallback } from 'react';
-import { Card, Button, Segmented, message, Divider, Typography, Input, Table, Alert } from 'antd';
+import { Card, Button, Segmented, message, Divider, Typography, Input, Table, Alert, Select, Space, Upload, Popconfirm } from 'antd';
 import { SearchOutlined, CopyOutlined, ClearOutlined } from '@ant-design/icons';
-import { CollapsibleInfo, LengthIndicator } from '../common';
+import { CollapsibleInfo, ExampleButton, LengthIndicator } from '../common';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useTheme } from '../../hooks/useTheme';
-import logger from '../../utils/logger';
+import { iso8583ProfileExample, parseIso8583, readIso8583Profile, type CustomIso8583Profile, type MessageProfile, type ParsedMessageField as ParsedField } from '../../utils/iso8583';
+import { downloadText } from '../../utils/downloadText';
+import examples from '../../../public/test-vectors/iso8583.json';
+import { IsoProfileEditor } from './IsoProfileEditor';
+import { maxProfileBytes, readSavedProfiles, storeProfiles } from '../../utils/iso8583Profiles';
+import { EmvTags } from '../payment/EmvTags';
+import { cleanHex, isValidHex } from '../../utils/hex';
+import { IsoMessageBuilder, IsoMessageCompare, type IsoBuildSeed } from './IsoMessageWorkbench';
+import { formatDiagnostic, ToolDiagnostic } from '../../utils/toolDiagnostic';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
 type ParseMode = 'ATM_NDC' | 'ATM_WINCOR' | 'ISO_8583_1987';
-
-interface ParsedField {
-  key: string;
-  field: string;
-  length: number;
-  value: string;
-  description: string;
-}
+type IsoOperation = 'parse' | 'compare' | 'build';
 
 // NDC Field names for reference
 const NDC_FIELD_NAMES = [
@@ -26,54 +27,13 @@ const NDC_FIELD_NAMES = [
   'Buffer B', 'Buffer C'
 ];
 
-// ISO 8583:1987 Field Definitions
-const ISO8583_FIELDS: { [key: number]: { name: string; format: string } } = {
-  0: { name: 'MTI', format: 'n4' },
-  1: { name: 'Bitmap', format: 'b64' },
-  2: { name: 'PAN', format: 'n..19' },
-  3: { name: 'Processing Code', format: 'n6' },
-  4: { name: 'Amount, Transaction', format: 'n12' },
-  5: { name: 'Amount, Settlement', format: 'n12' },
-  6: { name: 'Amount, Cardholder Billing', format: 'n12' },
-  7: { name: 'Transmission Date & Time', format: 'n10' },
-  11: { name: 'STAN', format: 'n6' },
-  12: { name: 'Time, Local Transaction', format: 'n6' },
-  13: { name: 'Date, Local Transaction', format: 'n4' },
-  14: { name: 'Date, Expiration', format: 'n4' },
-  18: { name: 'Merchant Type', format: 'n4' },
-  22: { name: 'POS Entry Mode', format: 'n3' },
-  23: { name: 'Card Sequence Number', format: 'n3' },
-  25: { name: 'POS Condition Code', format: 'n2' },
-  26: { name: 'POS PIN Capture Code', format: 'n2' },
-  32: { name: 'Acquiring Institution ID', format: 'n..11' },
-  35: { name: 'Track 2 Data', format: 'z..37' },
-  37: { name: 'Retrieval Reference Number', format: 'an12' },
-  38: { name: 'Authorization ID Response', format: 'an6' },
-  39: { name: 'Response Code', format: 'an2' },
-  41: { name: 'Card Acceptor Terminal ID', format: 'ans8' },
-  42: { name: 'Card Acceptor ID Code', format: 'ans15' },
-  43: { name: 'Card Acceptor Name/Location', format: 'ans40' },
-  48: { name: 'Additional Data', format: 'ans...999' },
-  49: { name: 'Currency Code, Transaction', format: 'n3' },
-  52: { name: 'PIN Data', format: 'b64' },
-  53: { name: 'Security Related Control Info', format: 'n16' },
-  54: { name: 'Additional Amounts', format: 'an...120' },
-  55: { name: 'ICC Data', format: 'ans...999' },
-  60: { name: 'Reserved (National)', format: 'ans...999' },
-  61: { name: 'Reserved (National)', format: 'ans...999' },
-  62: { name: 'Reserved (Private)', format: 'ans...999' },
-  63: { name: 'Reserved (Private)', format: 'ans...999' },
-  64: { name: 'MAC', format: 'b64' },
-  128: { name: 'MAC', format: 'b64' },
-};
-
 // Parse NDC message
 const parseNDC = (hexData: string): ParsedField[] => {
   const fields: ParsedField[] = [];
   const cleanHex = hexData.replace(/[\s\n\r]/g, '').toUpperCase();
   
   if (cleanHex.length < 2) {
-    throw new Error('Data too short for NDC message');
+    throw new ToolDiagnostic('Data too short for NDC message', 'tooShort', { protocol: 'NDC' });
   }
 
   let fieldIndex = 0;
@@ -142,7 +102,7 @@ const parseWincor = (hexData: string): ParsedField[] => {
   const cleanHex = hexData.replace(/[\s\n\r]/g, '').toUpperCase();
   
   if (cleanHex.length < 2) {
-    throw new Error('Data too short for Wincor message');
+    throw new ToolDiagnostic('Data too short for Wincor message', 'tooShort', { protocol: 'Wincor' });
   }
 
   // Wincor often uses different field separators
@@ -189,152 +149,77 @@ const parseWincor = (hexData: string): ParsedField[] => {
   return fields;
 };
 
-// Parse ISO 8583:1987 message
-const parseISO8583 = (hexData: string): ParsedField[] => {
-  const fields: ParsedField[] = [];
-  const cleanHex = hexData.replace(/[\s\n\r]/g, '').toUpperCase();
-  
-  if (cleanHex.length < 4) {
-    throw new Error('Data too short for ISO 8583 message');
-  }
-
-  let pos = 0;
-
-  // MTI (Message Type Indicator) - 4 digits
-  const mti = cleanHex.substring(pos, pos + 4);
-  fields.push({
-    key: 'mti',
-    field: 'MTI',
-    length: 2,
-    value: mti,
-    description: ISO8583_FIELDS[0]?.name || 'Message Type Indicator',
-  });
-  pos += 4;
-
-  // Primary Bitmap - 16 hex digits (64 bits)
-  if (pos + 16 > cleanHex.length) {
-    return fields;
-  }
-  
-  const primaryBitmap = cleanHex.substring(pos, pos + 16);
-  const primaryBits = BigInt('0x' + primaryBitmap);
-  
-  fields.push({
-    key: 'bitmap_primary',
-    field: 'Bitmap (Primary)',
-    length: 8,
-    value: primaryBitmap,
-    description: 'Primary Bitmap (Fields 1-64)',
-  });
-  pos += 16;
-
-  // Check for secondary bitmap (bit 1 of primary bitmap)
-  let secondaryBits = BigInt(0);
-  if ((primaryBits >> BigInt(63)) & BigInt(1)) {
-    if (pos + 16 <= cleanHex.length) {
-      const secondaryBitmap = cleanHex.substring(pos, pos + 16);
-      secondaryBits = BigInt('0x' + secondaryBitmap);
-      
-      fields.push({
-        key: 'bitmap_secondary',
-        field: 'Bitmap (Secondary)',
-        length: 8,
-        value: secondaryBitmap,
-        description: 'Secondary Bitmap (Fields 65-128)',
-      });
-      pos += 16;
-    }
-  }
-
-  // Parse fields based on bitmap
-  for (let i = 2; i <= 128; i++) {
-    let isSet = false;
-    if (i <= 64) {
-      isSet = Boolean((primaryBits >> BigInt(64 - i)) & BigInt(1));
-    } else {
-      isSet = Boolean((secondaryBits >> BigInt(128 - i)) & BigInt(1));
-    }
-
-    if (isSet && pos < cleanHex.length) {
-      const fieldDef = ISO8583_FIELDS[i];
-      const fieldName = fieldDef?.name || `Field ${i}`;
-      
-      // Simplified field extraction (actual implementation would need proper length handling)
-      // For demo purposes, we'll extract remaining data for known fields
-      let fieldLength = 0;
-      let fieldValue = '';
-      
-      // Variable length fields
-      if (fieldDef?.format.includes('..')) {
-        // Read 2 or 3 digit length prefix
-        const lenDigits = fieldDef.format.includes('...') ? 6 : 4;
-        if (pos + lenDigits <= cleanHex.length) {
-          const lenHex = cleanHex.substring(pos, pos + lenDigits);
-          fieldLength = parseInt(lenHex, 16) || parseInt(lenHex, 10) || 0;
-          pos += lenDigits;
-          
-          if (pos + fieldLength * 2 <= cleanHex.length) {
-            fieldValue = cleanHex.substring(pos, pos + fieldLength * 2);
-            pos += fieldLength * 2;
-          }
-        }
-      } else {
-        // Fixed length fields
-        const match = fieldDef?.format.match(/\d+/);
-        if (match) {
-          fieldLength = parseInt(match[0], 10);
-          if (fieldDef?.format.startsWith('b')) {
-            fieldLength = fieldLength / 8; // bits to bytes
-          }
-          if (pos + fieldLength * 2 <= cleanHex.length) {
-            fieldValue = cleanHex.substring(pos, pos + fieldLength * 2);
-            pos += fieldLength * 2;
-          }
-        }
-      }
-
-      if (fieldValue) {
-        let displayValue = fieldValue;
-        // Try to convert to ASCII if applicable
-        if (!fieldDef?.format.startsWith('b')) {
-          let ascii = '';
-          for (let j = 0; j < fieldValue.length; j += 2) {
-            const byte = parseInt(fieldValue.substr(j, 2), 16);
-            if (byte >= 32 && byte <= 126) {
-              ascii += String.fromCharCode(byte);
-            } else {
-              ascii += '.';
-            }
-          }
-          displayValue = ascii;
-        }
-
-        fields.push({
-          key: `field_${i}`,
-          field: `Field ${i}`,
-          length: fieldLength,
-          value: displayValue.length <= 40 ? displayValue : displayValue.substring(0, 37) + '...',
-          description: fieldName,
-        });
-      }
-    }
-  }
-
-  return fields;
-};
-
 const MessageParserTool: React.FC = () => {
   const { t } = useLanguage();
   const { isDark } = useTheme();
   const [parseMode, setParseMode] = useState<ParseMode>('ATM_NDC');
+  const [profile, setProfile] = useState('bcd');
+  const [operation, setOperation] = useState<IsoOperation>('parse');
+  const [openedCompare, setOpenedCompare] = useState(false);
+  const [buildSeed, setBuildSeed] = useState<{ data: IsoBuildSeed; revision: number }>();
+  const [customProfiles, setCustomProfiles] = useState(readSavedProfiles);
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [hexData, setHexData] = useState<string>('');
   const [parsedFields, setParsedFields] = useState<ParsedField[]>([]);
   const [error, setError] = useState('');
+  const messages = t.iso8583;
+  const builtinProfile = profile === 'ascii' ? 'ascii' : 'bcd';
+  const activeProfile: MessageProfile = customProfiles[profile] ?? builtinProfile;
 
-  const isValidHex = (hex: string): boolean => {
-    const cleaned = hex.replace(/[\s\n\r]/g, '').toUpperCase();
-    return /^[0-9A-F]*$/.test(cleaned);
-  };
+  async function importProfile(file: File) {
+    setImporting(true);
+    setError('');
+    try {
+      if (file.size > maxProfileBytes) throw new ToolDiagnostic('Profile files are limited to 64 KiB.', 'profileSize');
+      const imported = readIso8583Profile(await file.text());
+      const name = file.name.slice(0, 120);
+      let id = `custom:${name}`;
+      for (let index = 2; customProfiles[id]; index++) {
+        const suffix = ` (${index})`;
+        id = `custom:${name.slice(0, 120 - suffix.length)}${suffix}`;
+      }
+      setCustomProfiles(current => ({ ...current, [id]: imported }));
+      setProfile(id);
+      setParsedFields([]);
+    } catch (error) {
+      const detail = formatDiagnostic(error, messages.errors, '');
+      setError(detail ? `${messages.errors.profileImport} · ${detail}` : messages.errors.profileImport);
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  function saveProfile(name: string, definition: CustomIso8583Profile) {
+    const id = `custom:${name}`;
+    if (id !== profile && customProfiles[id]) throw new ToolDiagnostic('A profile with this name already exists.', 'profileExists');
+    const saved = readSavedProfiles();
+    const next = { ...customProfiles };
+    delete saved[profile];
+    delete next[profile];
+    storeProfiles({ ...saved, [id]: definition });
+    setCustomProfiles({ ...next, [id]: definition });
+    setProfile(id);
+    setParsedFields([]);
+    setError('');
+    setEditingProfile(false);
+  }
+
+  function removeProfile() {
+    const saved = readSavedProfiles();
+    const next = { ...customProfiles };
+    delete saved[profile];
+    delete next[profile];
+    try {
+      storeProfiles(saved);
+      setCustomProfiles(next);
+      setProfile(activeProfile === 'ascii' || (typeof activeProfile !== 'string' && activeProfile.base === 'ascii') ? 'ascii' : 'bcd');
+      setParsedFields([]);
+      setError('');
+    } catch {
+      setError(messages.errors.profileStorage);
+    }
+  }
 
   const handleParse = useCallback(() => {
     setError('');
@@ -345,7 +230,7 @@ const MessageParserTool: React.FC = () => {
       return;
     }
 
-    if (!isValidHex(hexData)) {
+    if (!isValidHex(cleanHex(hexData))) {
       setError(t.messageParser?.errorInvalidHex || 'Invalid hexadecimal input');
       return;
     }
@@ -361,7 +246,7 @@ const MessageParserTool: React.FC = () => {
           fields = parseWincor(hexData);
           break;
         case 'ISO_8583_1987':
-          fields = parseISO8583(hexData);
+          fields = parseIso8583(hexData, activeProfile);
           break;
       }
 
@@ -372,10 +257,9 @@ const MessageParserTool: React.FC = () => {
 
       setParsedFields(fields);
     } catch (err) {
-      logger.error('Parse error:', err);
-      setError((t.messageParser?.errorParseFailed || 'Parse failed') + ': ' + (err instanceof Error ? err.message : 'Unknown error'));
+      setError(formatDiagnostic(err, messages.errors, t.messageParser.errorParseFailed));
     }
-  }, [hexData, parseMode, t]);
+  }, [hexData, parseMode, activeProfile, t, messages]);
 
   const handleClear = useCallback(() => {
     setHexData('');
@@ -385,7 +269,7 @@ const MessageParserTool: React.FC = () => {
 
   const copyResult = useCallback(() => {
     if (parsedFields.length > 0) {
-      const text = parsedFields.map(f => `${f.field}: ${f.value} (${f.description})`).join('\n');
+      const text = parsedFields.map(f => `${f.field}: ${f.value} (${f.description})${f.raw && f.raw !== f.value ? ` · Hex ${f.raw}` : ''}`).join('\n');
       navigator.clipboard.writeText(text);
       message.success(t.common.copied);
     }
@@ -500,17 +384,94 @@ const MessageParserTool: React.FC = () => {
             />
           </div>
 
+          {parseMode === 'ISO_8583_1987' && (
+            <div>
+              <Text strong style={{ display: 'block', marginBottom: 8 }}>
+                {messages.profile}
+              </Text>
+              <Space wrap>
+                <Select aria-label={messages.profile} value={profile} style={{ minWidth: 160, maxWidth: 280 }} disabled={importing} options={[
+                  { label: 'Packed BCD', value: 'bcd' }, { label: 'ASCII', value: 'ascii' },
+                  ...Object.keys(customProfiles).map(value => ({ value, label: value.slice('custom:'.length) })),
+                ]} onChange={(value) => { setProfile(value); setParsedFields([]); setError(''); }} />
+                <Upload accept=".json,application/json" showUploadList={false} disabled={importing} beforeUpload={file => {
+                  void importProfile(file);
+                  return Upload.LIST_IGNORE;
+                }}>
+                  <Button loading={importing}>{messages.importProfile}</Button>
+                </Upload>
+                <Button onClick={() => downloadText('iso8583-profile.json', JSON.stringify(iso8583ProfileExample, null, 2), 'application/json')}>
+                  {messages.profileTemplate}
+                </Button>
+                <Button onClick={() => setEditingProfile(true)} disabled={importing}>
+                  {typeof activeProfile === 'string' ? messages.newProfile : messages.editProfile}
+                </Button>
+                {typeof activeProfile !== 'string' && <>
+                  <Button onClick={() => downloadText('iso8583-custom-profile.json', JSON.stringify(activeProfile, null, 2), 'application/json')}>
+                    {messages.exportProfile}
+                  </Button>
+                  <Popconfirm title={messages.deleteProfilePrompt} onConfirm={removeProfile}>
+                    <Button danger>{messages.deleteProfile}</Button>
+                  </Popconfirm>
+                </>}
+                {editingProfile && <IsoProfileEditor initialName={profile.startsWith('custom:') ? profile.slice(7, 127) : ''}
+                  initialJson={JSON.stringify(typeof activeProfile === 'string' ? { base: activeProfile, fields: {} } : activeProfile, null, 2)}
+                  onClose={() => setEditingProfile(false)} onSave={saveProfile} />}
+                <CollapsibleInfo title={messages.profileReference}>
+                  <div>{messages.profileBaseHelp}</div>
+                  <div>{messages.profileLengthHelp}</div>
+                  <div>{messages.profileHeaderHelp}</div>
+                </CollapsibleInfo>
+              </Space>
+              <Text type="secondary" style={{ display: 'block', marginTop: 6 }}>
+                {typeof activeProfile === 'string'
+                  ? messages.builtinHelp : messages.customHelp}
+              </Text>
+              <Segmented<IsoOperation> aria-label={messages.operation} value={operation}
+                style={{ marginTop: 12 }} onChange={value => {
+                  setOperation(value);
+                  if (value === 'compare') setOpenedCompare(true);
+                  setError('');
+                }} options={[
+                  { label: t.common.parse, value: 'parse' },
+                  { label: messages.compare, value: 'compare' },
+                  { label: messages.build, value: 'build' },
+                ]} />
+            </div>
+          )}
+
+          {error && <Alert title={error} type="error" showIcon closable onClose={() => setError('')} />}
+
+          {parseMode === 'ISO_8583_1987' && <>
+            <div hidden={operation !== 'compare'}>
+              {openedCompare && <IsoMessageCompare profile={activeProfile} initialExpected={hexData} />}
+            </div>
+            <div hidden={operation !== 'build'}>
+              <IsoMessageBuilder key={buildSeed?.revision ?? 0} profile={activeProfile} seed={buildSeed?.data} onParse={hex => {
+                setHexData(hex);
+                setParsedFields(parseIso8583(hex, activeProfile));
+                setError('');
+                setOperation('parse');
+              }} />
+            </div>
+          </>}
+
+          {(parseMode !== 'ISO_8583_1987' || operation === 'parse') && <>
+
           {/* Hex Data Input */}
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <Text strong>
                 {t.messageParser?.hexData || 'Hex Data'}:
               </Text>
+              {parseMode === 'ISO_8583_1987' && typeof activeProfile === 'string' && <ExampleButton onClick={() => {
+                setHexData(examples.profiles[activeProfile].request.hex); setError(''); setParsedFields([]);
+              }} />}
               <LengthIndicator current={getInputLength()} valid={/^[0-9A-Fa-f\s]*$/.test(hexData) && hexData.replace(/\s/g, '').length % 2 === 0} />
             </div>
             <TextArea
               value={hexData}
-              onChange={e => setHexData(e.target.value)}
+              onChange={e => { setHexData(e.target.value); setParsedFields([]); setError(''); }}
               placeholder={t.messageParser?.placeholder || 'Enter hexadecimal message data to parse...'}
               autoSize={{ minRows: 6, maxRows: 12 }}
               style={{ fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace', fontSize: '14px' }}
@@ -521,8 +482,9 @@ const MessageParserTool: React.FC = () => {
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-start', gap: 12, paddingLeft: 4 }}>
             <Button 
               type="primary" 
-              icon={<SearchOutlined />}
+              icon={<SearchOutlined aria-hidden />}
               onClick={handleParse}
+              disabled={parseMode === 'ISO_8583_1987' && importing}
               size="large"
             >
               {t.common.parse || 'Parse'}
@@ -536,11 +498,6 @@ const MessageParserTool: React.FC = () => {
               {t.common.clear || 'Clear'}
             </Button>
           </div>
-
-          {/* Error Display */}
-          {error && (
-            <Alert message={error} type="error" showIcon closable onClose={() => setError('')} />
-          )}
 
           {/* Parsed Result */}
           {parsedFields.length > 0 && (
@@ -578,6 +535,19 @@ const MessageParserTool: React.FC = () => {
                 background: 'transparent'
               }}
               extra={
+                <Space wrap>
+                {parseMode === 'ISO_8583_1987' && <Button size="small" onClick={() => {
+                  const data = {
+                    mti: parsedFields.find(field => field.key === 'mti')?.value ?? '',
+                    tpdu: parsedFields.find(field => field.key === 'tpdu')?.value ?? '',
+                    fields: parsedFields.filter(field => field.key.startsWith('field_'))
+                      .map(field => ({ field: Number(field.key.slice(6)), value: field.value })),
+                    source: hexData,
+                    profile: activeProfile,
+                  };
+                  setBuildSeed(previous => ({ data, revision: (previous?.revision ?? 0) + 1 }));
+                  setOperation('build');
+                }}>{messages.editInBuilder}</Button>}
                 <Button 
                   type={isDark ? 'primary' : 'default'}
                   icon={<CopyOutlined />}
@@ -591,10 +561,23 @@ const MessageParserTool: React.FC = () => {
                 >
                   {t.common.copy}
                 </Button>
+                </Space>
               }
             >
               <Table
                 dataSource={parsedFields}
+                expandable={{
+                  rowExpandable: field => field.raw !== undefined,
+                  expandedRowRender: field => (
+                    <div style={{ overflowWrap: 'anywhere' }}>
+                      <div>{messages.byteOffset} · {field.offset}</div>
+                      <div>Hex · <code>{field.raw}</code></div>
+                      {field.tlvError && <Text type="warning">{formatDiagnostic(field.tlvError, t.emv.errors, t.emv.parseFailed)}</Text>}
+                      {field.tags && <><div>{messages.tagOffsets}</div>
+                        <EmvTags tags={field.tags} offsets={{ tag: t.emv.tagOffset, value: t.emv.valueOffset }} /></>}
+                    </div>
+                  ),
+                }}
                 columns={columns}
                 pagination={false}
                 size="small"
@@ -619,6 +602,7 @@ const MessageParserTool: React.FC = () => {
               `}</style>
             </Card>
           )}
+          </>}
         </div>
       </Card>
     </div>

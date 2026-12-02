@@ -1,10 +1,10 @@
 import React, { useLayoutEffect, useId } from 'react';
-import { Card, Typography, Collapse } from 'antd';
+import { Card, Typography } from 'antd';
 import { QuestionCircleOutlined, ReadOutlined } from '@ant-design/icons';
 import { SEO } from './SEO';
 import { normalizeSiteUrl } from '../../utils/publicUrl';
 
-const { Title, Text } = Typography;
+const { Title } = Typography;
 
 interface FAQItem {
   question: string;
@@ -196,15 +196,12 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
               <QuestionCircleOutlined style={{ marginRight: 8, color: 'var(--primary-color)' }} />
               {faqTitle}
             </Title>
-            <Collapse
-              ghost
-              items={faqs.map((faq, index) => ({
-                key: index,
-                label: <Text strong>{faq.question}</Text>,
-                children: <div style={{ color: 'var(--text-secondary)', marginBottom: 0 }}>{faq.answer}</div>
-              }))}
-              style={{ background: 'transparent' }}
-            />
+            {faqs.map(faq => (
+              <details key={faq.question}>
+                <summary>{faq.question}</summary>
+                <p>{faq.answer}</p>
+              </details>
+            ))}
           </Card>
         )}
 

@@ -17,17 +17,19 @@
 
 ## 📖 Einführung
 
-HSM Kit ist ein professionelles Online-Verschlüsselungs-Toolkit, das für Entwickler, Tester und Sicherheitsingenieure in den Bereichen Finanzen, Zahlung und Sicherheit konzipiert ist. Es bietet 44+ Tools für HSM-Schlüsselverwaltung, Zahlungssicherheit, PKI-Zertifikate und kryptografische Algorithmen.
+HSM Kit ist ein professionelles Online-Verschlüsselungs-Toolkit, das für Entwickler, Tester und Sicherheitsingenieure in den Bereichen Finanzen, Zahlung und Sicherheit konzipiert ist. Es bietet 45+ Tools für HSM-Schlüsselverwaltung, Zahlungssicherheit, PKI-Zertifikate und kryptografische Algorithmen.
 
 ## ✨ Highlights
 
-- **44+ Browser-Tools** — Schlüssel, PINs, Eingaben und Ergebnisse verlassen das Gerät nicht
+- **45+ Browser-Tools** — Schlüssel, PINs, Eingaben und Ergebnisse verlassen das Gerät nicht
 - **Security Knowledge Base** — 43 englische und 43 chinesische statische Artikel
 - **Kontextsichere Beispiele** — Modus, Format, Tab und Schalter bleiben unverändert
 - **Einheitliche Eingabeprüfung** — Längen und Formate werden grau/grün/rot dargestellt
 - **Favoriten & zuletzt verwendet** — lokal im Browser, ohne Benutzerkonto
 - **KI-freundliche Dokumentation** — `llms.txt`, strukturierter Tool-Katalog und Markdown-Versionen aller Leitfäden
-- **Lokalisierte Tools & Testvektoren** — 8 kanonische chinesische Tool-URLs und ausführbare AES-JSON-Vektoren
-- **Open Source** — 100+ Unit-Tests und Seitenprüfungen für alle 44 Tools
+- **Lokalisierte Tools & Testvektoren** — kanonische Tool-URLs in allen sechs Sprachen und ausführbare AES-JSON-Vektoren
+- **Open Source** — 100+ Unit-Tests und Seitenprüfungen für alle 45 Tools
+
+Die Startseite, alle Tools und übersetzte Rechtstexte sind auf Englisch ohne Sprachpräfix verfügbar. Die anderen Sprachen verwenden `/zh/`, `/ja/`, `/ko/`, `/de/` und `/fr/`. Das Base64-Tool ist auf Deutsch unter `/de/base64/` erreichbar. Die [Sitemap](public/sitemap.xml) enthält die Sprachversionen und ihre `hreflang`-Verweise. Leitfäden sind unter `/guides/` auf Englisch und unter `/zh/guides/` auf Chinesisch verfügbar.
 
 **[📖 Ausführliche Dokumentation (Englisch)](README.md)**

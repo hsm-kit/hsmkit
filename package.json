@@ -21,6 +21,7 @@
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
     "test:pages": "node scripts/check-tool-pages.js",
+    "test:bundles": "node scripts/check-route-bundles.js",
     "generate:guide-og": "node scripts/generate-guide-og.js",
     "audit:guides-visual": "node scripts/audit-guide-visuals.js",
     "test:watch": "vitest",
@@ -34,21 +35,22 @@
     "submit:indexnow": "node scripts/submit-indexnow.js",
     "submit:baidu": "node scripts/submit-baidu.js",
     "preview": "vite preview",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "test:deployed": "node scripts/check-deployed-pages.js",
+    "test:browser-performance": "node scripts/check-browser-performance.js"
   },
   "dependencies": {
     "@ant-design/icons": "^6.1.0",
+    "@hsmkit/crypto-tools": "*",
     "antd": "^6.1.0",
     "base-x": "^5.0.1",
     "crypto-js": "^4.2.0",
     "elliptic": "^6.6.1",
     "hash-wasm": "^4.12.0",
-    "i18next": "^26.3.0",
     "iconv-lite": "^0.7.0",
     "node-forge": "^1.3.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-i18next": "^17.0.8",
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.11.0",
     "remark-gfm": "^4.0.1"

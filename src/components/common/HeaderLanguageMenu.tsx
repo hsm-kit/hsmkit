@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { CheckOutlined, GlobalOutlined } from '@ant-design/icons';
+import { Link } from 'react-router-dom';
 import type { Language } from '../../locales';
 
 export interface HeaderLanguageOption {
@@ -10,13 +11,15 @@ export interface HeaderLanguageOption {
 interface HeaderLanguageMenuProps {
   language: Language;
   options: HeaderLanguageOption[];
-  onSelect: (language: Language) => void;
+  getHref: (language: Language) => string;
+  onSelect?: (language: Language) => void;
   className?: string;
 }
 
 const HeaderLanguageMenu: React.FC<HeaderLanguageMenuProps> = ({
   language,
   options,
+  getHref,
   onSelect,
   className = '',
 }) => {
@@ -63,7 +66,7 @@ const HeaderLanguageMenu: React.FC<HeaderLanguageMenuProps> = ({
             event.preventDefault();
             setOpen(true);
             requestAnimationFrame(() => containerRef.current
-              ?.querySelector<HTMLButtonElement>('.header-language-option')?.focus());
+              ?.querySelector<HTMLAnchorElement>('.header-language-option')?.focus());
           }
         }}
       >
@@ -72,21 +75,22 @@ const HeaderLanguageMenu: React.FC<HeaderLanguageMenuProps> = ({
       </button>
       <div id={menuId} className="header-language-popup" role="menu" hidden={!open}>
         {options.map(option => (
-          <button
+          <Link
             key={option.value}
-            type="button"
+            to={getHref(option.value)}
             className="header-language-option"
             role="menuitemradio"
             aria-checked={option.value === language}
-            data-language={option.value}
-            onClick={() => {
-              onSelect(option.value);
+            hrefLang={option.value}
+            onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              onSelect?.(option.value);
               setOpen(false);
             }}
           >
             <span>{option.label}</span>
             {option.value === language && <CheckOutlined aria-hidden="true" />}
-          </button>
+          </Link>
         ))}
       </div>
     </div>

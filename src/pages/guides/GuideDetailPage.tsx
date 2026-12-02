@@ -22,12 +22,13 @@ import {
   CalendarOutlined,
   LinkOutlined,
 } from '@ant-design/icons';
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { SEO } from '../../components/common/SEO';
 import { triggerPrerenderReady } from '../../utils/prerender';
 import { calculateReadTime } from '../../utils/readTime';
 import { getGuidesPath, getGuidesUrl } from '../../utils/guidesPath';
+import { getGuideToolHref } from '../../utils/guideToolHref';
 import { useLanguageContext as useLanguage } from '../../hooks/languageContext';
 import { useTheme } from '../../hooks/useTheme';
 import type { Language } from '../../locales';
@@ -114,30 +115,13 @@ const extractHeadings = (markdown: string): AnchorItem[] => {
   return headings;
 };
 
-const SUPPORTED_LANGUAGES: Language[] = ['en', 'zh', 'ja', 'ko', 'de', 'fr'];
-
 const GuideDetailPage: React.FC = () => {
-  const { slug, lang } = useParams<{ slug: string; lang?: string }>();
+  const { slug } = useParams<{ slug: string }>();
   const location = useLocation();
-  const { language: contextLanguage, setLanguage, t } = useLanguage();
+  const { language, t } = useLanguage();
   const { isDark } = useTheme();
   const guides = t.guides;
 
-  // Determine effective language from URL or default to English
-  const language: Language = useMemo(() => {
-    if (lang && SUPPORTED_LANGUAGES.includes(lang as Language)) {
-      return lang as Language;
-    }
-    // If no lang param (English route), use 'en'
-    return 'en';
-  }, [lang]);
-
-  // Sync language context with URL
-  useEffect(() => {
-    if (language !== contextLanguage) {
-      setLanguage(language);
-    }
-  }, [language, contextLanguage, setLanguage]);
 
   const [content, setContent] = useState<string>('');
   const [loading, setLoading] = useState(true);
@@ -157,6 +141,8 @@ const GuideDetailPage: React.FC = () => {
     }
     return article || null;
   }, [slug, language]);
+
+  const relatedToolHref = meta?.relatedTool && getGuideToolHref(meta.relatedTool, language);
 
   const canonical = language === 'zh' && articlesMap.zh.some(article => article.slug === slug)
     ? getGuidesUrl('zh', slug)
@@ -325,6 +311,7 @@ const GuideDetailPage: React.FC = () => {
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString(language === 'zh' ? 'zh-CN' : 'en-US', {
+      timeZone: 'UTC',
       year: 'numeric',
       month: 'long',
       day: 'numeric',
@@ -479,7 +466,7 @@ const GuideDetailPage: React.FC = () => {
                 )}
 
                 {/* Tool CTA Banner */}
-                {meta?.relatedTool && (
+                {meta && relatedToolHref && (
                   <Card
                     className="guide-tool-cta"
                     style={{ 
@@ -508,9 +495,7 @@ const GuideDetailPage: React.FC = () => {
                         {(guides.useOurTool || 'Use our free online {toolName} tool.').replace('{toolName}', meta.relatedToolName || '')}
                       </div>
                     </div>
-                    <a href={meta.relatedTool}>
-                      <Button type="primary" size="large">{guides.openTool || 'Open Tool'} <RightOutlined /></Button>
-                    </a>
+                    <Button type="primary" size="large" href={relatedToolHref} data-guide-tool-link>{guides.openTool || 'Open Tool'} <RightOutlined /></Button>
                   </Card>
                 )}
 
@@ -518,6 +503,10 @@ const GuideDetailPage: React.FC = () => {
                 <div className="article-content">
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
+                    urlTransform={(url, key) => {
+                      const safeUrl = defaultUrlTransform(url);
+                      return key === 'href' ? getGuideToolHref(safeUrl, language) : safeUrl;
+                    }}
                     components={{
                       // Add IDs to h2 for anchor links
                       h2: ({ children }) => {
@@ -601,7 +590,7 @@ const GuideDetailPage: React.FC = () => {
                 </Card>
 
                 {/* Bottom CTA */}
-                {meta?.relatedTool && (
+                {meta && relatedToolHref && (
                   <Card
                     className="guide-tool-cta"
                     style={{ 
@@ -630,9 +619,7 @@ const GuideDetailPage: React.FC = () => {
                         {meta.relatedToolName}
                       </div>
                     </div>
-                    <a href={meta.relatedTool}>
-                      <Button type="primary" size="large">{guides.openTool || 'Open Tool'} <RightOutlined /></Button>
-                    </a>
+                    <Button type="primary" size="large" href={relatedToolHref} data-guide-tool-link>{guides.openTool || 'Open Tool'} <RightOutlined /></Button>
                   </Card>
                 )}
 

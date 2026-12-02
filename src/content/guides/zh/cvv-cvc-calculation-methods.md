@@ -26,58 +26,11 @@
 
 CVV 计算使用 [3DES 加密](/zh/guides/des-3des-legacy-encryption/) 和一对卡验证密钥（CVK）。
 
-### 输入数据
+### 输入与处理
 
-1. **主账号（PAN）**：16 位卡号
-2. **有效期**：MMYY 或 YYMM 格式
-3. **服务码**：3 位数字（例如 CVV1 为 101，CVV2 为 000）
-4. **CVK A 和 CVK B**：卡验证密钥（各 16 个十六进制字符）
+静态 CVV 工具使用完整 PAN、按卡片配置顺序排列的四位有效期，以及两个 8 字节的密钥部分。CVV1 使用磁道服务码，CVV2 使用 `000`，iCVV 使用 `999`。
 
-### 算法步骤
-
-**步骤 1：准备数据块**
-
-连接 PAN（右对齐）+ 有效期 + 服务码，填充至 32 个十六进制字符：
-
-```
-块 A：PAN[12 位] + 有效期[4] + 服务码[3] + 填充
-块 B：剩余 PAN 数字 + 填充
-```
-
-**步骤 2：加密块 A**
-
-```
-Encrypted_A = 3DES_Encrypt(CVK_A, Block_A)
-```
-
-**步骤 3：与块 B 进行 XOR**
-
-```
-XORed = Encrypted_A XOR Block_B
-```
-
-**步骤 4：再次加密**
-
-```
-Encrypted_B = 3DES_Encrypt(CVK_A, XORed)
-```
-
-**步骤 5：十进制化**
-
-从结果中提取数字：
-1. 取十六进制字符 0-9 作为数字
-2. 对于 A-F，减去 10 得到 0-5
-3. 取前 3 位（Amex 取 4 位）
-
-### 示例
-
-给定：
-- PAN：`4012345678901234`
-- 有效期：`2512`（2025 年 12 月）
-- 服务码：`101`
-- CVK：`0123456789ABCDEF FEDCBA9876543210`
-
-结果：CVV = `123`（示例）
+PAN、有效期和服务码组成两个补零后的数据块。计算使用两个密钥部分，再将结果转成三位数字。不同输入可能得到相同的三位结果。
 
 ## CVV2 与 CVV1 的区别
 
@@ -104,7 +57,7 @@ Mastercard 非接触卡使用 **CVC3**——每笔交易生成的动态值，使
 - 不可预测数（UN）
 - 卡特定密钥（从 IMK 派生）
 
-这使得被盗的值对未来交易毫无用处。使用 [Mastercard CVC3 计算器](/payments-card-validation-mastercard-cvc3)。
+这使得被盗的值对未来交易毫无用处。查看 [CVC3 工具状态](/payments-card-validation-mastercard-cvc3/)。
 
 ## 安全特性
 
@@ -133,6 +86,6 @@ CVK 是存储在 [HSM](/zh/guides/hsm-key-management-overview/) 中的敏感密�
 
 - [CVV/CVV2/iCVV 计算器](/payments-card-validation-cvvs) —— 计算和验证 Visa/Mastercard CVV 值
 - [Amex CSC 计算器](/payments-card-validation-amex-cscs) —— Amex 专用 CSC 计算
-- [Mastercard CVC3 计算器](/payments-card-validation-mastercard-cvc3) —— 非接触动态 CVC3
+- [CVC3 工具状态](/payments-card-validation-mastercard-cvc3/) —— 计算已暂停
 
 所有计算在您的浏览器中运行——您的 CVK 不会离开您的设备。

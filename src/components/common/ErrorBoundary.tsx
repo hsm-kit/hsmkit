@@ -1,7 +1,8 @@
 import React, { Component, type ReactNode } from 'react';
 import { Result, Button, Typography } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
-import i18n from '../../i18n';
+import enCommon from '../../locales/en/common';
+import { LanguageContext } from '../../hooks/languageContext';
 import logger from '../../utils/logger';
 
 const { Paragraph, Text } = Typography;
@@ -17,6 +18,9 @@ interface State {
 }
 
 class ErrorBoundary extends Component<Props, State> {
+  static contextType = LanguageContext;
+  declare context: React.ContextType<typeof LanguageContext>;
+
   constructor(props: Props) {
     super(props);
     this.state = { hasError: false, error: null };
@@ -45,8 +49,7 @@ class ErrorBoundary extends Component<Props, State> {
         return this.props.fallback;
       }
 
-      const t = i18n.getResourceBundle(i18n.language, 'translation') as Record<string, Record<string, Record<string, string>>> | undefined;
-      const eb = t?.common?.errorBoundary;
+      const eb = this.context?.t.common.errorBoundary ?? enCommon.common.errorBoundary;
 
       return (
         <div style={{ 

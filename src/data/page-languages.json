@@ -1,0 +1,6 @@
+{
+  "htmlLanguages": { "en": "en", "zh": "zh-CN", "ja": "ja", "ko": "ko", "de": "de", "fr": "fr" },
+  "localizedStaticPaths": ["/", "/privacy-policy/", "/terms-of-service/", "/disclaimer/"],
+  "englishOnlyPaths": ["/about/", "/editorial-policy/", "/authors/editorial-team/"],
+  "socialLocales": { "en": "en_US", "zh": "zh_CN", "ja": "ja_JP", "ko": "ko_KR", "de": "de_DE", "fr": "fr_FR" }
+}

@@ -1,11 +1,12 @@
 import React from 'react';
 import { Layout } from 'antd';
 import { useLanguageContext as useLanguage } from '../../hooks/languageContext';
+import { getLocalizedPagePath } from '../../utils/pagePath';
 
 const { Footer } = Layout;
 
 export const SiteFooter: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const links = [
     { href: '/about/', label: t.footer.about },
     { href: '/editorial-policy/', label: t.footer.editorialPolicy },
@@ -24,7 +25,7 @@ export const SiteFooter: React.FC = () => {
         {links.map((link, index) => (
           <React.Fragment key={link.href}>
             {index > 0 && <span className="site-footer-separator" aria-hidden="true">•</span>}
-            <a href={link.href}>{link.label}</a>
+            <a href={link.href.startsWith('/') ? getLocalizedPagePath(link.href, language) : link.href}>{link.label}</a>
           </React.Fragment>
         ))}
       </nav>

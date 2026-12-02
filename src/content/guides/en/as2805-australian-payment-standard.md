@@ -139,6 +139,6 @@ AS2805 uses One-Way Functions for key derivation and PIN verification. OWFs are 
 
 Use our AS2805 tools to practice with Australian payment security operations:
 
-- [AS2805 Tool](/payments-as2805) — Terminal Key Set management, PIN block translation, MAC calculation, and OWF operations
+- [AS2805 Tool](/payments-as2805) — TDES-CBC MAC and HMAC-SHA256 calculations
 
 All processing happens locally in your browser — your keys never leave your device.

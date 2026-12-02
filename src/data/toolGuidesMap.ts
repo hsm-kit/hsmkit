@@ -1,4 +1,5 @@
 import articlesEn from './guides/en.json';
+import articlesZh from './guides/zh.json';
 
 interface RelatedGuide {
   slug: string;
@@ -6,15 +7,19 @@ interface RelatedGuide {
   excerpt: string;
   category: string;
   readTime: number;
+  language: 'en' | 'zh';
 }
 
-// 从 guides 数据自动生成 tool → guides 映射
-const buildToolGuidesMap = (): Record<string, RelatedGuide[]> => {
+const chineseBySlug = new Map(articlesZh.map(article => [article.slug, article]));
+
+const buildToolGuidesMap = (language: RelatedGuide['language']): Record<string, RelatedGuide[]> => {
   const map: Record<string, RelatedGuide[]> = {};
 
-  for (const article of articlesEn) {
-    const toolPath = (article as Record<string, unknown>).relatedTool as string | undefined;
+  for (const english of articlesEn) {
+    const toolPath = english.relatedTool;
     if (toolPath) {
+      const chinese = language === 'zh' ? chineseBySlug.get(english.slug) : undefined;
+      const article = chinese ?? english;
       if (!map[toolPath]) {
         map[toolPath] = [];
       }
@@ -24,6 +29,7 @@ const buildToolGuidesMap = (): Record<string, RelatedGuide[]> => {
         excerpt: article.excerpt,
         category: article.category,
         readTime: article.readTime,
+        language: chinese ? 'zh' : 'en',
       });
     }
   }
@@ -31,10 +37,10 @@ const buildToolGuidesMap = (): Record<string, RelatedGuide[]> => {
   return map;
 };
 
-const toolGuidesMap = buildToolGuidesMap();
+const toolGuidesMap = { en: buildToolGuidesMap('en'), zh: buildToolGuidesMap('zh') };
 
-export const getRelatedGuides = (toolPath: string): RelatedGuide[] => {
-  return toolGuidesMap[toolPath] || [];
+export const getRelatedGuides = (toolPath: string, language: 'en' | 'zh' = 'en'): RelatedGuide[] => {
+  return toolGuidesMap[language][toolPath] || [];
 };
 
 export type { RelatedGuide };

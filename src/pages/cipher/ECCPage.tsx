@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { ECCTool } from '../../components/cipher';
+import ECCTool from '../../components/cipher/ECCTool';
 
 export default createToolPage(ECCTool, {
   seoKey: 'ecc',

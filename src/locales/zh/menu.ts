@@ -1,6 +1,13 @@
 // Chinese translations - Menu
+export const guideLinks = {
+  title: '安全知识库',
+  exploreTools: '探索工具',
+};
+
 export default {
   menu: {
+    guides: guideLinks.title,
+    exploreTools: guideLinks.exploreTools,
     keyGenerator: '密钥生成',
     tr31: 'TR-31',
     kcv: 'KCV 计算',
@@ -36,6 +43,7 @@ export default {
     // Payments 菜单
     payments: '支付工具',
     as2805: 'AS2805 工具',
+    emvTlv: 'EMV TLV 解析器',
     bitmap: 'Bitmap 位图',
     cardValidation: '卡号校验',
     cvvs: 'CVV/CVC',

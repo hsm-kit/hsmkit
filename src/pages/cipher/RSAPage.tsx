@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { RSATool } from '../../components/cipher';
+import RSATool from '../../components/cipher/RSATool';
 
 export default createToolPage(RSATool, {
   seoKey: 'rsa',

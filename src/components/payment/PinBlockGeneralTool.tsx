@@ -1,331 +1,51 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { decodeClearPinBlock, encodeClearPinBlock, PinBlockError, type ClearPinBlockFormat } from '../../utils/pinBlocks';
 import { Card, Button, Select, Segmented, message, Divider, Typography, Input } from 'antd';
 import { LockOutlined, NumberOutlined, CreditCardOutlined } from '@ant-design/icons';
 import { CollapsibleInfo, ResultCard, ErrorCard, ExampleButton, FieldLabel } from '../common';
 import { useLanguage } from '../../hooks/useLanguage';
 import { sanitizeDigits, formatHexDisplay } from '../../utils/format';
+import { cleanHex } from '../../utils/hex';
+import { getLocalizedPagePath } from '../../utils/pagePath';
 import { examples } from '../../data/examples';
+import { clearPinVectorExample, prepareClearPinVector } from '../../utils/pinBlockVectors';
+import { VectorChecks } from '../common/VectorChecks';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
-// Sanitize hex input (remove non-hex chars, convert to uppercase)
-const sanitizeHex = (value: string): string => {
-  return value.replace(/[^0-9A-Fa-f]/g, '').toUpperCase();
-};
-
-type PinBlockFormat = 'ISO-0' | 'ISO-1' | 'ISO-2' | 'ISO-3' | 'ISO-4';
+type PinBlockFormat = ClearPinBlockFormat | 'ISO-4';
 type OperationMode = 'encode' | 'decode';
 
 const PinBlockGeneralTool: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   
   const [mode, setMode] = useState<OperationMode>('encode');
   const [format, setFormat] = useState<PinBlockFormat>('ISO-0');
   const [pan, setPan] = useState('');
   const [pin, setPin] = useState('');
   const [pinBlock, setPinBlock] = useState('');
-  const [paddingChar, setPaddingChar] = useState('F');
   const [result, setResult] = useState('');
   const [error, setError] = useState('');
 
-  // PIN Block 编码（Encode）
-  const encodePinBlock = (
-    pinValue: string, 
-    panValue: string, 
-    fmt: PinBlockFormat, 
-    padding: string
-  ): string => {
-    const cleanPin = pinValue.replace(/\D/g, '');
-    const cleanPan = panValue.replace(/\D/g, '');
-    
-    if (!/^\d{4,12}$/.test(cleanPin)) {
-      throw new Error(t.pinBlockGeneral?.errorInvalidPin || 'PIN must be 4-12 digits');
-    }
-
-    switch (fmt) {
-      case 'ISO-0': {
-        // Format 0: 0L[PIN][Padding] XOR 0000[PAN-12-digits]
-        if (!/^\d{13,19}$/.test(cleanPan)) {
-          throw new Error(t.pinBlockGeneral?.errorInvalidPan || 'PAN must be 13-19 digits');
-        }
-        
-        const pinLen = cleanPin.length.toString(16).toUpperCase();
-        const paddedPin = cleanPin + padding.repeat(14 - cleanPin.length);
-        const pinField = '0' + pinLen + paddedPin;
-        
-        // Extract rightmost 12 digits of PAN (excluding check digit)
-        const pan12 = cleanPan.substring(cleanPan.length - 13, cleanPan.length - 1);
-        const panField = '0000' + pan12;
-        
-        // XOR operation
-        let result = '';
-        for (let i = 0; i < 16; i++) {
-          const p = parseInt(pinField[i], 16);
-          const a = parseInt(panField[i], 16);
-          result += (p ^ a).toString(16).toUpperCase();
-        }
-        return result;
-      }
-
-      case 'ISO-1': {
-        // Format 1: 1L[PIN][Padding-Random]
-        const pinLen = cleanPin.length.toString(16).toUpperCase();
-        const randomPadding = Array.from(
-          { length: 14 - cleanPin.length }, 
-          () => Math.floor(Math.random() * 16).toString(16).toUpperCase()
-        ).join('');
-        return '1' + pinLen + cleanPin + randomPadding;
-      }
-
-      case 'ISO-2': {
-        // Format 2: 2L[PIN][Padding] XOR [PAN-sequence]
-        if (!/^\d{13,19}$/.test(cleanPan)) {
-          throw new Error(t.pinBlockGeneral?.errorInvalidPan || 'PAN must be 13-19 digits');
-        }
-        
-        const pinLen = cleanPin.length.toString(16).toUpperCase();
-        const paddedPin = cleanPin + padding.repeat(14 - cleanPin.length);
-        const pinField = '2' + pinLen + paddedPin;
-        
-        // PAN sequence number (rightmost 12 digits)
-        const pan12 = cleanPan.substring(cleanPan.length - 13, cleanPan.length - 1);
-        const panField = '0000' + pan12;
-        
-        // XOR operation
-        let result = '';
-        for (let i = 0; i < 16; i++) {
-          const p = parseInt(pinField[i], 16);
-          const a = parseInt(panField[i], 16);
-          result += (p ^ a).toString(16).toUpperCase();
-        }
-        return result;
-      }
-
-      case 'ISO-3': {
-        // Format 3: 3L[PIN][Padding-Random] XOR [PAN-sequence]
-        if (!/^\d{13,19}$/.test(cleanPan)) {
-          throw new Error(t.pinBlockGeneral?.errorInvalidPan || 'PAN must be 13-19 digits');
-        }
-        
-        const pinLen = cleanPin.length.toString(16).toUpperCase();
-        const randomPadding = Array.from(
-          { length: 14 - cleanPin.length }, 
-          () => Math.floor(Math.random() * 16).toString(16).toUpperCase()
-        ).join('');
-        const pinField = '3' + pinLen + cleanPin + randomPadding;
-        
-        // PAN sequence (rightmost 12 digits)
-        const pan12 = cleanPan.substring(cleanPan.length - 13, cleanPan.length - 1);
-        const panField = '0000' + pan12;
-        
-        // XOR operation
-        let result = '';
-        for (let i = 0; i < 16; i++) {
-          const p = parseInt(pinField[i], 16);
-          const a = parseInt(panField[i], 16);
-          result += (p ^ a).toString(16).toUpperCase();
-        }
-        return result;
-      }
-
-      case 'ISO-4': {
-        // Format 4: 4L[PIN][Padding] XOR [PAN-sequence] (AES-based, 32 hex chars)
-        if (!/^\d{13,19}$/.test(cleanPan)) {
-          throw new Error(t.pinBlockGeneral?.errorInvalidPan || 'PAN must be 13-19 digits');
-        }
-        
-        const pinLen = cleanPin.length.toString(16).toUpperCase().padStart(2, '0');
-        const paddedPin = cleanPin + padding.repeat(30 - cleanPin.length);
-        const pinField = '4' + pinLen + paddedPin;
-        
-        // Extended PAN field for AES (32 chars)
-        const pan12 = cleanPan.substring(cleanPan.length - 13, cleanPan.length - 1);
-        const panField = '0000' + pan12 + padding.repeat(16);
-        
-        // XOR operation for 32 characters
-        let result = '';
-        for (let i = 0; i < 32; i++) {
-          const p = parseInt(pinField[i], 16);
-          const a = parseInt(panField[i], 16);
-          result += (p ^ a).toString(16).toUpperCase();
-        }
-        return result;
-      }
-
-      default:
-        throw new Error('Unsupported format');
-    }
-  };
-
-  // PIN Block 解码（Decode）
-  const decodePinBlock = (
-    pinBlockValue: string, 
-    panValue: string, 
-    fmt: PinBlockFormat
-  ): { pin: string; details: string } => {
-    const cleanPinBlock = sanitizeHex(pinBlockValue);
-    const cleanPan = panValue.replace(/\D/g, '');
-    
-    const expectedLength = fmt === 'ISO-4' ? 32 : 16;
-    if (cleanPinBlock.length !== expectedLength) {
-      throw new Error(
-        t.pinBlockGeneral?.errorInvalidPinBlock || 
-        `PIN Block must be ${expectedLength} hex characters`
-      );
-    }
-
-    switch (fmt) {
-      case 'ISO-0':
-      case 'ISO-2': {
-        if (!/^\d{13,19}$/.test(cleanPan)) {
-          throw new Error(t.pinBlockGeneral?.errorInvalidPan || 'PAN must be 13-19 digits');
-        }
-        
-        // Extract PAN field
-        const pan12 = cleanPan.substring(cleanPan.length - 13, cleanPan.length - 1);
-        const panField = '0000' + pan12;
-        
-        // XOR to recover PIN field
-        let pinField = '';
-        for (let i = 0; i < 16; i++) {
-          const b = parseInt(cleanPinBlock[i], 16);
-          const a = parseInt(panField[i], 16);
-          pinField += (b ^ a).toString(16).toUpperCase();
-        }
-        
-        // Validate format control
-        const formatControl = pinField[0];
-        if ((fmt === 'ISO-0' && formatControl !== '0') || 
-            (fmt === 'ISO-2' && formatControl !== '2')) {
-          throw new Error(t.pinBlockGeneral?.errorInvalidFormat || 'Invalid PIN Block format');
-        }
-        
-        const pinLength = parseInt(pinField[1], 16);
-        if (pinLength < 4 || pinLength > 12) {
-          throw new Error(t.pinBlockGeneral?.errorInvalidPinLength || 'Invalid PIN length');
-        }
-        
-        const pin = pinField.substring(2, 2 + pinLength);
-        const padding = pinField.substring(2 + pinLength);
-        
-        return {
-          pin,
-          details: `Format: ${fmt}, PIN Length: ${pinLength}, Padding: ${padding}`
-        };
-      }
-
-      case 'ISO-1': {
-        // Format 1: No PAN needed, just extract from block
-        const formatControl = cleanPinBlock[0];
-        if (formatControl !== '1') {
-          throw new Error(t.pinBlockGeneral?.errorInvalidFormat || 'Invalid PIN Block format');
-        }
-        
-        const pinLength = parseInt(cleanPinBlock[1], 16);
-        if (pinLength < 4 || pinLength > 12) {
-          throw new Error(t.pinBlockGeneral?.errorInvalidPinLength || 'Invalid PIN length');
-        }
-        
-        const pin = cleanPinBlock.substring(2, 2 + pinLength);
-        const padding = cleanPinBlock.substring(2 + pinLength);
-        
-        return {
-          pin,
-          details: `Format: ISO-1, PIN Length: ${pinLength}, Random Padding: ${padding}`
-        };
-      }
-
-      case 'ISO-3': {
-        if (!/^\d{13,19}$/.test(cleanPan)) {
-          throw new Error(t.pinBlockGeneral?.errorInvalidPan || 'PAN must be 13-19 digits');
-        }
-        
-        const pan12 = cleanPan.substring(cleanPan.length - 13, cleanPan.length - 1);
-        const panField = '0000' + pan12;
-        
-        // XOR to recover PIN field
-        let pinField = '';
-        for (let i = 0; i < 16; i++) {
-          const b = parseInt(cleanPinBlock[i], 16);
-          const a = parseInt(panField[i], 16);
-          pinField += (b ^ a).toString(16).toUpperCase();
-        }
-        
-        const formatControl = pinField[0];
-        if (formatControl !== '3') {
-          throw new Error(t.pinBlockGeneral?.errorInvalidFormat || 'Invalid PIN Block format');
-        }
-        
-        const pinLength = parseInt(pinField[1], 16);
-        if (pinLength < 4 || pinLength > 12) {
-          throw new Error(t.pinBlockGeneral?.errorInvalidPinLength || 'Invalid PIN length');
-        }
-        
-        const pin = pinField.substring(2, 2 + pinLength);
-        const padding = pinField.substring(2 + pinLength);
-        
-        return {
-          pin,
-          details: `Format: ISO-3, PIN Length: ${pinLength}, Random Padding: ${padding}`
-        };
-      }
-
-      case 'ISO-4': {
-        if (!/^\d{13,19}$/.test(cleanPan)) {
-          throw new Error(t.pinBlockGeneral?.errorInvalidPan || 'PAN must be 13-19 digits');
-        }
-        
-        const pan12 = cleanPan.substring(cleanPan.length - 13, cleanPan.length - 1);
-        const panField = '0000' + pan12 + 'F'.repeat(16);
-        
-        // XOR to recover PIN field (32 chars)
-        let pinField = '';
-        for (let i = 0; i < 32; i++) {
-          const b = parseInt(cleanPinBlock[i], 16);
-          const a = parseInt(panField[i], 16);
-          pinField += (b ^ a).toString(16).toUpperCase();
-        }
-        
-        const formatControl = pinField[0];
-        if (formatControl !== '4') {
-          throw new Error(t.pinBlockGeneral?.errorInvalidFormat || 'Invalid PIN Block format');
-        }
-        
-        const pinLength = parseInt(pinField.substring(1, 3), 16);
-        if (pinLength < 4 || pinLength > 12) {
-          throw new Error(t.pinBlockGeneral?.errorInvalidPinLength || 'Invalid PIN length');
-        }
-        
-        const pin = pinField.substring(3, 3 + pinLength);
-        const padding = pinField.substring(3 + pinLength);
-        
-        return {
-          pin,
-          details: `Format: ISO-4 (AES), PIN Length: ${pinLength}, Padding: ${padding}`
-        };
-      }
-
-      default:
-        throw new Error('Unsupported format');
-    }
-  };
+  const requiresPan = format === 'ISO-0' || format === 'ISO-3';
 
   const handleProcess = () => {
+    if (format === 'ISO-4') return;
     setError('');
     setResult('');
-
     try {
-      if (mode === 'encode') {
-        const encoded = encodePinBlock(pin, pan, format, paddingChar);
-        setResult(encoded);
-      } else {
-        const decoded = decodePinBlock(pinBlock, pan, format);
-        setResult(decoded.pin);
-        setError(''); // Use result card to show details
-      }
+      setResult(mode === 'encode' ? encodeClearPinBlock(format, pin, pan) : decodeClearPinBlock(format, pinBlock, pan));
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.pinBlockGeneral?.errorProcessing || 'Processing failed');
+      const errors = {
+        pin: t.pinBlockGeneral?.errorInvalidPin,
+        pan: t.pinBlockGeneral?.errorInvalidPan,
+        block: t.pinBlockGeneral?.errorInvalidPinBlock,
+        format: t.pinBlockGeneral?.errorInvalidFormat,
+        key: undefined,
+      };
+      setError(err instanceof PinBlockError ? errors[err.field] || err.message : t.pinBlockGeneral?.errorProcessing || 'Processing failed');
     }
   };
 
@@ -340,11 +60,11 @@ const PinBlockGeneralTool: React.FC = () => {
             <CollapsibleInfo title={t.pinBlockGeneral?.infoTitle || 'About PIN Blocks'}>
               <div>{t.pinBlockGeneral?.info1 || 'ISO 9564 defines PIN block formats for secure PIN transmission in payment systems.'}</div>
               <div style={{ marginTop: 8 }}>{t.pinBlockGeneral?.info2 || 'Format 0: XOR with PAN (most common). Format 1: No PAN required (random padding).'}</div>
-              <div style={{ marginTop: 8 }}>{t.pinBlockGeneral?.info3 || 'Formats 2-4: Enhanced security with different PAN encoding and random padding schemes.'}</div>
+              <div style={{ marginTop: 8 }}>{t.pinBlockGeneral?.info3 || 'Format 2 uses fixed F padding and needs no PAN. Format 3 uses a PAN and random padding. Format 4 uses a separate AES tool.'}</div>
             </CollapsibleInfo>
           </div>
           <Text type="secondary" style={{ fontSize: '13px' }}>
-            Generate and decode PIN blocks using ISO 9564 formats for secure PIN transmission.
+            {t.pinBlockGeneral?.description || 'Encode and decode ISO 9564 clear PIN blocks.'}
           </Text>
 
           <Divider style={{ margin: '16px 0' }} />
@@ -354,15 +74,18 @@ const PinBlockGeneralTool: React.FC = () => {
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <Text strong>{t.pinBlockGeneral?.formatLabel || 'PIN block format:'}</Text>
-                <ExampleButton onClick={() => {
+                {format !== 'ISO-4' && <ExampleButton onClick={() => {
+                  setError('');
+                  setResult('');
                   setPin(examples.pinBlockGeneral.pin);
                   setPan(examples.pinBlockGeneral.pan);
-                  setPinBlock(examples.pinBlockGeneral.pinBlock);
-                }} />
+                  setPinBlock(format === 'ISO-0' ? examples.pinBlockGeneral.pinBlock
+                    : encodeClearPinBlock(format, examples.pinBlockGeneral.pin, examples.pinBlockGeneral.pan));
+                }} />}
               </div>
               <Select
                 value={format}
-                onChange={(value) => setFormat(value as PinBlockFormat)}
+                onChange={(value) => { setFormat(value); setError(''); setResult(''); }}
                 size="large"
                 style={{ width: '100%' }}
                 options={[
@@ -375,105 +98,86 @@ const PinBlockGeneralTool: React.FC = () => {
               />
             </div>
 
-            {/* Encode/Decode Mode */}
-            <div>
-              <Segmented
-                value={mode}
-                onChange={(value) => setMode(value as OperationMode)}
-                options={[
-                  { label: t.pinBlockGeneral?.encode || 'Encode', value: 'encode' },
-                  { label: t.pinBlockGeneral?.decode || 'Decode', value: 'decode' },
-                ]}
-                block
-                size="large"
-              />
-            </div>
+            {format === 'ISO-4' ? (
+              <Link to={getLocalizedPagePath('/payments-pin-blocks-aes', language)}>{t.pinBlockAes?.title || 'AES PIN Block Format 4'} →</Link>
+            ) : (
+              <>
+                {/* Encode/Decode Mode */}
+                <div>
+                  <Segmented
+                    value={mode}
+                    onChange={(value) => { setMode(value as OperationMode); setError(''); setResult(''); }}
+                    options={[
+                      { label: t.pinBlockGeneral?.encode || 'Encode', value: 'encode' },
+                      { label: t.pinBlockGeneral?.decode || 'Decode', value: 'decode' },
+                    ]}
+                    block
+                    size="large"
+                  />
+                </div>
 
-            {/* PAN Input */}
-            {(mode === 'encode' || format !== 'ISO-1') && (
-              <div>
-                <FieldLabel label={t.pinBlockGeneral?.panLabel || 'PAN:'} current={pan.replace(/\D/g, '').length} min={13} max={19} />
-                <Input
-                  value={pan}
-                  onChange={(e) => setPan(sanitizeDigits(e.target.value))}
-                  placeholder={t.pinBlockGeneral?.panPlaceholder || '456789012345cccc'}
-                  maxLength={19}
-                  prefix={<CreditCardOutlined style={{ color: '#bfbfbf' }} />}
-                  style={{ fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace', fontSize: '16px' }}
-                  size="large"
-                />
-              </div>
-            )}
+                {/* PAN Input */}
+                {requiresPan && (
+                  <div>
+                    <FieldLabel label={t.pinBlockGeneral?.panLabel || 'PAN:'} current={pan.replace(/\D/g, '').length} min={13} max={19} />
+                    <Input
+                      value={pan}
+                      onChange={(e) => setPan(sanitizeDigits(e.target.value))}
+                      placeholder={t.pinBlockGeneral?.panPlaceholder || '456789012345cccc'}
+                      maxLength={19}
+                      prefix={<CreditCardOutlined style={{ color: '#bfbfbf' }} />}
+                      style={{ fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace', fontSize: '16px' }}
+                      size="large"
+                    />
+                  </div>
+                )}
 
-            {/* Encode Mode: PIN Input */}
-            {mode === 'encode' && (
-              <div>
-                <FieldLabel label={t.pinBlockGeneral?.pinLabel || 'PIN:'} current={pin.length} min={4} max={12} />
-                <Input
-                  value={pin}
-                  onChange={(e) => setPin(sanitizeDigits(e.target.value))}
-                  placeholder={t.pinBlockGeneral?.pinPlaceholder || '123456'}
-                  maxLength={12}
-                  prefix={<NumberOutlined style={{ color: '#bfbfbf' }} />}
-                  style={{ fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace', fontSize: '16px' }}
-                  size="large"
-                />
-              </div>
-            )}
+                {/* Encode Mode: PIN Input */}
+                {mode === 'encode' && (
+                  <div>
+                    <FieldLabel label={t.pinBlockGeneral?.pinLabel || 'PIN:'} current={pin.length} min={4} max={12} />
+                    <Input
+                      value={pin}
+                      onChange={(e) => setPin(sanitizeDigits(e.target.value))}
+                      placeholder={t.pinBlockGeneral?.pinPlaceholder || '123456'}
+                      maxLength={12}
+                      prefix={<NumberOutlined style={{ color: '#bfbfbf' }} />}
+                      style={{ fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace', fontSize: '16px' }}
+                      size="large"
+                    />
+                  </div>
+                )}
 
-            {/* Decode Mode: PIN Block Input */}
-            {mode === 'decode' && (
-              <div>
-                <FieldLabel label={t.pinBlockGeneral?.pinBlockLabel || 'PIN Block:'} current={sanitizeHex(pinBlock).length} expected={format === 'ISO-4' ? 32 : 16} />
-                <TextArea
-                  value={pinBlock}
-                  onChange={(e) => setPinBlock(sanitizeHex(e.target.value))}
-                  placeholder={t.pinBlockGeneral?.pinBlockPlaceholder || '041226FFFFFFFF1234'}
-                  autoSize={{ minRows: 2, maxRows: 4 }}
-                  style={{ fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace', fontSize: '16px' }}
-                />
-              </div>
-            )}
+                {/* Decode Mode: PIN Block Input */}
+                {mode === 'decode' && (
+                  <div>
+                    <FieldLabel label={t.pinBlockGeneral?.pinBlockLabel || 'PIN Block:'} current={cleanHex(pinBlock).length} expected={16} valid={/^[0-9A-F]*$/.test(cleanHex(pinBlock))} />
+                    <TextArea
+                      value={pinBlock}
+                      onChange={(e) => setPinBlock(e.target.value.toUpperCase())}
+                      placeholder={t.pinBlockGeneral?.pinBlockPlaceholder || '041226FFFFFFFF1234'}
+                      autoSize={{ minRows: 2, maxRows: 4 }}
+                      style={{ fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace', fontSize: '16px' }}
+                    />
+                  </div>
+                )}
 
-            {/* Padding Character (Encode Only) */}
-            {mode === 'encode' && (
-              <div>
-                <Text strong style={{ display: 'block', marginBottom: 8 }}>
-                  {t.pinBlockGeneral?.paddingLabel || 'Padding character:'}
-                </Text>
-                <Input
-                  value={paddingChar}
-                  onChange={(e) => {
-                    const val = e.target.value.toUpperCase();
-                    if (/^[0-9A-F]?$/.test(val)) {
-                      setPaddingChar(val);
+                {/* Process Button */}
+                <div style={{ display: 'flex', justifyContent: 'flex-start', paddingLeft: 4 }}>
+                  <Button
+                    type="primary"
+                    icon={<LockOutlined />}
+                    onClick={handleProcess}
+                    size="large"
+                  >
+                    {mode === 'encode'
+                      ? (t.pinBlockGeneral?.encodeButton || 'Encode')
+                      : (t.pinBlockGeneral?.decodeButton || 'Decode')
                     }
-                  }}
-                  placeholder="F"
-                  maxLength={1}
-                  style={{ fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace', fontSize: '16px' }}
-                  size="large"
-                />
-                <Text type="secondary" style={{ fontSize: '11px', marginTop: 4, display: 'block' }}>
-                  {t.pinBlockGeneral?.paddingHint || 'Single hex digit (0-9, A-F). Default: F'}
-                </Text>
-              </div>
+                  </Button>
+                </div>
+              </>
             )}
-
-            {/* Process Button */}
-            <div style={{ display: 'flex', justifyContent: 'flex-start', paddingLeft: 4 }}>
-              <Button 
-                type="primary"
-                icon={<LockOutlined />}
-                onClick={handleProcess}
-                size="large"
-              >
-                {mode === 'encode' 
-                  ? (t.pinBlockGeneral?.encodeButton || 'Encode') 
-                  : (t.pinBlockGeneral?.decodeButton || 'Decode')
-                }
-              </Button>
-            </div>
           </div>
         </Card>
 
@@ -492,6 +196,11 @@ const PinBlockGeneralTool: React.FC = () => {
             icon={<LockOutlined />}
           />
         )}
+        <VectorChecks load={async () => [prepareClearPinVector(clearPinVectorExample)]}
+          vectorImport={{ example: clearPinVectorExample, prepare: prepareClearPinVector }}
+          description={language === 'zh'
+            ? '格式 0–3 支持 decode（block）和 round-trip（pin），格式 0 和 2 还支持 encode（pin）。格式 0 和 3 需填写 pan。'
+            : 'Formats 0–3 support decode (block) and round-trip (pin). Formats 0 and 2 also support encode (pin). Include pan for formats 0 and 3.'} />
       </div>
     </div>
   );

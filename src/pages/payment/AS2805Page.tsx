@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { AS2805Tool } from '../../components/payment';
+import AS2805Tool from '../../components/payment/AS2805Tool';
 
 export default createToolPage(AS2805Tool, {
   seoKey: 'as2805',

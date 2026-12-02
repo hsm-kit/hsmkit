@@ -266,8 +266,6 @@ CA keys are long-lived (years to decades). Rotation is planned well in advance a
 
 ## Try It Yourself
 
-Use our VISA Certificate Validation tools to understand and practice with EMV certificate verification:
-
-- [VISA Certificate Validation Tool](/payments-visa-certificates) — Verify CA public keys, issuer certificates, ICC certificates, and signed data
+Use the [VISA Certificate Format Check](/payments-visa-certificates) to check the hexadecimal encoding and minimum length of issuer signing requests and signed issuer public key data.
 
 All processing happens locally in your browser — your keys never leave your device.

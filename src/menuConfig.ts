@@ -86,6 +86,7 @@ export const createMenuItems = (t: Translations): MenuItem[] => [
     children: [
       { label: t.menu.as2805 || 'AS2805', key: 'payments-as2805' },
       { label: t.menu.bitmap || 'Bitmap', key: 'payments-bitmap' },
+      { label: t.menu.emvTlv, key: 'payments-emv-tlv' },
       { 
         label: t.menu.cardValidation || 'Card Validation', 
         key: 'payments-card-validation',
@@ -136,5 +137,5 @@ export const createMenuItems = (t: Translations): MenuItem[] => [
 export const createMobileMenuItems = (t: Translations): MenuItem[] => [
   { label: t.common.home || 'Home', key: 'home', icon: React.createElement(HomeOutlined) },
   ...createMenuItems(t),
-  { label: t.guides?.title || 'Guides', key: 'guides', icon: React.createElement(ReadOutlined) },
+  { label: t.menu.guides, key: 'guides', icon: React.createElement(ReadOutlined) },
 ];

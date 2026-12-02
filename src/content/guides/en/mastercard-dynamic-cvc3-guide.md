@@ -159,10 +159,6 @@ The process is similar for contact chip transactions, but:
 | CVC3 | Yes | 5 | Chip/contactless | Dynamic verification |
 | iCVV | No | 3 | Chip | Static chip verification |
 
-## Try It Yourself
+## CVC3 tool status
 
-Use our Mastercard CVC3 tools to understand and verify dynamic card verification:
-
-- [Mastercard CVC3 Calculator](/payments-card-validation-mastercard-cvc3) — Compute CVC3 values using ATC, Unpredictable Number, and Track 2 data
-
-All calculations run in your browser — your card keys never leave your device.
+[CVC3 calculation and validation](/payments-card-validation-mastercard-cvc3/) are paused pending verification against Mastercard test vectors.

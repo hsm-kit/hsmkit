@@ -6,7 +6,8 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { useTheme } from '../../hooks/useTheme';
 import CryptoJS from 'crypto-js';
 import { workerDesEncrypt, isWorkerAvailable } from '../../utils/cryptoWorker';
-import { cleanHex, isValidHex, hexToWordArray, asciiToWordArray, getCryptoMode } from '../../utils/hex';
+import { cleanHex, isValidHex } from '../../utils/hex';
+import { hexToWordArray, asciiToWordArray, getCryptoMode } from '../../utils/cryptoHex';
 import { examples } from '../../data/examples';
 
 const { Title, Text } = Typography;

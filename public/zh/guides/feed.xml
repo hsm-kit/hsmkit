@@ -5,7 +5,7 @@
     <link>https://hsmkit.com/zh/guides/</link>
     <description>密码学、HSM 密钥管理、支付安全、PKI 与数据编码技术指南。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Wed, 23 Sep 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 02 Dec 2026 12:00:00 GMT</lastBuildDate>
     <atom:link href="https://hsmkit.com/zh/guides/feed.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>AES 测试向量：浏览器与加密库验证实验室</title>
@@ -152,7 +152,7 @@
       <pubDate>Thu, 21 May 2026 12:00:00 GMT</pubDate>
     </item>
     <item>
-      <title>ISO 8583 消息解析器：MTI、位图与数据元素</title>
+      <title>ISO 8583 报文解析器：MTI、位图与数据元素</title>
       <link>https://hsmkit.com/zh/guides/message-parser-iso8583-guide/</link>
       <guid isPermaLink="true">https://hsmkit.com/zh/guides/message-parser-iso8583-guide/</guid>
       <description>如何解析 ISO 8583 金融交易消息——消息类型标识符、位图解码、数据元素定义，以及 ATM NDC/Wincor 格式。</description>

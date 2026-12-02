@@ -1,5 +1,18 @@
+import toolTitles from './toolTitles';
+
 // English translations - Cipher tools
 export default {
+  aesControls: {
+    initialCounter: "Initial counter",
+    aadTagError: "Enter hexadecimal AAD and, for decryption, a tag of the selected length.",
+    authError: "Authentication failed. Check the key, nonce, AAD, ciphertext, and tag.",
+    vectorsError: "Unable to load AES vectors",
+    freshNonce: "Use a fresh nonce or counter for each encryption with the same key.",
+    tagLength: "Tag length",
+    decryptTag: "Authentication tag for decryption (Hex)",
+    authTag: "Authentication tag (Hex)",
+    copyTag: "Copy authentication tag",
+  },
   cipher: {
     title: 'AES Encryption/Decryption',
     description: 'Encrypt and decrypt data using AES algorithm with various modes',
@@ -331,5 +344,105 @@ export default {
     errorEncryption: 'Encryption failed',
     errorDecryption: 'Decryption failed',
     algorithmNotImplemented: 'This algorithm is not fully implemented yet',
+  },
+  toolTitles,
+  seo: {
+    aes: {
+      title: toolTitles.aes,
+      description: 'Free online AES encryption and decryption tool. Supports AES-128, AES-192, AES-256 with ECB, CBC, CFB, OFB, CTR, GCM modes. Calculate KCV, encrypt/decrypt hex or text data securely in your browser. 100% client-side, no data sent to server.',
+      keywords: 'AES encryption, AES decryption, AES-128, AES-192, AES-256, AES calculator, AES online tool, AES ECB, AES CBC, AES CFB, AES OFB, AES CTR, AES GCM, AES KCV, Advanced Encryption Standard, symmetric encryption',
+      faqTitle: 'AES Encryption FAQ',
+      usageTitle: 'How to Use AES Encryption Tool',
+      faqs: [
+        { question: 'What is AES encryption?', answer: 'AES (Advanced Encryption Standard) is a symmetric block cipher that has become the global standard for encryption. It encrypts data in 128-bit blocks using keys of 128, 192, or 256 bits.' },
+        { question: 'Which AES mode should I use?', answer: 'CBC mode is commonly recommended for most applications. ECB mode should be avoided for encrypting data larger than one block as it reveals patterns. CTR mode is good for streaming data.' },
+        { question: 'What key sizes does AES support?', answer: 'AES supports three key sizes: AES-128 (16 bytes), AES-192 (24 bytes), and AES-256 (32 bytes). Longer keys provide stronger security.' },
+        { question: 'What is IV in AES encryption?', answer: 'IV (Initialization Vector) is a random value used with modes like CBC, CFB, OFB, and CTR to ensure that identical plaintexts produce different ciphertexts. IV should be unique but doesn\'t need to be secret.' },
+      ],
+      usage: [
+        'Select the AES key size (128, 192, or 256 bits) and encryption mode (ECB, CBC, etc.).',
+        'Enter your encryption key in hexadecimal format.',
+        'For modes other than ECB, provide an IV (16 bytes in hex).',
+        'Enter your data to encrypt or decrypt and click the corresponding button.',
+      ],
+    },
+    des: {
+      title: toolTitles.des,
+      description: 'Free online DES and Triple DES (3DES) encryption and decryption tool. Supports DES, 2-key 3DES, 3-key 3DES with ECB/CBC modes. Multiple padding options including PKCS5, ISO 7816, and more. 100% client-side, secure processing.',
+      keywords: 'DES encryption, 3DES encryption, Triple DES, DES decryption, DES calculator, 3DES online tool, TDES, DES ECB, DES CBC, PKCS5 padding, Data Encryption Standard, payment encryption',
+      faqTitle: 'DES/3DES Encryption FAQ',
+      usageTitle: 'How to Use DES/3DES Tool',
+      faqs: [
+        { question: 'What is the difference between DES and 3DES?', answer: 'DES uses a single 56-bit key (8 bytes with parity) while 3DES applies the DES algorithm three times with two or three different keys (16 or 24 bytes), providing much stronger security.' },
+        { question: 'Is DES still secure?', answer: 'Single DES is considered insecure and deprecated. 3DES is still used in legacy systems, especially in the payment industry, but AES is recommended for new applications.' },
+        { question: 'What are parity bits in DES keys?', answer: 'In DES, each byte of the key has one parity bit (the least significant bit), making effective key length 56 bits from 64 bits. This tool can auto-adjust parity bits for you.' },
+        { question: 'Which padding should I use?', answer: 'PKCS5/PKCS7 is the most common choice. ISO 9797 is often used in banking applications. The choice should match what your counterparty expects.' },
+      ],
+      usage: [
+        'Select DES (8 bytes key) or 3DES (16 or 24 bytes key).',
+        'Choose the encryption mode (ECB or CBC) and padding method.',
+        'Enter your key in hexadecimal format.',
+        'For CBC mode, provide an IV (8 bytes in hex).',
+        'Enter data and click Encrypt or Decrypt.',
+      ],
+    },
+    rsa: {
+      title: toolTitles.rsa,
+      description: 'Free online RSA encryption, decryption, signing, and verification tool. Generate RSA key pairs (1024-4096 bit), encrypt with public key, sign with private key. Supports PKCS#1 and OAEP padding. All operations client-side.',
+      keywords: 'RSA encryption, RSA decryption, RSA key generator, RSA calculator, RSA online tool, RSA signing, RSA verification, public key encryption, PKCS1, OAEP, asymmetric encryption, digital signature',
+      faqTitle: 'RSA Encryption FAQ',
+      usageTitle: 'How to Use RSA Tool',
+      faqs: [
+        { question: 'What is RSA encryption?', answer: 'RSA is an asymmetric encryption algorithm that uses a pair of keys - a public key for encryption and a private key for decryption. It\'s widely used for secure data transmission and digital signatures.' },
+        { question: 'What key size should I use?', answer: 'For current security standards, 2048-bit keys are considered minimum. 4096-bit keys are recommended for long-term security. 1024-bit keys are deprecated.' },
+        { question: 'What is the difference between PKCS#1 and OAEP?', answer: 'PKCS#1 v1.5 is an older padding scheme. OAEP (Optimal Asymmetric Encryption Padding) is more secure and recommended for new applications as it prevents certain attacks.' },
+        { question: 'What is the maximum data size for RSA encryption?', answer: 'RSA can only encrypt data smaller than the key size minus padding overhead. For 2048-bit key with OAEP-SHA256, maximum is about 190 bytes. Use hybrid encryption for larger data.' },
+      ],
+      usage: [
+        'Generate a new RSA key pair or import existing keys.',
+        'For encryption: enter plaintext and click Encrypt (uses public key).',
+        'For decryption: enter ciphertext and click Decrypt (requires private key).',
+        'For signing: enter data hash and click Sign (requires private key).',
+        'For verification: enter data, signature, and click Verify (uses public key).',
+      ],
+    },
+    ecc: {
+      title: toolTitles.ecc,
+      description: 'Free online ECC (Elliptic Curve Cryptography) tool. Generate ECDSA key pairs, sign and verify data with secp256k1, P-256, P-384 curves. Compact keys with strong security for modern applications. 100% browser-based.',
+      keywords: 'ECC encryption, ECDSA, elliptic curve, secp256k1, P-256, P-384, ECC key generator, ECDSA signing, ECDSA verification, Bitcoin cryptography, Ethereum cryptography, digital signature',
+      faqTitle: 'ECC/ECDSA FAQ',
+      usageTitle: 'How to Use ECC/ECDSA Tool',
+      faqs: [
+        { question: 'What is ECC?', answer: 'Elliptic Curve Cryptography (ECC) is an approach to public-key cryptography based on the algebraic structure of elliptic curves. It provides equivalent security to RSA with much smaller key sizes.' },
+        { question: 'What is secp256k1?', answer: 'secp256k1 is the elliptic curve used by Bitcoin and Ethereum for their digital signatures. It offers a good balance of security and performance.' },
+        { question: 'Why use ECC over RSA?', answer: 'ECC provides the same security level as RSA with much smaller keys (256-bit ECC ≈ 3072-bit RSA), resulting in faster operations and less storage/bandwidth requirements.' },
+        { question: 'What is ECDSA?', answer: 'ECDSA (Elliptic Curve Digital Signature Algorithm) is the signature algorithm based on ECC. It\'s used to create digital signatures that can verify data authenticity.' },
+      ],
+      usage: [
+        'Select the elliptic curve (secp256k1, P-256, or P-384).',
+        'Generate a new key pair or import existing keys.',
+        'For signing: enter data (or its hash) and click Sign.',
+        'For verification: enter original data, signature, and click Verify.',
+      ],
+    },
+    fpe: {
+      title: toolTitles.fpe,
+      description: 'Free online Format-Preserving Encryption tool implementing NIST SP 800-38G. Encrypt data while preserving format and length. Ideal for tokenizing credit card numbers, SSNs, and other structured data. PCI DSS compliant.',
+      keywords: 'FPE, format preserving encryption, FF1, FF3, FF3-1, NIST 800-38G, tokenization, credit card encryption, data masking, PCI DSS, data tokenization, structured data encryption',
+      faqTitle: 'Format-Preserving Encryption FAQ',
+      usageTitle: 'How to Use FPE Tool',
+      faqs: [
+        { question: 'What is Format-Preserving Encryption?', answer: 'FPE is an encryption method that produces ciphertext in the same format and length as the plaintext. For example, a 16-digit credit card number encrypts to another 16-digit number.' },
+        { question: 'What is the difference between FF1 and FF3-1?', answer: 'Both are NIST-approved FPE algorithms. FF1 supports variable-length tweaks while FF3-1 uses a fixed 56-bit tweak. FF3-1 is generally faster but has more constraints.' },
+        { question: 'What is tokenization?', answer: 'Tokenization replaces sensitive data with non-sensitive placeholders (tokens). FPE is often used for tokenization because the tokens maintain the original data format.' },
+        { question: 'Is FPE compliant with PCI DSS?', answer: 'Yes, FPE using NIST SP 800-38G approved algorithms (FF1, FF3-1) is accepted for PCI DSS compliance when implemented correctly.' },
+      ],
+      usage: [
+        'Select the FPE algorithm (FF1 or FF3-1) and radix (number base).',
+        'Enter your AES key (16, 24, or 32 bytes in hex).',
+        'Optionally provide a tweak value for additional security.',
+        'Enter plaintext data and click Encrypt to generate format-preserved ciphertext.',
+      ],
+    },
   },
 };

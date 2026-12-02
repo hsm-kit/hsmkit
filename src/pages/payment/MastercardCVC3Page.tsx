@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { MastercardCVC3Tool } from '../../components/payment';
+import MastercardCVC3Tool from '../../components/payment/MastercardCVC3Tool';
 
 export default createToolPage(MastercardCVC3Tool, {
   seoKey: 'mastercardCvc3',

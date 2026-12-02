@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
-import { Card, Button, Segmented, message, Divider, Typography, Input, Select } from 'antd';
-import { CopyOutlined, CalculatorOutlined, ClearOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { Alert, Card, Button, Segmented, message, Divider, Typography, Input, Select, Progress, Upload } from 'antd';
+import { CopyOutlined, CalculatorOutlined, ClearOutlined, InboxOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { CollapsibleInfo, ErrorCard, ExampleButton, LengthIndicator } from '../common';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useTheme } from '../../hooks/useTheme';
@@ -10,6 +10,7 @@ import { webCryptoHash, isWebCryptoAvailable, hexToArrayBuffer } from '../../uti
 import { cleanHex, isValidHex } from '../../utils/hex';
 import { examples } from '../../data/examples';
 import logger from '../../utils/logger';
+import { sha256File } from '../../utils/fileHash';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -38,7 +39,7 @@ const HASH_TYPES = [
   { value: 'sm3', label: 'SM3', lib: 'hash-wasm', bits: 256 },
 ];
 
-type InputType = 'ASCII' | 'Hex';
+type InputType = 'ASCII' | 'Hex' | 'File';
 
 // Convert hex string to Uint8Array
 const hexToUint8Array = (hex: string): Uint8Array => {
@@ -180,14 +181,39 @@ const HashCalculator: React.FC = () => {
   const [inputType, setInputType] = useState<InputType>('ASCII');
   const [hashType, setHashType] = useState<string>('sha256');
   const [inputData, setInputData] = useState<string>('');
+  const [file, setFile] = useState<File | null>(null);
+  const [expectedHash, setExpectedHash] = useState('');
+  const [progress, setProgress] = useState(0);
   const [hashResult, setHashResult] = useState('');
   const [error, setError] = useState('');
   const [isCalculating, setIsCalculating] = useState(false);
+  const activeHashType = inputType === 'File' ? 'sha256' : hashType;
+  const expectedHex = cleanHex(expectedHash);
+  const expectedValid = /^[0-9A-F]{64}$/.test(expectedHex);
+
+  function resetResult() {
+    setHashResult('');
+    setError('');
+  }
 
   // Main calculation function
   const performCalculation = useCallback(async () => {
     setError('');
     setHashResult('');
+
+    if (inputType === 'File') {
+      if (!file) return;
+      setIsCalculating(true);
+      setProgress(0);
+      try {
+        setHashResult(await sha256File(file, setProgress));
+      } catch {
+        setError(t.fileHash.error);
+      } finally {
+        setIsCalculating(false);
+      }
+      return;
+    }
 
     if (!inputData.trim()) {
       setError(t.hash?.errorNoInput || 'Please enter input data');
@@ -242,13 +268,15 @@ const HashCalculator: React.FC = () => {
     } finally {
       setIsCalculating(false);
     }
-  }, [inputData, inputType, hashType, t]);
+  }, [inputData, inputType, hashType, file, t]);
 
   // Clear all
   const handleClear = () => {
     setInputData('');
-    setHashResult('');
-    setError('');
+    setFile(null);
+    setExpectedHash('');
+    setProgress(0);
+    resetResult();
   };
 
   // Copy result
@@ -259,6 +287,7 @@ const HashCalculator: React.FC = () => {
 
   // Calculate byte length
   const getByteLength = (): number => {
+    if (inputType === 'File') return file?.size ?? 0;
     if (!inputData) return 0;
     if (inputType === 'Hex') {
       const cleaned = cleanHex(inputData);
@@ -269,7 +298,7 @@ const HashCalculator: React.FC = () => {
 
   // Get selected hash info
   const getHashInfo = () => {
-    return HASH_TYPES.find(h => h.value === hashType);
+    return HASH_TYPES.find(h => h.value === activeHashType);
   };
 
   return (
@@ -283,7 +312,7 @@ const HashCalculator: React.FC = () => {
             <CollapsibleInfo title={t.hash?.algorithmInfo || 'Algorithm Information'}>
               <div>• {getHashInfo()?.label} - {t.hash?.outputLength || 'Output'}: {getHashInfo()?.bits} bits ({(getHashInfo()?.bits || 0) / 4} hex chars)</div>
               <div>• {t.hash?.hashInfo || 'Hash functions are one-way - cannot be reversed'}</div>
-              {isWebCryptoAvailable() && ['sha1', 'sha256', 'sha384', 'sha512'].includes(hashType) && (
+              {inputType !== 'File' && isWebCryptoAvailable() && ['sha1', 'sha256', 'sha384', 'sha512'].includes(hashType) && (
                 <div style={{ color: '#52c41a' }}>
                   <ThunderboltOutlined /> {t.common?.webCryptoEnabled || 'Web Crypto API hardware acceleration enabled'}
                 </div>
@@ -303,8 +332,9 @@ const HashCalculator: React.FC = () => {
                 {t.hash?.hashType || 'Hash Type'}:
               </Text>
               <Select
-                value={hashType}
-                onChange={setHashType}
+                value={activeHashType}
+                onChange={value => { setHashType(value); resetResult(); }}
+                disabled={inputType === 'File' || isCalculating}
                 style={{ width: '100%' }}
                 size="large"
                 showSearch
@@ -321,26 +351,52 @@ const HashCalculator: React.FC = () => {
               <Text strong style={{ display: 'block', marginBottom: 8 }}>
                 {t.hash?.dataInput || 'Data Input'}:
               </Text>
-              <Segmented
+              <Segmented<InputType>
                 value={inputType}
-                onChange={(value) => setInputType(value as InputType)}
+                onChange={value => { setInputType(value); resetResult(); }}
+                disabled={isCalculating}
                 options={[
                   { label: 'ASCII', value: 'ASCII' },
                   { label: t.hash?.hexadecimal || 'Hexadecimal', value: 'Hex' },
+                  { label: t.common.file, value: 'File' },
                 ]}
                 block
               />
             </div>
 
-            {/* Input Data */}
-            <div>
+            {inputType === 'File' ? <div>
+              <Upload.Dragger disabled={isCalculating} showUploadList={false} beforeUpload={selected => {
+                setFile(selected);
+                resetResult();
+                return Upload.LIST_IGNORE;
+              }}>
+                <InboxOutlined aria-hidden style={{ fontSize: 24 }} />
+                <p>{t.fileHash.drop}</p>
+              </Upload.Dragger>
+              {file && <Text style={{ display: 'block', marginTop: 8, overflowWrap: 'anywhere' }}>
+                {file.name} · {file.size.toLocaleString()} {t.common.bytes}
+              </Text>}
+              <label style={{ display: 'block', marginTop: 12 }}>
+                <Text strong>{t.fileHash.expected}</Text>
+                <Input value={expectedHash} onChange={event => setExpectedHash(event.target.value)}
+                  status={expectedHash.trim() && !expectedValid ? 'error' : undefined}
+                  placeholder={t.fileHash.placeholder} />
+              </label>
+              {expectedHash.trim() && !expectedValid && <Text type="danger">
+                {t.fileHash.invalid}
+              </Text>}
+              {isCalculating && <Progress percent={progress} />}
+            </div> : <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <Text strong>
                   {t.hash?.inputData || 'Input Data'}:
                 </Text>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <ExampleButton onClick={() => {
-                    setInputData(inputType === 'Hex' ? '48656C6C6F2C20576F726C6421' : examples.hash.input);
+                    if (!isCalculating) {
+                      setInputData(inputType === 'Hex' ? '48656C6C6F2C20576F726C6421' : examples.hash.input);
+                      resetResult();
+                    }
                   }} />
                   <LengthIndicator
                     current={inputType === 'Hex' ? cleanHex(inputData).length / 2 : getByteLength()}
@@ -350,7 +406,8 @@ const HashCalculator: React.FC = () => {
               </div>
               <TextArea
                 value={inputData}
-                onChange={e => setInputData(e.target.value)}
+                onChange={e => { setInputData(e.target.value); resetResult(); }}
+                disabled={isCalculating}
                 placeholder={inputType === 'Hex' 
                   ? (t.hash?.hexPlaceholder || 'Enter hexadecimal data')
                   : (t.hash?.asciiPlaceholder || 'Enter ASCII text')
@@ -358,7 +415,7 @@ const HashCalculator: React.FC = () => {
                 autoSize={{ minRows: 4, maxRows: 10 }}
                 style={{ fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace', fontSize: '14px' }}
               />
-            </div>
+            </div>}
 
             {/* Action Buttons */}
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-start', gap: 12, paddingLeft: 4 }}>
@@ -368,6 +425,7 @@ const HashCalculator: React.FC = () => {
                 onClick={performCalculation}
                 size="large"
                 loading={isCalculating}
+                disabled={isCalculating || (inputType === 'File' && !file)}
               >
                 {t.hash?.calculate || 'Calculate Hash'}
               </Button>
@@ -375,6 +433,7 @@ const HashCalculator: React.FC = () => {
                 icon={<ClearOutlined />}
                 onClick={handleClear}
                 danger
+                disabled={isCalculating}
                 size="large"
               >
                 {t.common.clear || 'Clear'}
@@ -437,6 +496,10 @@ const HashCalculator: React.FC = () => {
             }}>
               {hashResult}
             </div>
+            {inputType === 'File' && expectedValid && <Alert showIcon style={{ marginTop: 12 }}
+              type={expectedHex === hashResult ? 'success' : 'error'}
+              title={expectedHex === hashResult
+                ? t.fileHash.match : t.fileHash.mismatch} />}
             <div style={{ marginTop: 12, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
               <Text style={{ fontSize: '12px', color: isDark ? '#8c8c8c' : '#666' }}>
                 {t.hash?.outputLength || 'Length'}: {hashResult.length / 2} bytes ({hashResult.length} hex)

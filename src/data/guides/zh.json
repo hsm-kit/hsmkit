@@ -4,7 +4,12 @@
     "title": "密钥分片与 KCV 终极指南",
     "excerpt": "了解 XOR 密钥分片背后的数学原理，理解密钥校验值 (KCV)，掌握 PCI DSS 合规的加密密钥管理。",
     "category": "Keys",
-    "tags": ["KCV", "XOR", "合规性", "PCI DSS"],
+    "tags": [
+      "KCV",
+      "XOR",
+      "合规性",
+      "PCI DSS"
+    ],
     "isFeatured": true,
     "publishDate": "2026-01-15",
     "lastModified": "2026-04-03",
@@ -17,7 +22,12 @@
     "title": "TR-31 密钥块格式详解",
     "excerpt": "ANSI X9.143 / TR-31 密钥块格式完整指南，包括结构、密钥用途代码和实际编码示例。",
     "category": "Keys",
-    "tags": ["TR-31", "密钥块", "ANSI X9.143", "HSM"],
+    "tags": [
+      "TR-31",
+      "密钥块",
+      "ANSI X9.143",
+      "HSM"
+    ],
     "isFeatured": true,
     "publishDate": "2026-01-14",
     "lastModified": "2026-04-03",
@@ -30,7 +40,13 @@
     "title": "HSM 密钥管理：Thales、Futurex、Atalla 与 SafeNet 全解析",
     "excerpt": "硬件安全模块（HSM）完整概述——密钥层次结构、主要厂商（Thales、Futurex、Atalla、SafeNet）及密钥传输标准。",
     "category": "Keys",
-    "tags": ["HSM", "Thales", "Futurex", "Atalla", "密钥管理"],
+    "tags": [
+      "HSM",
+      "Thales",
+      "Futurex",
+      "Atalla",
+      "密钥管理"
+    ],
     "isFeatured": true,
     "publishDate": "2026-04-01",
     "lastModified": "2026-04-03",
@@ -43,7 +59,13 @@
     "title": "DES 与 3DES：支付领域的遗留加密标准",
     "excerpt": "深入理解 DES 和 3DES 加密——工作原理、为什么 DES 已被破解，以及 3DES 为何仍深植于支付基础设施中。",
     "category": "Cipher",
-    "tags": ["DES", "3DES", "三重DES", "支付安全", "遗留系统"],
+    "tags": [
+      "DES",
+      "3DES",
+      "三重DES",
+      "支付安全",
+      "遗留系统"
+    ],
     "isFeatured": false,
     "publishDate": "2026-04-01",
     "lastModified": "2026-04-03",
@@ -56,7 +78,13 @@
     "title": "AES 加密详解：模式、填充与最佳实践",
     "excerpt": "AES 加密完整指南——密钥长度、ECB/CBC/CTR/GCM 模式、填充、IV 最佳实践及常见错误。",
     "category": "Cipher",
-    "tags": ["AES", "加密", "GCM", "CBC", "对称加密"],
+    "tags": [
+      "AES",
+      "加密",
+      "GCM",
+      "CBC",
+      "对称加密"
+    ],
     "isFeatured": true,
     "publishDate": "2026-04-01",
     "lastModified": "2026-04-03",
@@ -69,7 +97,13 @@
     "title": "RSA 加密指南：密钥、填充方案与使用场景",
     "excerpt": "RSA 全面指南——密钥长度、OAEP 与 PKCS#1 填充、混合加密，以及何时选择 RSA 而非 ECC。",
     "category": "Cipher",
-    "tags": ["RSA", "公钥", "OAEP", "PKI", "非对称加密"],
+    "tags": [
+      "RSA",
+      "公钥",
+      "OAEP",
+      "PKI",
+      "非对称加密"
+    ],
     "isFeatured": false,
     "publishDate": "2026-04-01",
     "lastModified": "2026-04-03",
@@ -82,7 +116,13 @@
     "title": "ECC 与 ECDSA：椭圆曲线密码学详解",
     "excerpt": "了解椭圆曲线密码学——ECDSA 签名、ECDH 密钥协商、曲线选择，以及为什么 ECC 优于 RSA。",
     "category": "Cipher",
-    "tags": ["ECC", "ECDSA", "ECDH", "数字签名", "P-256"],
+    "tags": [
+      "ECC",
+      "ECDSA",
+      "ECDH",
+      "数字签名",
+      "P-256"
+    ],
     "isFeatured": false,
     "publishDate": "2026-04-01",
     "lastModified": "2026-04-03",
@@ -95,7 +135,13 @@
     "title": "哈希函数：MD5、SHA-256、BLAKE2 及使用场景",
     "excerpt": "密码学哈希函数实用指南——哪些已被破解（MD5、SHA-1）、应使用哪些（SHA-256、BLAKE2），以及在支付安全中的应用。",
     "category": "PKI",
-    "tags": ["哈希", "SHA-256", "MD5", "BLAKE2", "HMAC"],
+    "tags": [
+      "哈希",
+      "SHA-256",
+      "MD5",
+      "BLAKE2",
+      "HMAC"
+    ],
     "isFeatured": false,
     "publishDate": "2026-04-01",
     "lastModified": "2026-04-03",
@@ -108,7 +154,13 @@
     "title": "ASN.1 与 X.509 证书：实用解析指南",
     "excerpt": "理解 ASN.1 DER/PEM 编码、X.509 证书结构、OID，以及如何使用在线工具解析证书和密钥。",
     "category": "PKI",
-    "tags": ["ASN.1", "X.509", "DER", "PEM", "证书"],
+    "tags": [
+      "ASN.1",
+      "X.509",
+      "DER",
+      "PEM",
+      "证书"
+    ],
     "isFeatured": false,
     "publishDate": "2026-04-01",
     "lastModified": "2026-04-03",
@@ -121,7 +173,13 @@
     "title": "支付安全中的 MAC 算法：ISO 9797、HMAC 与 CMAC",
     "excerpt": "银行业消息认证码完整指南——ISO 9797-1、零售 MAC、HMAC-SHA256、AES-CMAC 及其如何保护交易。",
     "category": "Payment",
-    "tags": ["MAC", "ISO 9797", "HMAC", "CMAC", "零售MAC"],
+    "tags": [
+      "MAC",
+      "ISO 9797",
+      "HMAC",
+      "CMAC",
+      "零售MAC"
+    ],
     "isFeatured": true,
     "publishDate": "2026-04-01",
     "lastModified": "2026-04-03",
@@ -134,7 +192,11 @@
     "title": "PIN 块格式详解 (ISO 9564)",
     "excerpt": "深入了解 ISO 9564 PIN 块格式 (0, 1, 2, 3, 4)，它们的安全特性，以及何时使用每种格式。",
     "category": "Payment",
-    "tags": ["PIN Block", "ISO 9564", "支付安全"],
+    "tags": [
+      "PIN Block",
+      "ISO 9564",
+      "支付安全"
+    ],
     "isFeatured": false,
     "publishDate": "2026-01-12",
     "lastModified": "2026-04-03",
@@ -147,7 +209,12 @@
     "title": "DUKPT 密钥派生完整教程",
     "excerpt": "从 BDK 到工作密钥，掌握每笔交易唯一密钥派生 (DUKPT)，包含逐步派生示例。",
     "category": "Payment",
-    "tags": ["DUKPT", "密钥派生", "POS", "ATM"],
+    "tags": [
+      "DUKPT",
+      "密钥派生",
+      "POS",
+      "ATM"
+    ],
     "isFeatured": false,
     "publishDate": "2026-01-10",
     "lastModified": "2026-04-03",
@@ -160,7 +227,12 @@
     "title": "CVV/CVC 计算方法详解",
     "excerpt": "了解卡验证值背后的加密过程，包括 CVV1、CVV2、iCVV 和动态 CVV/CVC3。",
     "category": "Payment",
-    "tags": ["CVV", "CVC", "卡片安全", "EMV"],
+    "tags": [
+      "CVV",
+      "CVC",
+      "卡片安全",
+      "EMV"
+    ],
     "isFeatured": false,
     "publishDate": "2026-01-08",
     "lastModified": "2026-04-03",
@@ -173,7 +245,13 @@
     "title": "ISO 8583 支付消息：结构、位图与数据元素",
     "excerpt": "了解 ISO 8583 金融交易消息的工作原理——MTI、位图解析、数据元素、响应码，以及 PIN/MAC 的作用。",
     "category": "Payment",
-    "tags": ["ISO 8583", "位图", "ATM", "POS", "支付协议"],
+    "tags": [
+      "ISO 8583",
+      "位图",
+      "ATM",
+      "POS",
+      "支付协议"
+    ],
     "isFeatured": false,
     "publishDate": "2026-04-01",
     "lastModified": "2026-04-03",
@@ -186,7 +264,13 @@
     "title": "Base64 编码详解：标准、URL 安全与使用场景",
     "excerpt": "Base64 全面指南——工作原理、标准与 URL 安全变体、在 JWT 和证书中的应用，以及常见错误。",
     "category": "PKI",
-    "tags": ["Base64", "编码", "JWT", "PEM", "Base64url"],
+    "tags": [
+      "Base64",
+      "编码",
+      "JWT",
+      "PEM",
+      "Base64url"
+    ],
     "isFeatured": false,
     "publishDate": "2026-04-01",
     "lastModified": "2026-04-03",
@@ -199,7 +283,13 @@
     "title": "格式保留加密 (FPE)：FF1、FF3-1 与令牌化",
     "excerpt": "了解格式保留加密的工作原理——FF1 和 FF3-1 算法、信用卡令牌化、PCI DSS 合规，以及何时使用 FPE 而非传统加密。",
     "category": "Cipher",
-    "tags": ["FPE", "FF1", "FF3-1", "令牌化", "PCI DSS"],
+    "tags": [
+      "FPE",
+      "FF1",
+      "FF3-1",
+      "令牌化",
+      "PCI DSS"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -212,7 +302,13 @@
     "title": "字符编码详解：ASCII、EBCDIC、十六进制与二进制",
     "excerpt": "理解字符编码基础——ASCII 表、银行系统中的 EBCDIC、十六进制和二进制表示，以及编码兼容性问题。",
     "category": "Generic",
-    "tags": ["ASCII", "EBCDIC", "十六进制", "二进制", "编码"],
+    "tags": [
+      "ASCII",
+      "EBCDIC",
+      "十六进制",
+      "二进制",
+      "编码"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -225,7 +321,12 @@
     "title": "BCD（二进制编码十进制）：压缩、非压缩与金融消息",
     "excerpt": "BCD 编码实用指南——压缩与非压缩格式、ISO 8583 金融消息中的应用，以及 BCD 与十六进制之间的转换。",
     "category": "Generic",
-    "tags": ["BCD", "二进制编码十进制", "ISO 8583", "编码"],
+    "tags": [
+      "BCD",
+      "二进制编码十进制",
+      "ISO 8583",
+      "编码"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -238,7 +339,13 @@
     "title": "校验位：Luhn 算法、Mod 10 与验证方法",
     "excerpt": "校验位算法工作原理——Luhn 公式逐步解析、Mod 10 和 Mod 9 变体、信用卡验证和 IMEI 校验。",
     "category": "Generic",
-    "tags": ["Luhn", "校验位", "Mod 10", "验证", "信用卡"],
+    "tags": [
+      "Luhn",
+      "校验位",
+      "Mod 10",
+      "验证",
+      "信用卡"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -251,7 +358,12 @@
     "title": "Base94 编码：紧凑数据表示",
     "excerpt": "了解 Base94 编码——与 Base64 的区别、完整可打印 ASCII 字符集、压缩效率和实际应用场景。",
     "category": "Generic",
-    "tags": ["Base94", "编码", "Base64", "压缩"],
+    "tags": [
+      "Base94",
+      "编码",
+      "Base64",
+      "压缩"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -264,7 +376,13 @@
     "title": "RSA DER 公钥：格式、结构与解码",
     "excerpt": "RSA 公钥的编码方式——DER 和 PEM 格式、ASN.1 结构、提取模数和指数、PKCS#1 与 PKCS#8 的区别。",
     "category": "PKI",
-    "tags": ["RSA", "DER", "ASN.1", "公钥", "PKCS"],
+    "tags": [
+      "RSA",
+      "DER",
+      "ASN.1",
+      "公钥",
+      "PKCS"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -277,10 +395,20 @@
     "title": "SSL/TLS 证书：X.509 结构、证书链与验证",
     "excerpt": "SSL/TLS 证书完整指南——X.509 结构、证书链、自签名证书、CSR 生成和证书有效期。",
     "category": "PKI",
-    "tags": ["SSL", "TLS", "X.509", "证书", "PKI"],
+    "tags": [
+      "SSL",
+      "TLS",
+      "X.509",
+      "证书",
+      "PKI",
+      "SAN",
+      "CSR",
+      "Certificate chain",
+      "证书换发"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
-    "lastModified": "2026-05-21",
+    "lastModified": "2026-12-02",
     "readTime": 10,
     "relatedTool": "/ssl-certificates",
     "relatedToolName": "SSL 证书解析器"
@@ -290,7 +418,13 @@
     "title": "UUID 生成：v1、v4、v5 及使用场景",
     "excerpt": "UUID 全面指南——版本差异、随机性保证、碰撞概率，以及为数据库和 API 选择正确的 UUID 版本。",
     "category": "Generic",
-    "tags": ["UUID", "GUID", "随机数", "数据库", "API"],
+    "tags": [
+      "UUID",
+      "GUID",
+      "随机数",
+      "数据库",
+      "API"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -303,7 +437,12 @@
     "title": "Futurex HSM 密钥管理：MFK 变体与密钥方案",
     "excerpt": "Futurex HSM 如何处理密钥加密——MFK 变体、密钥方案格式（B、C、H、F、G）、KCV 验证和密钥查找操作。",
     "category": "Keys",
-    "tags": ["Futurex", "HSM", "MFK", "密钥管理"],
+    "tags": [
+      "Futurex",
+      "HSM",
+      "MFK",
+      "密钥管理"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -316,7 +455,12 @@
     "title": "Atalla AKB 密钥块格式：头部、加密与验证",
     "excerpt": "了解 Atalla 密钥块（AKB）格式——头部结构、MFK 加密、KCV 验证，以及 Atalla HSM 如何保护加密密钥。",
     "category": "Keys",
-    "tags": ["Atalla", "AKB", "密钥块", "HSM"],
+    "tags": [
+      "Atalla",
+      "AKB",
+      "密钥块",
+      "HSM"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -329,7 +473,12 @@
     "title": "SafeNet 密钥管理：Luna HSM 与 KM 密钥变体",
     "excerpt": "SafeNet（Thales Luna）HSM 如何管理密钥——KM 密钥加密、基于变体的密钥查找，以及 HSM 之间的密钥传输。",
     "category": "Keys",
-    "tags": ["SafeNet", "Luna", "HSM", "密钥管理"],
+    "tags": [
+      "SafeNet",
+      "Luna",
+      "HSM",
+      "密钥管理"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -342,7 +491,12 @@
     "title": "Thales LMK 密钥加密：方案、变体与密钥类型",
     "excerpt": "深入探讨 Thales 基于 LMK 的密钥加密——密钥方案格式（ZMK、TMK、ZPK）、变体加密原理和密钥块标准。",
     "category": "Keys",
-    "tags": ["Thales", "LMK", "密钥加密", "HSM"],
+    "tags": [
+      "Thales",
+      "LMK",
+      "密钥加密",
+      "HSM"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -355,7 +509,12 @@
     "title": "Thales 密钥块格式：头部、TLV 与 TR-31 对比",
     "excerpt": "了解 Thales 专有密钥块格式——头部字段、TLV 结构、与 TR-31 的区别，以及实际编码示例。",
     "category": "Keys",
-    "tags": ["Thales", "密钥块", "TLV", "TR-31"],
+    "tags": [
+      "Thales",
+      "密钥块",
+      "TLV",
+      "TR-31"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -365,23 +524,38 @@
   },
   {
     "slug": "message-parser-iso8583-guide",
-    "title": "ISO 8583 消息解析器：MTI、位图与数据元素",
+    "title": "ISO 8583 报文解析器：MTI、位图与数据元素",
     "excerpt": "如何解析 ISO 8583 金融交易消息——消息类型标识符、位图解码、数据元素定义，以及 ATM NDC/Wincor 格式。",
     "category": "Payment",
-    "tags": ["ISO 8583", "消息解析器", "位图", "ATM", "POS"],
+    "tags": [
+      "ISO 8583",
+      "报文解析器",
+      "位图",
+      "ATM",
+      "POS",
+      "DE55",
+      "ICC Data",
+      "LLLVAR",
+      "EMV TLV"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
-    "lastModified": "2026-05-21",
+    "lastModified": "2026-12-02",
     "readTime": 9,
     "relatedTool": "/message-parser",
-    "relatedToolName": "消息解析器工具"
+    "relatedToolName": "报文解析器工具"
   },
   {
     "slug": "as2805-australian-payment-standard",
     "title": "AS2805：澳大利亚终端密钥与 MAC 支付标准",
     "excerpt": "了解 AS2805 标准——终端密钥集生成、PIN 块转换、MAC 计算方法和 OWF（HMAC-SHA256）。",
     "category": "Payment",
-    "tags": ["AS2805", "澳大利亚支付", "终端密钥", "MAC"],
+    "tags": [
+      "AS2805",
+      "澳大利亚支付",
+      "终端密钥",
+      "MAC"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -394,7 +568,12 @@
     "title": "AMEX CSC：卡安全码计算（CSC3/CSC4/CSC5）",
     "excerpt": "美国运通卡安全码的计算方式——CSC3、CSC4、CSC5 算法，与 CVV 的区别，以及 AMEX 特有的卡片特征。",
     "category": "Payment",
-    "tags": ["AMEX", "CSC", "卡安全码", "EMV"],
+    "tags": [
+      "AMEX",
+      "CSC",
+      "卡安全码",
+      "EMV"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -407,7 +586,12 @@
     "title": "Mastercard 动态 CVC3：EMV 验证与 ATC",
     "excerpt": "了解 Mastercard 动态 CVC3——EMV 验证流程、应用交易计数器（ATC）、不可预测数和磁道数据的使用。",
     "category": "Payment",
-    "tags": ["Mastercard", "CVC3", "EMV", "动态 CVV"],
+    "tags": [
+      "Mastercard",
+      "CVC3",
+      "EMV",
+      "动态 CVV"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -420,7 +604,12 @@
     "title": "DUKPT AES：下一代支付终端密钥派生",
     "excerpt": "基于 AES 的 DUKPT 工作原理——与 TDEA-DUKPT 的区别、IK/BDK 层次结构、工作密钥派生，以及从旧版 DUKPT 的迁移。",
     "category": "Payment",
-    "tags": ["DUKPT", "AES", "密钥派生", "支付"],
+    "tags": [
+      "DUKPT",
+      "AES",
+      "密钥派生",
+      "支付"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -433,7 +622,12 @@
     "title": "PIN 块 AES（格式 4）：基于 AES 的 ISO 9564",
     "excerpt": "ISO 9564 格式 4 PIN 块的工作原理——PIN 的 AES 加密、与格式 0 的比较，以及实现注意事项。",
     "category": "Payment",
-    "tags": ["PIN Block", "AES", "ISO 9564", "格式 4"],
+    "tags": [
+      "PIN Block",
+      "AES",
+      "ISO 9564",
+      "格式 4"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -446,7 +640,11 @@
     "title": "PIN 偏移量（IBM 3624）：PIN 验证与十进制化",
     "excerpt": "IBM 3624 PIN 验证的工作原理——十进制化表、PIN 偏移量计算、验证方法，以及与 PVV 的比较。",
     "category": "Payment",
-    "tags": ["PIN 偏移量", "IBM 3624", "PIN 验证"],
+    "tags": [
+      "PIN 偏移量",
+      "IBM 3624",
+      "PIN 验证"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -459,7 +657,12 @@
     "title": "PIN PVV（VISA）：PIN 验证值计算",
     "excerpt": "VISA 的 PIN 验证值（PVV）系统工作原理——PDK 加密、PVKI 选择、PVV 计算和验证，以及与 PIN 偏移量的比较。",
     "category": "Payment",
-    "tags": ["PVV", "VISA", "PIN 验证", "PDK"],
+    "tags": [
+      "PVV",
+      "VISA",
+      "PIN 验证",
+      "PDK"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -472,7 +675,12 @@
     "title": "ZKA：德国银行会话密钥与 PIN 标准",
     "excerpt": "了解 ZKA 标准——会话密钥（SK-pac）派生、PIN 加密、MAC 计算，以及德国支付终端的要求。",
     "category": "Payment",
-    "tags": ["ZKA", "德国银行", "会话密钥", "PIN"],
+    "tags": [
+      "ZKA",
+      "德国银行",
+      "会话密钥",
+      "PIN"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
@@ -485,20 +693,31 @@
     "title": "VISA 证书验证：CA 密钥、发卡行证书与 EMV",
     "excerpt": "VISA 证书验证的工作原理——VSDC CA 公钥、发卡行证书验证、签名数据验证和 EMV 证书链。",
     "category": "Payment",
-    "tags": ["VISA", "证书", "EMV", "CA 密钥"],
+    "tags": [
+      "VISA",
+      "证书",
+      "EMV",
+      "CA 密钥"
+    ],
     "isFeatured": false,
     "publishDate": "2026-05-21",
     "lastModified": "2026-05-21",
     "readTime": 9,
     "relatedTool": "/payments-visa-certificates",
-    "relatedToolName": "VISA 证书验证器"
+    "relatedToolName": "VISA 证书格式检查"
   },
   {
     "slug": "aes-gcm-vs-cbc",
     "title": "AES-GCM 与 AES-CBC 对比：应该选择哪种模式？",
     "excerpt": "从安全性、认证能力、IV 要求、性能和兼容性对比 AES-GCM 与 AES-CBC，帮助新旧系统选择正确的加密模式。",
     "category": "Cipher",
-    "tags": ["AES", "GCM", "CBC", "认证加密", "AEAD"],
+    "tags": [
+      "AES",
+      "GCM",
+      "CBC",
+      "认证加密",
+      "AEAD"
+    ],
     "isFeatured": true,
     "publishDate": "2026-09-22",
     "lastModified": "2026-09-22",
@@ -511,7 +730,13 @@
     "title": "AES IV 与 Nonce 重用：风险与防范",
     "excerpt": "理解 IV 或 Nonce 重用为何会破坏 AES-CBC、CTR 和 GCM 的安全性，并学习安全生成、存储及并发分配方案。",
     "category": "Cipher",
-    "tags": ["AES", "IV", "Nonce", "GCM", "加密错误"],
+    "tags": [
+      "AES",
+      "IV",
+      "Nonce",
+      "GCM",
+      "加密错误"
+    ],
     "isFeatured": false,
     "publishDate": "2026-09-22",
     "lastModified": "2026-09-22",
@@ -524,7 +749,13 @@
     "title": "AES 的 PKCS#7 填充：原理、示例与安全解填充",
     "excerpt": "逐字节理解 PKCS#7 填充，掌握完整分组填充、验证规则、常见错误，以及 AES-CBC 中的安全解填充方法。",
     "category": "Cipher",
-    "tags": ["AES", "PKCS#7", "填充", "CBC", "填充预言机"],
+    "tags": [
+      "AES",
+      "PKCS#7",
+      "填充",
+      "CBC",
+      "填充预言机"
+    ],
     "isFeatured": false,
     "publishDate": "2026-09-22",
     "lastModified": "2026-09-22",
@@ -537,7 +768,13 @@
     "title": "Web Crypto AES-GCM：浏览器加密实现指南",
     "excerpt": "使用 Web Crypto API 正确实现 AES-GCM，包括安全密钥生成、唯一 Nonce、附加认证数据和可移植密文封装。",
     "category": "Cipher",
-    "tags": ["AES-GCM", "Web Crypto API", "JavaScript", "浏览器", "AEAD"],
+    "tags": [
+      "AES-GCM",
+      "Web Crypto API",
+      "JavaScript",
+      "浏览器",
+      "AEAD"
+    ],
     "isFeatured": true,
     "publishDate": "2026-09-22",
     "lastModified": "2026-09-22",
@@ -550,7 +787,13 @@
     "title": "AES 测试向量：浏览器与加密库验证实验室",
     "excerpt": "使用 CryptoJS、Web Crypto 和 HSM Kit 浏览器工具复现 NIST AES-128、AES-192、AES-256、ECB 与 CBC 已知答案向量。",
     "category": "Cipher",
-    "tags": ["AES", "测试向量", "NIST", "Web Crypto", "互操作"],
+    "tags": [
+      "AES",
+      "测试向量",
+      "NIST",
+      "Web Crypto",
+      "互操作"
+    ],
     "isFeatured": true,
     "publishDate": "2026-09-23",
     "lastModified": "2026-09-23",

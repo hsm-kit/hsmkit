@@ -371,7 +371,7 @@ openssl s_client -connect example.com:443
 
 ## Try It Yourself
 
-Use our [SSL Certificate Parser](/ssl-certificates) to:
+Use our [SSL Certificate Parser](/ssl-certificates/) to:
 
 - Parse and inspect X.509 certificates
 - View all certificate fields and extensions
@@ -380,3 +380,9 @@ Use our [SSL Certificate Parser](/ssl-certificates) to:
 - Check validity dates and issuer information
 
 All processing happens in your browser — your certificates never leave your device.
+
+## Troubleshoot a certificate renewal
+
+1. Open Certificate chain in the [certificate tool](/ssl-certificates/) and load the example. The leaf and intermediate are filled in above the trusted test root. You can also import the [test chain PEM](/test-vectors/x509-chain.pem) and [test root PEM](/test-vectors/x509-root.pem) manually.
+2. Check the chain for `api.example.test`. During the sample certificate validity period, the result should contain the leaf, intermediate and trusted root. Replace the hostname with `ignored.test` to reproduce a DNS SAN mismatch.
+3. During renewal, inspect both certificates for the expected DNS SAN and validity around the switchover, then verify the new chain with the intended trust root. If the checker cannot find a trusted root, confirm that you included the intermediate certificate with the leaf.

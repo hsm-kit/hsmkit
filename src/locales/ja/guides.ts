@@ -1,8 +1,11 @@
+import common from './common';
+import { guideLinks } from './menu';
+
 // Japanese translations - Guides section
 export default {
   guides: {
     // Page title and hero section
-    title: 'セキュリティナレッジベース',
+    title: guideLinks.title,
     subtitle: '暗号化、決済セキュリティ、HSM管理に関する詳細ガイド。',
     heroTagline: 'ツールの背後にある概念をマスターする。',
     
@@ -32,12 +35,12 @@ export default {
     lastUpdated: '最終更新',
     noArticles: '記事が見つかりません。',
     searchPlaceholder: 'ガイドを検索...',
-    exploreTools: 'ツールを探す',
+    exploreTools: guideLinks.exploreTools,
     noSearchResults: '検索結果がありません',
     readNext: '続きを読む',
     
     // Article page
-    onThisPage: 'このページの内容',
+    onThisPage: common.common.onThisPage,
     relatedTool: '関連ツール',
     openTool: 'ツールを開く',
     needToCalculate: '今すぐ計算が必要ですか？',

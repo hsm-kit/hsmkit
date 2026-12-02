@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { CMACTool } from '../../components/payment';
+import CMACTool from '../../components/payment/CMACTool';
 
 export default createToolPage(CMACTool, {
   seoKey: 'cmac',

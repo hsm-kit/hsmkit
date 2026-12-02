@@ -1,0 +1,40 @@
+const emv = {
+  emv: {
+    input: "TLV hexadecimal data",
+    placeholder: "Paste TLV or the ISO 8583 DE55 field value",
+    tagTree: "Tag tree",
+    tagOffset: "Tag offset",
+    valueOffset: "Value offset",
+    paddingOnly: "The input contains only padding bytes",
+    parseFailed: "Unable to parse the TLV data.",
+    errors: {
+      invalidHex: "Invalid EMV TLV hexadecimal data at byte {{offset}}",
+      incompleteByte: "Incomplete hexadecimal byte at byte {{offset}}",
+      nesting: "EMV TLV nesting exceeds 16 levels at byte {{offset}}",
+      invalidTag: "Invalid EMV tag at byte {{offset}}",
+      missingLength: "Missing length for tag {{tag}} at byte {{offset}}",
+      invalidLength: "Invalid length for tag {{tag}} at byte {{offset}}",
+      truncatedTag: "Truncated tag {{tag}} at byte {{offset}}",
+    },
+    tags: {
+      "50": "Application Label",
+      "57": "Track 2 Equivalent Data",
+      "5A": "Application PAN",
+      "82": "Application Interchange Profile",
+      "84": "Dedicated File Name",
+      "95": "Terminal Verification Results",
+      "9A": "Transaction Date",
+      "9C": "Transaction Type",
+      "5F2A": "Transaction Currency Code",
+      "9F02": "Amount, Authorised",
+      "9F03": "Amount, Other",
+      "9F10": "Issuer Application Data",
+      "9F26": "Application Cryptogram",
+      "9F27": "Cryptogram Information Data",
+      "9F36": "Application Transaction Counter",
+      "9F37": "Unpredictable Number",
+    },
+  },
+};
+
+export default emv;

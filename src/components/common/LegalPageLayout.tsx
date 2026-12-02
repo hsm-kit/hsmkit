@@ -4,6 +4,7 @@ import { SEO } from './SEO';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useTheme } from '../../hooks/useTheme';
 import { normalizeSiteUrl } from '../../utils/publicUrl';
+import { getLocalizedPagePath, getPageAlternates } from '../../utils/pagePath';
 
 const { Title, Text } = Typography;
 
@@ -41,10 +42,11 @@ export const LegalPageLayout: React.FC<LegalPageLayoutProps> = ({
   children,
   structuredData,
 }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { isDark } = useTheme();
   const schemaId = useId();
-  const canonicalUrl = normalizeSiteUrl(canonical);
+  const englishPath = new URL(normalizeSiteUrl(canonical)).pathname;
+  const canonicalUrl = `https://hsmkit.com${getLocalizedPagePath(englishPath, language)}`;
   const relatedPages = [
     { href: '/about/', label: t.footer.about },
     { href: '/editorial-policy/', label: t.footer.editorialPolicy },
@@ -52,11 +54,11 @@ export const LegalPageLayout: React.FC<LegalPageLayoutProps> = ({
     { href: '/privacy-policy/', label: t.footer.privacyPolicy },
     { href: '/terms-of-service/', label: t.footer.termsOfService },
     { href: '/disclaimer/', label: t.footer.disclaimer },
-  ].filter(({ href }) => canonicalUrl !== `https://hsmkit.com${href}`);
+  ].filter(({ href }) => href !== englishPath);
 
   const tableOfContents = (
-    <nav className="legal-toc" aria-label={t.guides.onThisPage}>
-      <div className="legal-toc-title">{t.guides.onThisPage}</div>
+    <nav className="legal-toc" aria-label={t.common.onThisPage}>
+      <div className="legal-toc-title">{t.common.onThisPage}</div>
       <ol>
         {sections.map((section, index) => (
           <li key={section.id}>
@@ -87,6 +89,7 @@ export const LegalPageLayout: React.FC<LegalPageLayoutProps> = ({
         description={seoDescription}
         keywords={seoKeywords}
         canonical={canonicalUrl}
+        alternates={getPageAlternates(englishPath)}
       />
 
       <article className={`legal-page${isDark ? ' legal-page-dark' : ''}`}>
@@ -102,7 +105,7 @@ export const LegalPageLayout: React.FC<LegalPageLayoutProps> = ({
         </header>
 
         <details className="legal-toc-mobile">
-          <summary>{t.guides.onThisPage}</summary>
+          <summary>{t.common.onThisPage}</summary>
           {tableOfContents}
         </details>
 
@@ -112,7 +115,7 @@ export const LegalPageLayout: React.FC<LegalPageLayoutProps> = ({
             {children}
             <nav className="legal-related" aria-label={title}>
               {relatedPages.map((page) => (
-                <a href={page.href} key={page.href}>{page.label}</a>
+                <a href={getLocalizedPagePath(page.href, language)} key={page.href}>{page.label}</a>
               ))}
             </nav>
           </div>

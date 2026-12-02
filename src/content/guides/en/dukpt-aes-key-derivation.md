@@ -13,7 +13,7 @@ NIST deprecated 3DES in 2023, making AES-DUKPT the recommended approach for new 
 | Encryption algorithm | Triple DES | AES-128/192/256 |
 | Key size | 16 bytes (2-key) | 16, 24, or 32 bytes |
 | Counter space | 2¹ transactions | 2²⁴ transactions |
-| Derivation method | XOR-based | CMAC-based (NIST SP 800-108) |
+| Derivation method | XOR-based | AES block encryption with X9.24-3 derivation data |
 | PIN block format | Format 0/3 | Format 4 (AES) |
 | Standard | ANSI X9.24-1 | ANSI X9.24-3 |
 | Security level | Legacy | Modern |
@@ -59,13 +59,13 @@ AES-DUKPT pre-computes a set of future keys during initialization:
 
 ### Step 1: Derive the Initial Key
 
-The IK is derived from the BDK using CMAC-based derivation:
+To derive the IK, use the BDK with derivation data containing the 8-byte Initial Key ID.
 
 ```
 IK = KDF(BDK, IKSN_data)
 ```
 
-Where KDF is the NIST SP 800-108 Key Derivation Function using CMAC in counter mode.
+The derivation data includes the initial-key usage identifier and the target algorithm and key length.
 
 ### Step 2: Derive Transaction Keys
 
@@ -90,39 +90,9 @@ From the transaction key, derive specific working keys for different purposes:
 
 Each working key is derived by applying the KDF with a different context/label.
 
-## CMAC-Based Derivation
+## Verify a Working Key
 
-Unlike TDEA-DUKPT's XOR-based approach, AES-DUKPT uses CMAC (Cipher-based Message Authentication Code):
-
-```
-Derived_Key = AES-CMAC(Derivation_Key, Input_Data)
-```
-
-This provides:
-- Stronger cryptographic properties
-- Better diffusion of input changes
-- Alignment with NIST recommendations
-
-## Practical Example
-
-Given:
-- BDK: `0123456789ABCDEFFEDCBA98765432100123456789ABCDEF`
-- IKSN: `FFFF9876543210E00000`
-
-**Step 1: Derive IK**
-```
-IK: (derived using CMAC-based KDF)
-```
-
-**Step 2: Derive Transaction Key for Counter 1**
-```
-Transaction Key: (derived from IK and counter)
-```
-
-**Step 3: Derive PIN Encryption Key**
-```
-PEK: (derived using PIN-specific context)
-```
+In the [DUKPT AES tool](/payments-dukpt-aes), run the test vectors or select a vector to fill in the form. To reproduce the AES-128 PIN vector, use the BDK `000102030405060708090A0B0C0D0E0F`, KSN `123456789012345680000003`, key type AES-128, and usage PIN encryption. The expected working key is `FF7A2F12A24455B03E4993071178BA3F`.
 
 ## Security Properties
 
@@ -136,7 +106,7 @@ AES-DUKPT provides forward secrecy through the key derivation tree:
 
 ### Larger Counter Space
 
-AES-DUKPT supports 2²⁴ (approximately 16.7 million) transactions per device, compared to TDEA-DUKPT's 2¹ (approximately 2 million).
+The AES DUKPT KSN has a 32-bit transaction counter. The traditional TDEA DUKPT KSN has a 21-bit counter.
 
 ### Algorithm Strength
 

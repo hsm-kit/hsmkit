@@ -1,14 +1,17 @@
+import common from './common';
+import { guideLinks } from './menu';
+
 // Chinese translations - Guides section
 export default {
   guides: {
     // Page title and hero section
-    title: '安全知识库',
+    title: guideLinks.title,
     subtitle: '深入了解密码学、支付安全和 HSM 管理的指南。',
     heroTagline: '掌握工具背后的概念。',
     searchPlaceholder: '搜索指南、算法或概念...',
     
     // Header button
-    exploreTools: '探索工具',
+    exploreTools: guideLinks.exploreTools,
     
     // Category filters
     categories: {
@@ -38,7 +41,7 @@ export default {
     noSearchResults: '未找到"{term}"相关指南。尝试搜索"AES"或"密钥"。',
     
     // Article page
-    onThisPage: '本页内容',
+    onThisPage: common.common.onThisPage,
     relatedTool: '相关工具',
     openTool: '打开工具',
     needToCalculate: '现在需要计算吗？',

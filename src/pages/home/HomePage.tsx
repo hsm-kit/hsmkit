@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Card, Typography, Row, Col, Input, Tag, Button, Tooltip, Space, AutoComplete } from 'antd';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   FileSearchOutlined,
   LockOutlined,
@@ -38,12 +38,12 @@ import {
   StarFilled,
 } from '@ant-design/icons';
 import { PageLayout } from '../../components/common/PageLayout';
+import { RoutePrefetchLink } from '../../components/common/RoutePrefetchLink';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useTheme } from '../../hooks/useTheme';
 import { useFavoriteTools, useRecentTools } from '../../hooks/useRecentTools';
-import seoContent from '../../locales/seo';
-import { prefetchRoutePath } from '../../routeConfig';
-import { getEnglishToolPath, getLocalizedToolPath } from '../../utils/toolPath';
+import { getEnglishPagePath, getLocalizedPagePath, getPageAlternates } from '../../utils/pagePath';
+import { toolDirectory } from '../../data/toolRelations';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -64,57 +64,65 @@ interface ToolConfig {
   difficulty: Difficulty;
 }
 
-const toolConfigs: ToolConfig[] = [
+const homeTools: Array<Omit<ToolConfig, 'path'> & { toolId?: string }> = [
   // Symmetric Encryption
-  { icon: <LockOutlined />, titleKey: 'aes', descKey: 'aes', path: '/aes-encryption', color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)', category: 'symmetric', keywords: ['aes', 'encryption', 'symmetric', 'block cipher', '128', '192', '256', 'cbc', 'ecb', 'ctr'], difficulty: 'intermediate' },
-  { icon: <UnlockOutlined />, titleKey: 'des', descKey: 'des', path: '/des-encryption', color: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)', category: 'symmetric', keywords: ['des', '3des', 'triple des', 'encryption', 'symmetric', 'block cipher'], difficulty: 'intermediate' },
-  { icon: <InteractionOutlined />, titleKey: 'fpe', descKey: 'fpe', path: '/fpe-encryption', color: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)', category: 'symmetric', keywords: ['fpe', 'format preserving', 'ff1', 'ff3', 'tokenization'], difficulty: 'intermediate' },
+  { icon: <LockOutlined />, titleKey: 'aes', descKey: 'aes', color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)', category: 'symmetric', keywords: ['aes', 'encryption', 'symmetric', 'block cipher', '128', '192', '256', 'cbc', 'ecb', 'ctr'], difficulty: 'intermediate' },
+  { icon: <UnlockOutlined />, titleKey: 'des', descKey: 'des', color: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)', category: 'symmetric', keywords: ['des', '3des', 'triple des', 'encryption', 'symmetric', 'block cipher'], difficulty: 'intermediate' },
+  { icon: <InteractionOutlined />, titleKey: 'fpe', descKey: 'fpe', color: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)', category: 'symmetric', keywords: ['fpe', 'format preserving', 'ff1', 'ff3', 'tokenization'], difficulty: 'intermediate' },
   // Asymmetric Encryption
-  { icon: <SecurityScanOutlined />, titleKey: 'rsa', descKey: 'rsa', path: '/rsa-encryption', color: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)', category: 'asymmetric', keywords: ['rsa', 'public key', 'private key', 'asymmetric', 'pkcs', 'oaep'], difficulty: 'intermediate' },
-  { icon: <ApiOutlined />, titleKey: 'ecc', descKey: 'ecc', path: '/ecc-encryption', color: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)', category: 'asymmetric', keywords: ['ecc', 'ecdsa', 'elliptic curve', 'secp256k1', 'signature', 'bitcoin'], difficulty: 'intermediate' },
-  { icon: <SafetyOutlined />, titleKey: 'rsaDer', descKey: 'rsaDer', path: '/rsa-der-public-key', color: 'linear-gradient(135deg, #fddb92 0%, #d1fdff 100%)', category: 'asymmetric', keywords: ['rsa', 'der', 'asn1', 'public key', 'pem', 'modulus', 'exponent'], difficulty: 'intermediate' },
-  { icon: <SafetyCertificateOutlined />, titleKey: 'sslCert', descKey: 'sslCert', path: '/ssl-certificates', color: 'linear-gradient(135deg, #5ee7df 0%, #b490ca 100%)', category: 'asymmetric', keywords: ['ssl', 'certificate', 'x509', 'csr', 'pem', 'rsa', 'pki', 'self-signed', 'openssl'], difficulty: 'intermediate' },
+  { icon: <SecurityScanOutlined />, titleKey: 'rsa', descKey: 'rsa', color: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)', category: 'asymmetric', keywords: ['rsa', 'public key', 'private key', 'asymmetric', 'pkcs', 'oaep'], difficulty: 'intermediate' },
+  { icon: <ApiOutlined />, titleKey: 'ecc', descKey: 'ecc', color: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)', category: 'asymmetric', keywords: ['ecc', 'ecdsa', 'elliptic curve', 'secp256k1', 'signature', 'bitcoin'], difficulty: 'intermediate' },
+  { icon: <SafetyOutlined />, titleKey: 'rsaDer', descKey: 'rsaDer', color: 'linear-gradient(135deg, #fddb92 0%, #d1fdff 100%)', category: 'asymmetric', keywords: ['rsa', 'der', 'asn1', 'public key', 'pem', 'modulus', 'exponent'], difficulty: 'intermediate' },
+  { icon: <SafetyCertificateOutlined />, titleKey: 'sslCert', descKey: 'sslCert', color: 'linear-gradient(135deg, #5ee7df 0%, #b490ca 100%)', category: 'asymmetric', keywords: ['ssl', 'certificate', 'x509', 'csr', 'pem', 'rsa', 'pki', 'self-signed', 'openssl'], difficulty: 'intermediate' },
   // Payment/Finance Tools
-  { icon: <BlockOutlined />, titleKey: 'tr31', descKey: 'tr31', path: '/tr31-key-block', color: 'linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)', category: 'payment', keywords: ['tr31', 'key block', 'ansi', 'key management', 'hsm', 'payment'], difficulty: 'advanced' },
-  { icon: <AppstoreAddOutlined />, titleKey: 'pinBlockGeneral', descKey: 'pinBlockGeneral', path: '/payments-pin-blocks-general', color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', category: 'payment', keywords: ['pin block', 'iso 9564', 'format 0', 'format 1', 'format 2', 'format 3', 'format 4', 'encode', 'decode', 'general'], difficulty: 'intermediate' },
-  { icon: <BarsOutlined />, titleKey: 'pinBlockAes', descKey: 'pinBlockAes', path: '/payments-pin-blocks-aes', color: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)', category: 'payment', keywords: ['pin block', 'aes', 'format 4', 'iso 9564', 'encryption', 'aes-128', 'ecb'], difficulty: 'intermediate' },
-  { icon: <CalculatorOutlined />, titleKey: 'pinOffset', descKey: 'pinOffset', path: '/payments-pin-offset', color: 'linear-gradient(135deg, #fddb92 0%, #d1fdff 100%)', category: 'payment', keywords: ['pin offset', 'ibm 3624', 'pin verification', 'decimalization', 'validation data', 'pvv'], difficulty: 'advanced' },
-  { icon: <SecurityScanOutlined />, titleKey: 'pinPvv', descKey: 'pinPvv', path: '/payments-pin-pvv', color: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)', category: 'payment', keywords: ['pin pvv', 'visa pvv', 'pin verification value', 'pdk', 'pvki', 'tsp', 'decimalization'], difficulty: 'advanced' },
-  { icon: <SafetyCertificateOutlined />, titleKey: 'visaCertificates', descKey: 'visaCertificates', path: '/payments-visa-certificates', color: 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)', category: 'payment', keywords: ['visa', 'certificates', 'issuer certificate', 'ca key', 'vsdc', 'emv', 'certificate validation', 'rsa signature', 'ca v92', 'ca v94'], difficulty: 'advanced' },
-  { icon: <KeyOutlined />, titleKey: 'keyGenerator', descKey: 'keyGenerator', path: '/keys-dea', color: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)', category: 'payment', keywords: ['key generator', 'random', 'des', 'aes', 'key component', 'xor', 'keys dea'], difficulty: 'intermediate' },
-  { icon: <SplitCellsOutlined />, titleKey: 'keyshareGenerator', descKey: 'keyshareGenerator', path: '/keyshare-generator', color: 'linear-gradient(135deg, #c471f5 0%, #fa71cd 100%)', category: 'payment', keywords: ['keyshare', 'key share', 'key component', 'split', 'kcv', 'pin'], difficulty: 'advanced' },
-  { icon: <CloudOutlined />, titleKey: 'futurexKeys', descKey: 'futurexKeys', path: '/futurex-keys', color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', category: 'payment', keywords: ['futurex', 'hsm', 'key encryption', 'mfk', 'variant', 'key lookup'], difficulty: 'advanced' },
-  { icon: <DatabaseOutlined />, titleKey: 'atallaKeys', descKey: 'atallaKeys', path: '/atalla-keys', color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)', category: 'payment', keywords: ['atalla', 'akb', 'hsm', 'key block', 'mfk', 'mac'], difficulty: 'advanced' },
-  { icon: <InsuranceOutlined />, titleKey: 'safeNetKeys', descKey: 'safeNetKeys', path: '/safenet-keys', color: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)', category: 'payment', keywords: ['safenet', 'hsm', 'key encryption', 'km key', 'variant', 'key lookup'], difficulty: 'advanced' },
-  { icon: <ContainerOutlined />, titleKey: 'thalesKeys', descKey: 'thalesKeys', path: '/thales-keys', color: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)', category: 'payment', keywords: ['thales', 'hsm', 'lmk', 'key encryption', 'variant', 'key lookup'], difficulty: 'advanced' },
-  { icon: <PartitionOutlined />, titleKey: 'thalesKeyBlock', descKey: 'thalesKeyBlock', path: '/thales-key-block', color: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)', category: 'payment', keywords: ['thales', 'key block', 'kbpk', 'encode', 'decode'], difficulty: 'advanced' },
-  { icon: <AppstoreOutlined />, titleKey: 'bitmap', descKey: 'bitmap', path: '/payments-bitmap', color: 'linear-gradient(135deg, #96fbc4 0%, #f9f586 100%)', category: 'payment', keywords: ['iso 8583', 'bitmap', 'payment message', 'field indicator', 'primary', 'secondary', 'financial', 'transaction'], difficulty: 'intermediate' },
-  { icon: <CreditCardOutlined />, titleKey: 'cvv', descKey: 'cvv', path: '/payments-card-validation-cvvs', color: 'linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%)', category: 'payment', keywords: ['cvv', 'cvc', 'icvv', 'cvv2', 'dcvv', 'card verification', 'cvk', 'payment security'], difficulty: 'intermediate' },
-  { icon: <CreditCardOutlined />, titleKey: 'amexCsc', descKey: 'amexCsc', path: '/payments-card-validation-amex-cscs', color: 'linear-gradient(135deg, #74b9ff 0%, #0984e3 100%)', category: 'payment', keywords: ['amex', 'csc', 'american express', 'card security code', 'csc3', 'csc4', 'csc5'], difficulty: 'intermediate' },
-  { icon: <CreditCardOutlined />, titleKey: 'mastercardCvc3', descKey: 'mastercardCvc3', path: '/payments-card-validation-mastercard-cvc3', color: 'linear-gradient(135deg, #fd79a8 0%, #e84393 100%)', category: 'payment', keywords: ['mastercard', 'cvc3', 'dynamic cvc', 'contactless', 'emv', 'imk', 'atc'], difficulty: 'intermediate' },
-  { icon: <FileSearchOutlined />, titleKey: 'as2805', descKey: 'as2805', path: '/payments-as2805', color: 'linear-gradient(135deg, #ffd6a5 0%, #ffd666 100%)', category: 'payment', keywords: ['as2805', 'iso8583', 'payment', 'financial'], difficulty: 'advanced' },
-  { icon: <SecurityScanOutlined />, titleKey: 'ansiMac', descKey: 'ansiMac', path: '/payments-mac-ansix9', color: 'linear-gradient(135deg, #ff6b9d 0%, #c06c84 100%)', category: 'payment', keywords: ['ansi mac', 'x9.9', 'x9.19', 'wholesale mac', 'retail mac', 'des', '3des', 'financial mac', 'payment mac', 'message authentication'], difficulty: 'intermediate' },
-  { icon: <SafetyCertificateOutlined />, titleKey: 'as2805Mac', descKey: 'as2805Mac', path: '/payments-mac-as2805', color: 'linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%)', category: 'payment', keywords: ['as2805 mac', 'australian mac', 'eftpos mac', 'as2805.4.1', 'method 1', 'method 2', 'des mac', '3des mac', 'payment mac', 'message authentication'], difficulty: 'intermediate' },
-  { icon: <LockOutlined />, titleKey: 'tdesCbcMac', descKey: 'tdesCbcMac', path: '/payments-mac-tdes-cbc-mac', color: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)', category: 'payment', keywords: ['tdes cbc-mac', 'triple des mac', '3des mac', 'cbc mode', 'iso 9797-1', 'padding', 'message authentication', 'payment mac', 'financial mac', 'pci dss', 'emv mac'], difficulty: 'intermediate' },
-  { icon: <SafetyOutlined />, titleKey: 'hmac', descKey: 'hmac', path: '/payments-mac-hmac', color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', category: 'payment', keywords: ['hmac', 'sha256', 'sha512', 'hash-based mac', 'rfc 2104', 'api authentication', 'jwt', 'webhook', 'message authentication', 'api security', 'oauth'], difficulty: 'intermediate' },
-  { icon: <ThunderboltOutlined />, titleKey: 'cmac', descKey: 'cmac', path: '/payments-mac-cmac', color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)', category: 'payment', keywords: ['cmac', 'aes-cmac', 'tdes-cmac', '3des-cmac', 'cipher-based mac', 'nist sp 800-38b', 'message authentication', 'aes cmac 96', 'block cipher mac', 'payment mac', 'financial mac'], difficulty: 'intermediate' },
-  { icon: <ShoppingOutlined />, titleKey: 'retailMac', descKey: 'retailMac', path: '/payments-mac-retail', color: 'linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%)', category: 'payment', keywords: ['retail mac', 'des mac', '3des mac', 'iso 9797-1', 'method 2 padding', 'payment mac', 'financial mac', 'pos mac', 'atm security', '3des finalization'], difficulty: 'intermediate' },
-  { icon: <SecurityScanOutlined />, titleKey: 'iso9797', descKey: 'iso9797', path: '/payments-mac-iso9797-1', color: 'linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%)', category: 'payment', keywords: ['iso 9797', 'iso 9797-1', 'mac', 'message authentication', 'des', '3des', 'cbc-mac', 'algorithm 1', 'algorithm 2', 'algorithm 3', 'padding method', 'financial mac'], difficulty: 'intermediate' },
-  { icon: <BankOutlined />, titleKey: 'zka', descKey: 'zka', path: '/payments-zka', color: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)', category: 'payment', keywords: ['zka', 'german banking', 'session key derivation', 'sk derivation', 'pin encryption', 'mac calculation', 'tdes', '3des', 'german payment standard', 'banking cryptography'], difficulty: 'advanced' },
-  { icon: <ReadOutlined />, titleKey: 'messageParser', descKey: 'messageParser', path: '/message-parser', color: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)', category: 'payment', keywords: ['message parser', 'ndc', 'wincor', 'iso 8583', 'atm', 'financial'], difficulty: 'intermediate' },
-  { icon: <KeyOutlined />, titleKey: 'dukpt', descKey: 'dukpt', path: '/payments-dukpt-iso9797', color: 'linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%)', category: 'payment', keywords: ['dukpt', 'iso 9797', 'bdk', 'ipek', 'ksn', 'pek', 'pin', 'mac', 'pos', 'atm', 'key derivation'], difficulty: 'advanced' },
-  { icon: <SafetyOutlined />, titleKey: 'dukptAes', descKey: 'dukptAes', path: '/payments-dukpt-aes', color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', category: 'payment', keywords: ['dukpt', 'aes', 'aes-128', 'aes-192', 'aes-256', '2tdea', '3tdea', 'working key', 'bdk', 'ksn', 'pek', 'mac gen', 'dek'], difficulty: 'advanced' },
+  { icon: <BlockOutlined />, titleKey: 'tr31', descKey: 'tr31', color: 'linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)', category: 'payment', keywords: ['tr31', 'key block', 'ansi', 'key management', 'hsm', 'payment'], difficulty: 'advanced' },
+  { icon: <AppstoreAddOutlined />, titleKey: 'pinBlockGeneral', descKey: 'pinBlockGeneral', color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', category: 'payment', keywords: ['pin block', 'iso 9564', 'format 0', 'format 1', 'format 2', 'format 3', 'format 4', 'encode', 'decode', 'general'], difficulty: 'intermediate' },
+  { icon: <BarsOutlined />, titleKey: 'pinBlockAes', descKey: 'pinBlockAes', color: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)', category: 'payment', keywords: ['pin block', 'aes', 'format 4', 'iso 9564', 'encryption', 'aes-128', 'ecb'], difficulty: 'intermediate' },
+  { icon: <CalculatorOutlined />, titleKey: 'pinOffset', descKey: 'pinOffset', color: 'linear-gradient(135deg, #fddb92 0%, #d1fdff 100%)', category: 'payment', keywords: ['pin offset', 'ibm 3624', 'pin verification', 'decimalization', 'validation data', 'pvv'], difficulty: 'advanced' },
+  { icon: <SecurityScanOutlined />, titleKey: 'pinPvv', descKey: 'pinPvv', color: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)', category: 'payment', keywords: ['pin pvv', 'visa pvv', 'pin verification value', 'pdk', 'pvki', 'tsp', 'decimalization'], difficulty: 'advanced' },
+  { icon: <SafetyCertificateOutlined />, titleKey: 'visaCertificates', descKey: 'visaCertificates', color: 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)', category: 'payment', keywords: ['visa', 'certificates', 'issuer certificate', 'ca key', 'vsdc', 'emv', 'certificate validation', 'rsa signature', 'ca v92', 'ca v94'], difficulty: 'advanced' },
+  { icon: <KeyOutlined />, titleKey: 'keyGenerator', descKey: 'keyGenerator', color: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)', category: 'payment', keywords: ['key generator', 'random', 'des', 'aes', 'key component', 'xor', 'keys dea'], difficulty: 'intermediate' },
+  { icon: <SplitCellsOutlined />, titleKey: 'keyshareGenerator', descKey: 'keyshareGenerator', toolId: 'keyshare', color: 'linear-gradient(135deg, #c471f5 0%, #fa71cd 100%)', category: 'payment', keywords: ['keyshare', 'key share', 'key component', 'split', 'kcv', 'pin'], difficulty: 'advanced' },
+  { icon: <CloudOutlined />, titleKey: 'futurexKeys', descKey: 'futurexKeys', color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', category: 'payment', keywords: ['futurex', 'hsm', 'key encryption', 'mfk', 'variant', 'key lookup'], difficulty: 'advanced' },
+  { icon: <DatabaseOutlined />, titleKey: 'atallaKeys', descKey: 'atallaKeys', color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)', category: 'payment', keywords: ['atalla', 'akb', 'hsm', 'key block', 'mfk', 'mac'], difficulty: 'advanced' },
+  { icon: <InsuranceOutlined />, titleKey: 'safeNetKeys', descKey: 'safeNetKeys', toolId: 'safenetKeys', color: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)', category: 'payment', keywords: ['safenet', 'hsm', 'key encryption', 'km key', 'variant', 'key lookup'], difficulty: 'advanced' },
+  { icon: <ContainerOutlined />, titleKey: 'thalesKeys', descKey: 'thalesKeys', color: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)', category: 'payment', keywords: ['thales', 'hsm', 'lmk', 'key encryption', 'variant', 'key lookup'], difficulty: 'advanced' },
+  { icon: <PartitionOutlined />, titleKey: 'thalesKeyBlock', descKey: 'thalesKeyBlock', color: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)', category: 'payment', keywords: ['thales', 'key block', 'kbpk', 'encode', 'decode'], difficulty: 'advanced' },
+  { icon: <AppstoreOutlined />, titleKey: 'bitmap', descKey: 'bitmap', color: 'linear-gradient(135deg, #96fbc4 0%, #f9f586 100%)', category: 'payment', keywords: ['iso 8583', 'bitmap', 'payment message', 'field indicator', 'primary', 'secondary', 'financial', 'transaction'], difficulty: 'intermediate' },
+  { icon: <CreditCardOutlined />, titleKey: 'cvv', descKey: 'cvv', color: 'linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%)', category: 'payment', keywords: ['cvv', 'cvc', 'icvv', 'cvv2', 'dcvv', 'card verification', 'cvk', 'payment security'], difficulty: 'intermediate' },
+  { icon: <CreditCardOutlined />, titleKey: 'amexCsc', descKey: 'amexCsc', color: 'linear-gradient(135deg, #74b9ff 0%, #0984e3 100%)', category: 'payment', keywords: ['amex', 'csc', 'american express', 'card security code', 'csc3', 'csc4', 'csc5'], difficulty: 'intermediate' },
+  { icon: <CreditCardOutlined />, titleKey: 'mastercardCvc3', descKey: 'mastercardCvc3', color: 'linear-gradient(135deg, #fd79a8 0%, #e84393 100%)', category: 'payment', keywords: ['mastercard', 'cvc3', 'dynamic cvc', 'contactless', 'emv', 'imk', 'atc'], difficulty: 'intermediate' },
+  { icon: <FileSearchOutlined />, titleKey: 'as2805', descKey: 'as2805', color: 'linear-gradient(135deg, #ffd6a5 0%, #ffd666 100%)', category: 'payment', keywords: ['as2805', 'iso8583', 'payment', 'financial'], difficulty: 'advanced' },
+  { icon: <SecurityScanOutlined />, titleKey: 'ansiMac', descKey: 'ansiMac', color: 'linear-gradient(135deg, #ff6b9d 0%, #c06c84 100%)', category: 'payment', keywords: ['ansi mac', 'x9.9', 'x9.19', 'wholesale mac', 'retail mac', 'des', '3des', 'financial mac', 'payment mac', 'message authentication'], difficulty: 'intermediate' },
+  { icon: <SafetyCertificateOutlined />, titleKey: 'as2805Mac', descKey: 'as2805Mac', color: 'linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%)', category: 'payment', keywords: ['as2805 mac', 'australian mac', 'eftpos mac', 'as2805.4.1', 'method 1', 'method 2', 'des mac', '3des mac', 'payment mac', 'message authentication'], difficulty: 'intermediate' },
+  { icon: <LockOutlined />, titleKey: 'tdesCbcMac', descKey: 'tdesCbcMac', color: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)', category: 'payment', keywords: ['tdes cbc-mac', 'triple des mac', '3des mac', 'cbc mode', 'iso 9797-1', 'padding', 'message authentication', 'payment mac', 'financial mac', 'pci dss', 'emv mac'], difficulty: 'intermediate' },
+  { icon: <SafetyOutlined />, titleKey: 'hmac', descKey: 'hmac', color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', category: 'payment', keywords: ['hmac', 'sha256', 'sha512', 'hash-based mac', 'rfc 2104', 'api authentication', 'jwt', 'webhook', 'message authentication', 'api security', 'oauth'], difficulty: 'intermediate' },
+  { icon: <ThunderboltOutlined />, titleKey: 'cmac', descKey: 'cmac', color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)', category: 'payment', keywords: ['cmac', 'aes-cmac', 'tdes-cmac', '3des-cmac', 'cipher-based mac', 'nist sp 800-38b', 'message authentication', 'aes cmac 96', 'block cipher mac', 'payment mac', 'financial mac'], difficulty: 'intermediate' },
+  { icon: <ShoppingOutlined />, titleKey: 'retailMac', descKey: 'retailMac', color: 'linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%)', category: 'payment', keywords: ['retail mac', 'des mac', '3des mac', 'iso 9797-1', 'method 2 padding', 'payment mac', 'financial mac', 'pos mac', 'atm security', '3des finalization'], difficulty: 'intermediate' },
+  { icon: <SecurityScanOutlined />, titleKey: 'iso9797', descKey: 'iso9797', toolId: 'iso9797Mac', color: 'linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%)', category: 'payment', keywords: ['iso 9797', 'iso 9797-1', 'mac', 'message authentication', 'des', '3des', 'cbc-mac', 'algorithm 1', 'algorithm 2', 'algorithm 3', 'padding method', 'financial mac'], difficulty: 'intermediate' },
+  { icon: <BankOutlined />, titleKey: 'zka', descKey: 'zka', color: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)', category: 'payment', keywords: ['zka', 'german banking', 'session key derivation', 'sk derivation', 'pin encryption', 'mac calculation', 'tdes', '3des', 'german payment standard', 'banking cryptography'], difficulty: 'advanced' },
+  { icon: <ReadOutlined />, titleKey: 'messageParser', descKey: 'messageParser', color: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)', category: 'payment', keywords: ['message parser', 'ndc', 'wincor', 'iso 8583', 'atm', 'financial'], difficulty: 'intermediate' },
+  { icon: <FieldBinaryOutlined />, titleKey: 'emvTlv', descKey: 'emvTlv', color: 'linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)', category: 'payment', keywords: ['emv', 'tlv', 'ber-tlv', 'de55', 'icc', 'tag'], difficulty: 'intermediate' },
+  { icon: <KeyOutlined />, titleKey: 'dukpt', descKey: 'dukpt', color: 'linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%)', category: 'payment', keywords: ['dukpt', 'iso 9797', 'bdk', 'ipek', 'ksn', 'pek', 'pin', 'mac', 'pos', 'atm', 'key derivation'], difficulty: 'advanced' },
+  { icon: <SafetyOutlined />, titleKey: 'dukptAes', descKey: 'dukptAes', color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', category: 'payment', keywords: ['dukpt', 'aes', 'aes-128', 'aes-192', 'aes-256', '2tdea', '3tdea', 'working key', 'bdk', 'ksn', 'pek', 'mac gen', 'dek'], difficulty: 'advanced' },
   // Encoding Tools
-  { icon: <SwapOutlined />, titleKey: 'encoding', descKey: 'encoding', path: '/character-encoding', color: 'linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)', category: 'encoding', keywords: ['encoding', 'ascii', 'ebcdic', 'hex', 'binary', 'character'], difficulty: 'beginner' },
-  { icon: <FieldBinaryOutlined />, titleKey: 'bcd', descKey: 'bcd', path: '/bcd', color: 'linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)', category: 'encoding', keywords: ['bcd', 'binary coded decimal', 'packed', 'unpacked'], difficulty: 'beginner' },
-  { icon: <FileTextOutlined />, titleKey: 'base64', descKey: 'base64', path: '/base64', color: 'linear-gradient(135deg, #c1dfc4 0%, #deecdd 100%)', category: 'encoding', keywords: ['base64', 'encode', 'decode', 'binary', 'text'], difficulty: 'beginner' },
-  { icon: <CodeOutlined />, titleKey: 'base94', descKey: 'base94', path: '/base94', color: 'linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)', category: 'encoding', keywords: ['base94', 'encode', 'decode', 'compact'], difficulty: 'beginner' },
-  { icon: <FileSearchOutlined />, titleKey: 'asn1', descKey: 'asn1', path: '/asn1-parser', color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', category: 'encoding', keywords: ['asn1', 'der', 'ber', 'x509', 'certificate', 'pkcs'], difficulty: 'beginner' },
+  { icon: <SwapOutlined />, titleKey: 'encoding', descKey: 'encoding', color: 'linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)', category: 'encoding', keywords: ['encoding', 'ascii', 'ebcdic', 'hex', 'binary', 'character'], difficulty: 'beginner' },
+  { icon: <FieldBinaryOutlined />, titleKey: 'bcd', descKey: 'bcd', color: 'linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)', category: 'encoding', keywords: ['bcd', 'binary coded decimal', 'packed', 'unpacked'], difficulty: 'beginner' },
+  { icon: <FileTextOutlined />, titleKey: 'base64', descKey: 'base64', color: 'linear-gradient(135deg, #c1dfc4 0%, #deecdd 100%)', category: 'encoding', keywords: ['base64', 'encode', 'decode', 'binary', 'text'], difficulty: 'beginner' },
+  { icon: <CodeOutlined />, titleKey: 'base94', descKey: 'base94', color: 'linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)', category: 'encoding', keywords: ['base94', 'encode', 'decode', 'compact'], difficulty: 'beginner' },
+  { icon: <FileSearchOutlined />, titleKey: 'asn1', descKey: 'asn1', color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', category: 'encoding', keywords: ['asn1', 'der', 'ber', 'x509', 'certificate', 'pkcs'], difficulty: 'beginner' },
   // Hashing Tools
-  { icon: <NumberOutlined />, titleKey: 'hash', descKey: 'hash', path: '/hashes', color: 'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)', category: 'hashing', keywords: ['hash', 'md5', 'sha1', 'sha256', 'sha512', 'blake2', 'ripemd', 'checksum'], difficulty: 'beginner' },
-  { icon: <CheckCircleOutlined />, titleKey: 'checkDigits', descKey: 'checkDigits', path: '/check-digits', color: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)', category: 'hashing', keywords: ['check digit', 'luhn', 'mod 10', 'mod 9', 'credit card', 'validation'], difficulty: 'beginner' },
-  { icon: <ThunderboltOutlined />, titleKey: 'uuid', descKey: 'uuid', path: '/uuid', color: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)', category: 'hashing', keywords: ['uuid', 'guid', 'unique', 'identifier', 'v1', 'v4', 'v5'], difficulty: 'beginner' },
+  { icon: <NumberOutlined />, titleKey: 'hash', descKey: 'hash', color: 'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)', category: 'hashing', keywords: ['hash', 'md5', 'sha1', 'sha256', 'sha512', 'blake2', 'ripemd', 'checksum'], difficulty: 'beginner' },
+  { icon: <CheckCircleOutlined />, titleKey: 'checkDigits', descKey: 'checkDigits', color: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)', category: 'hashing', keywords: ['check digit', 'luhn', 'mod 10', 'mod 9', 'credit card', 'validation'], difficulty: 'beginner' },
+  { icon: <ThunderboltOutlined />, titleKey: 'uuid', descKey: 'uuid', color: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)', category: 'hashing', keywords: ['uuid', 'guid', 'unique', 'identifier', 'v1', 'v4', 'v5'], difficulty: 'beginner' },
 ];
+
+const toolPaths = new Map(toolDirectory.map(tool => [tool.seoKey, getEnglishPagePath(tool.path)]));
+const toolConfigs: ToolConfig[] = homeTools.map(({ toolId, ...tool }) => {
+  const path = toolPaths.get(toolId ?? tool.titleKey);
+  if (!path) throw new Error(`Missing tool path for ${tool.titleKey}`);
+  return { ...tool, path };
+});
 
 interface ToolCardProps {
   icon: React.ReactNode;
@@ -125,25 +133,21 @@ interface ToolCardProps {
   isDark: boolean;
   viewMode: ViewMode;
   onClick?: () => void;
-  onIntent?: () => void;
   difficulty?: Difficulty;
 }
 
 // 网格视图卡片
-const GridCard: React.FC<Omit<ToolCardProps, 'viewMode'>> = ({ icon, title, description, path, color, isDark, onClick, onIntent, difficulty }) => {
+const GridCard: React.FC<Omit<ToolCardProps, 'viewMode'>> = ({ icon, title, description, path, color, isDark, onClick, difficulty }) => {
   const { t } = useLanguage();
   const difficultyLabel = difficulty === 'beginner' ? (t.common?.beginner || 'Beginner')
     : difficulty === 'intermediate' ? (t.common?.intermediate || 'Intermediate')
     : (t.common?.advanced || 'Advanced');
 
   return (
-  <Link
+  <RoutePrefetchLink
     to={path}
     style={{ textDecoration: 'none' }}
     onClick={onClick}
-    onPointerEnter={onIntent}
-    onFocus={onIntent}
-    onTouchStart={onIntent}
   >
     <Card
       hoverable
@@ -199,19 +203,16 @@ const GridCard: React.FC<Omit<ToolCardProps, 'viewMode'>> = ({ icon, title, desc
         </div>
       )}
     </Card>
-  </Link>
+  </RoutePrefetchLink>
   );
 };
 
 // 列表视图卡片 - 更紧凑
-const ListCard: React.FC<Omit<ToolCardProps, 'viewMode'>> = ({ icon, title, path, color, isDark, onClick, onIntent }) => (
-  <Link
+const ListCard: React.FC<Omit<ToolCardProps, 'viewMode'>> = ({ icon, title, path, color, isDark, onClick }) => (
+  <RoutePrefetchLink
     to={path}
     style={{ textDecoration: 'none', display: 'block' }}
     onClick={onClick}
-    onPointerEnter={onIntent}
-    onFocus={onIntent}
-    onTouchStart={onIntent}
   >
     <Tooltip title={title} placement="top" mouseLeaveDelay={0}>
       <div
@@ -269,7 +270,7 @@ const ListCard: React.FC<Omit<ToolCardProps, 'viewMode'>> = ({ icon, title, path
         </Text>
       </div>
     </Tooltip>
-  </Link>
+  </RoutePrefetchLink>
 );
 
 const ToolCard: React.FC<ToolCardProps> = (props) => {
@@ -283,7 +284,7 @@ const HomePage: React.FC = () => {
   const { language, t } = useLanguage();
   const { isDark } = useTheme();
   const navigate = useNavigate();
-  const seo = seoContent[language]?.home || seoContent.en.home;
+  const seo = t.seo.home;
   const home = t.home;
   const { recentTools, addRecentTool, clearRecentTools } = useRecentTools();
   const { favoriteTools } = useFavoriteTools();
@@ -312,7 +313,7 @@ const HomePage: React.FC = () => {
       icon: config.icon,
       title: (home.tools as Record<string, { title: string; description: string }>)[config.titleKey]?.title || config.titleKey,
       description: (home.tools as Record<string, { title: string; description: string }>)[config.descKey]?.description || '',
-      path: getLocalizedToolPath(config.path, language),
+      path: getLocalizedPagePath(config.path, language),
       color: config.color,
       category: config.category,
       keywords: config.keywords,
@@ -321,10 +322,10 @@ const HomePage: React.FC = () => {
     [home.tools, language]
   );
   const resolvedRecentTools = recentTools
-    .map(recent => tools.find(tool => getEnglishToolPath(tool.path) === getEnglishToolPath(recent.path)))
+    .map(recent => tools.find(tool => getEnglishPagePath(tool.path) === getEnglishPagePath(recent.path)))
     .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
   const resolvedFavoriteTools = favoriteTools
-    .map(path => tools.find(tool => getEnglishToolPath(tool.path) === getEnglishToolPath(path)))
+    .map(path => tools.find(tool => getEnglishPagePath(tool.path) === getEnglishPagePath(path)))
     .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
 
   // 基于搜索词过滤的工具列表（用于计算分类计数）
@@ -474,7 +475,8 @@ const HomePage: React.FC = () => {
       seoTitle={seo.title}
       seoDescription={seo.description}
       seoKeywords={seo.keywords}
-      canonical="https://hsmkit.com"
+      canonical={`https://hsmkit.com${getLocalizedPagePath('/', language)}`}
+      alternates={getPageAlternates('/')}
       faqTitle={seo.faqTitle}
       faqs={seo.faqs}
       usageTitle={seo.usageTitle}
@@ -560,38 +562,32 @@ const HomePage: React.FC = () => {
             <StarFilled /> {t.common?.favorites || 'Favorites'}:
           </Text>
           {resolvedFavoriteTools.map(tool => (
-            <Link
+            <RoutePrefetchLink
               key={tool.path}
               to={tool.path}
               className="home-tool-chip"
-              onPointerEnter={() => prefetchRoutePath(tool.path)}
-              onFocus={() => prefetchRoutePath(tool.path)}
-              onTouchStart={() => prefetchRoutePath(tool.path)}
             >
               <span style={{ background: tool.color }} />
               {tool.title}
-            </Link>
+            </RoutePrefetchLink>
           ))}
         </div>
       )}
 
       {resolvedRecentTools.length > 0 && (
-        <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <div data-recent-tools style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <Text style={{ fontSize: 12, color: isDark ? '#8c8c8c' : '#999', flexShrink: 0 }}>
             <HistoryOutlined /> {home.recentlyUsed || 'Recently Used'}:
           </Text>
           {resolvedRecentTools.map(tool => (
-            <Link
+            <RoutePrefetchLink
               key={tool.path}
               to={tool.path}
               className="home-tool-chip"
-              onPointerEnter={() => prefetchRoutePath(tool.path)}
-              onFocus={() => prefetchRoutePath(tool.path)}
-              onTouchStart={() => prefetchRoutePath(tool.path)}
             >
               <span style={{ background: tool.color }} />
               {tool.title}
-            </Link>
+            </RoutePrefetchLink>
           ))}
           <Button
             type="text"
@@ -754,28 +750,26 @@ const HomePage: React.FC = () => {
       
       {viewMode === 'grid' ? (
         <Row gutter={[24, 24]}>
-          {filteredTools.map((tool, index) => (
-            <Col xs={24} sm={12} lg={8} xl={6} key={index}>
+          {filteredTools.map(tool => (
+            <Col xs={24} sm={12} lg={8} xl={6} key={tool.path}>
               <ToolCard
                 {...tool}
                 isDark={isDark}
                 viewMode={viewMode}
                 onClick={() => addRecentTool(tool.path)}
-                onIntent={() => prefetchRoutePath(tool.path)}
               />
             </Col>
           ))}
         </Row>
       ) : (
         <Row gutter={[16, 12]}>
-          {filteredTools.map((tool, index) => (
-            <Col xs={12} sm={8} md={6} lg={4} xl={4} key={index}>
+          {filteredTools.map(tool => (
+            <Col xs={12} sm={8} md={6} lg={4} xl={4} key={tool.path}>
               <ToolCard
                 {...tool}
                 isDark={isDark}
                 viewMode={viewMode}
                 onClick={() => addRecentTool(tool.path)}
-                onIntent={() => prefetchRoutePath(tool.path)}
               />
             </Col>
           ))}

@@ -1,6 +1,13 @@
 // Korean translations - Menu
+export const guideLinks = {
+  title: '보안 지식 베이스',
+  exploreTools: '도구 탐색',
+};
+
 export default {
   menu: {
+    guides: guideLinks.title,
+    exploreTools: guideLinks.exploreTools,
     keyGenerator: '키 생성',
     tr31: 'TR-31',
     kcv: 'KCV 계산',
@@ -36,6 +43,7 @@ export default {
     // Payments 菜单
     payments: '결제',
     as2805: 'AS2805',
+    emvTlv: 'EMV TLV 디코더',
     bitmap: '비트맵',
     cardValidation: '카드 검증',
     cvvs: 'CVV',

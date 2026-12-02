@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Button, Tabs, message, Divider, Typography, Input, Select, Checkbox, Segmented, Radio } from 'antd';
+import { Alert, Card, Button, Tabs, message, Divider, Typography, Input, Select, Checkbox, Segmented, Radio } from 'antd';
 import { LockOutlined, UnlockOutlined, CopyOutlined } from '@ant-design/icons';
 import { CollapsibleInfo, ExampleButton, FieldLabel } from '../common';
 import { examples } from '../../data/examples';
@@ -102,7 +102,8 @@ interface DecodeResultDetails {
 }
 
 const ThalesKeysTool: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const zh = language === 'zh';
   const { isDark } = useTheme();
   
   // Key Encryption state
@@ -448,20 +449,9 @@ const ThalesKeysTool: React.FC = () => {
       const results: DecodeResultDetails[] = [];
       const seenKeys = new Set<string>();
 
-      // For lookup, we need to know the LMK - in real scenarios this would be configured
-      // Here we'll try with a test LMK or show a message
-      // For demonstration, we'll use a placeholder approach
-      
-      // Try all variants with the test data
+      const testLmk = '0101010101010101' + '7902CD1FD36EF8BA';
       for (const variantOpt of VARIANT_OPTIONS) {
         for (const parityFlag of [true, false]) {
-          // Since we don't have the actual LMK, we'll demonstrate the lookup logic
-          // In real implementation, LMK would be securely stored in HSM
-          
-          // For now, let's create a dummy result structure for demonstration
-          // This would be replaced with actual HSM lookup
-          const testLmk = '0101010101010101' + '7902CD1FD36EF8BA'; // Example LMK
-          
           const decrypted = tryDecrypt(cleanKey, testLmk, variantOpt.value, parityFlag);
           
           if (decrypted && !seenKeys.has(decrypted)) {
@@ -506,9 +496,8 @@ const ThalesKeysTool: React.FC = () => {
           });
         }
         setLookupResults(results);
-        message.success((t.common?.foundResults || 'Found {count} matching result(s)').replace('{count}', String(results.length)));
       } else {
-        setLookupError(t.thalesKeys?.noResults || 'No matching keys found. Note: Key lookup requires configured LMK pairs.');
+        setLookupError(zh ? '示例 LMK 下未找到匹配结果。' : 'No matches with the example LMK.');
       }
     } catch (err) {
       setLookupError((t.thalesKeys?.errorLookup || 'Lookup failed') + ': ' + (err instanceof Error ? err.message : 'Unknown error'));
@@ -746,9 +735,10 @@ const ThalesKeysTool: React.FC = () => {
     },
     {
       key: 'lookup',
-      label: t.thalesKeys?.tabLookup || 'Key Lookup',
+      label: `${t.thalesKeys?.tabLookup || 'Key Lookup'} (${zh ? '演示' : 'Demo'})`,
       children: (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <Alert type="info" showIcon title={zh ? '使用内置示例 LMK 进行查找' : 'Lookup uses a built-in example LMK'} />
           {/* Key Input */}
           <div>
             <FieldLabel
@@ -828,7 +818,7 @@ const ThalesKeysTool: React.FC = () => {
           {lookupResults.length > 0 && (
             <div>
               <Text type="secondary" style={{ fontSize: '12px', marginBottom: 8, display: 'block' }}>
-                Found {lookupResults.length} result(s)
+                {zh ? `演示结果（${lookupResults.length}）` : `Demo results (${lookupResults.length})`}
               </Text>
               <div style={{ 
                 maxHeight: '400px', 

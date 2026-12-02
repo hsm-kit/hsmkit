@@ -1,115 +1,19 @@
 import React, { useState } from 'react';
-import { Card, Button, Tabs, Input, Segmented, message, Typography, Divider } from 'antd';
+import { Alert, Card, Button, Tabs, Input, Segmented, message, Typography, Divider } from 'antd';
 import { LockOutlined, UnlockOutlined, KeyOutlined, CalculatorOutlined } from '@ant-design/icons';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useTheme } from '../../hooks/useTheme';
 import { CollapsibleInfo, ResultCard, ExampleButton, FieldLabel } from '../common';
 import CryptoJS from 'crypto-js';
+import { calculateCmac } from '../../utils/cmac';
+import { cleanHex, isValidHex } from '../../utils/hex';
 import { examples } from '../../data/examples';
+import { VectorChecks } from '../common/VectorChecks';
+import { readVectorChoice, readVectorHex } from '../../utils/toolVectors';
+import { deriveAesDukptKey, dukptAesUsages, dukptAesVectors, type DukptAesUsage, type DukptWorkingKeyType as WorkingKeyType } from '../../utils/dukpt';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
-
-type WorkingKeyType = '2TDEA' | '3TDEA' | 'AES-128' | 'AES-192' | 'AES-256';
-
-// DUKPT AES Key Derivation
-const deriveWorkingKey = (
-  bdk: string,
-  ksn: string,
-  keyType: WorkingKeyType
-): string => {
-  const cleanBdk = bdk.replace(/\s/g, '').toUpperCase();
-  const cleanKsn = ksn.replace(/\s/g, '').toUpperCase();
-  
-  // For AES DUKPT, use AES-CMAC for derivation
-  // Simplified implementation - in production, use proper AES-CMAC
-  
-  const ksnBase = cleanKsn.substring(0, 16);
-  const counter = parseInt(cleanKsn.substring(16), 16);
-  
-  // Initial key derivation
-  const bdkKey = CryptoJS.enc.Hex.parse(cleanBdk);
-  const ksnData = CryptoJS.enc.Hex.parse(ksnBase);
-  
-  let derivedKey: CryptoJS.lib.WordArray;
-  
-  if (keyType === '2TDEA' || keyType === '3TDEA') {
-    // Use 3DES for TDEA
-    const leftHalf = CryptoJS.TripleDES.encrypt(ksnData, bdkKey, {
-      mode: CryptoJS.mode.ECB,
-      padding: CryptoJS.pad.NoPadding,
-    }).ciphertext;
-    
-    const mask = CryptoJS.enc.Hex.parse('C0C0C0C000000000C0C0C0C000000000');
-    const xoredData = CryptoJS.lib.WordArray.create(
-      ksnData.words.map((w, i) => w ^ mask.words[i]),
-      8
-    );
-    
-    const rightHalf = CryptoJS.TripleDES.encrypt(xoredData, bdkKey, {
-      mode: CryptoJS.mode.ECB,
-      padding: CryptoJS.pad.NoPadding,
-    }).ciphertext;
-    
-    derivedKey = leftHalf.concat(rightHalf);
-  } else {
-    // Use AES for AES-128/192/256
-    const keySize = keyType === 'AES-128' ? 16 : keyType === 'AES-192' ? 24 : 32;
-    
-    // AES encryption
-    derivedKey = CryptoJS.AES.encrypt(ksnData, bdkKey, {
-      mode: CryptoJS.mode.ECB,
-      padding: CryptoJS.pad.NoPadding,
-    }).ciphertext;
-    
-    // Truncate or extend to required key size
-    if (derivedKey.sigBytes > keySize) {
-      derivedKey = CryptoJS.lib.WordArray.create(
-        derivedKey.words.slice(0, keySize / 4),
-        keySize
-      );
-    } else if (derivedKey.sigBytes < keySize) {
-      // Extend by concatenating encrypted counter
-      const counterData = CryptoJS.enc.Hex.parse(counter.toString(16).padStart(32, '0'));
-      const extension = CryptoJS.AES.encrypt(counterData, bdkKey, {
-        mode: CryptoJS.mode.ECB,
-        padding: CryptoJS.pad.NoPadding,
-      }).ciphertext;
-      
-      derivedKey = derivedKey.concat(extension);
-      derivedKey = CryptoJS.lib.WordArray.create(
-        derivedKey.words.slice(0, keySize / 4),
-        keySize
-      );
-    }
-  }
-  
-  // Apply counter-based derivation
-  let currentKey = derivedKey;
-  for (let i = 0; i < 21; i++) {
-    if ((counter >> i) & 1) {
-      const counterData = CryptoJS.enc.Hex.parse((1 << i).toString(16).padStart(32, '0'));
-      const xorResult = CryptoJS.lib.WordArray.create(
-        currentKey.words.map((w, idx) => w ^ (counterData.words[idx] || 0)),
-        currentKey.sigBytes
-      );
-      
-      if (keyType === '2TDEA' || keyType === '3TDEA') {
-        currentKey = CryptoJS.TripleDES.encrypt(xorResult, CryptoJS.enc.Hex.parse(cleanBdk), {
-          mode: CryptoJS.mode.ECB,
-          padding: CryptoJS.pad.NoPadding,
-        }).ciphertext;
-      } else {
-        currentKey = CryptoJS.AES.encrypt(xorResult, CryptoJS.enc.Hex.parse(cleanBdk), {
-          mode: CryptoJS.mode.ECB,
-          padding: CryptoJS.pad.NoPadding,
-        }).ciphertext;
-      }
-    }
-  }
-  
-  return currentKey.toString().toUpperCase();
-};
 
 // Encrypt/Decrypt PIN
 const processPIN = (
@@ -161,45 +65,18 @@ const processPIN = (
   }
 };
 
-// Calculate MAC
-const calculateMAC = (
-  macKey: string,
-  data: string,
-  keyType: WorkingKeyType
-): string => {
-  const cleanKey = macKey.replace(/\s/g, '').toUpperCase();
-  const cleanData = data.replace(/\s/g, '').toUpperCase();
-  
-  // Pad data to block size
-  let paddedData = cleanData;
-  const blockSize = (keyType === '2TDEA' || keyType === '3TDEA') ? 16 : 32;
-  if (paddedData.length % blockSize !== 0) {
-    paddedData = paddedData.padEnd(Math.ceil(paddedData.length / blockSize) * blockSize, '0');
+const calculateMAC = (macKey: string, data: string, keyType: WorkingKeyType): string => {
+  const key = CryptoJS.enc.Hex.parse(macKey);
+  if (keyType !== '2TDEA' && keyType !== '3TDEA') {
+    return calculateCmac('AES', key, CryptoJS.enc.Hex.parse(data));
   }
-  
-  const key = CryptoJS.enc.Hex.parse(cleanKey);
-  const dataWords = CryptoJS.enc.Hex.parse(paddedData);
-  
-  if (keyType === '2TDEA' || keyType === '3TDEA') {
-    const encrypted = CryptoJS.TripleDES.encrypt(dataWords, key, {
-      mode: CryptoJS.mode.CBC,
-      padding: CryptoJS.pad.NoPadding,
-      iv: CryptoJS.enc.Hex.parse('0000000000000000'),
-    });
-    
-    const result = encrypted.ciphertext.toString().toUpperCase();
-    return result.substring(result.length - 16);
-  } else {
-    // Use AES-CMAC (simplified implementation)
-    const encrypted = CryptoJS.AES.encrypt(dataWords, key, {
-      mode: CryptoJS.mode.CBC,
-      padding: CryptoJS.pad.NoPadding,
-      iv: CryptoJS.enc.Hex.parse('00000000000000000000000000000000'),
-    });
-    
-    const result = encrypted.ciphertext.toString().toUpperCase();
-    return result.substring(result.length - 32);
-  }
+  const paddedData = data.padEnd(Math.ceil(data.length / 16) * 16, '0');
+  const encrypted = CryptoJS.TripleDES.encrypt(CryptoJS.enc.Hex.parse(paddedData), key, {
+    mode: CryptoJS.mode.CBC,
+    padding: CryptoJS.pad.NoPadding,
+    iv: CryptoJS.enc.Hex.parse('0000000000000000'),
+  });
+  return encrypted.ciphertext.toString().slice(-16).toUpperCase();
 };
 
 // Process Data
@@ -260,7 +137,19 @@ const DUKPTAESTool: React.FC = () => {
   // Working Key Derivation
   const [keyDesignation, setKeyDesignation] = useState<'BDK' | 'IK'>('BDK');
   const [workingKeyType, setWorkingKeyType] = useState<WorkingKeyType>('AES-128');
+  const isTdea = workingKeyType === '2TDEA' || workingKeyType === '3TDEA';
+  const macAlgorithm = isTdea ? 'TDES CBC-MAC' : 'AES-CMAC';
   const [bdk, setBdk] = useState('');
+  const [usage, setUsage] = useState<DukptAesUsage>('pin');
+  const usageOptions: { value: DukptAesUsage; label: string }[] = [
+    { value: 'pin', label: t.dukptControls.pin },
+    { value: 'macGenerate', label: t.dukptControls.macGenerate },
+    { value: 'macVerify', label: t.dukptControls.macVerify },
+    { value: 'mac', label: t.dukptControls.mac },
+    { value: 'encrypt', label: t.dukptControls.encrypt },
+    { value: 'decrypt', label: t.dukptControls.decrypt },
+    { value: 'data', label: t.dukptControls.data },
+  ];
   const [ksn, setKsn] = useState('');
   const [derivedKey, setDerivedKey] = useState('');
   const [derivError, setDerivError] = useState('');
@@ -283,6 +172,12 @@ const DUKPTAESTool: React.FC = () => {
   const [dataInput, setDataInput] = useState('');
   const [dataResult, setDataResult] = useState('');
   const [dataError, setDataError] = useState('');
+
+  function updateWorkingKeyType(type: WorkingKeyType) {
+    setWorkingKeyType(type);
+    setMacResult('');
+    setMacError('');
+  }
 
   const sanitizeHex = (value: string) => {
     return value.replace(/[^0-9A-Fa-f]/g, '').toUpperCase();
@@ -318,24 +213,10 @@ const DUKPTAESTool: React.FC = () => {
     setDerivError('');
     setDerivedKey('');
     
-    const cleanBdk = sanitizeHex(bdk);
-    const cleanKsn = sanitizeHex(ksn);
-    const expectedLength = getExpectedKeyLength(workingKeyType);
-    
-    if (cleanBdk.length !== expectedLength) {
-      setDerivError(t.dukptAes?.errorInvalidKeyLength?.replace('{keyDesignation}', keyDesignation).replace('{expectedLength}', expectedLength.toString()) || `${keyDesignation} must be ${expectedLength} hex characters`);
-      return;
-    }
-    if (cleanKsn.length !== 24) {
-      setDerivError(t.dukptAes?.errorInvalidKsn || 'KSN must be 24 hex characters');
-      return;
-    }
-    
     try {
-      const key = deriveWorkingKey(cleanBdk, cleanKsn, workingKeyType);
-      setDerivedKey(key);
-    } catch {
-      setDerivError(t.dukptAes?.errorDerivation || 'Failed to derive working key');
+      setDerivedKey(deriveAesDukptKey(bdk, ksn, keyDesignation, workingKeyType, usage));
+    } catch (error) {
+      setDerivError(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -396,16 +277,16 @@ const DUKPTAESTool: React.FC = () => {
     setMacError('');
     setMacResult('');
     
-    const cleanMac = sanitizeHex(macGen);
-    const cleanData = sanitizeHex(macData);
+    const cleanMac = cleanHex(macGen);
+    const cleanData = cleanHex(macData);
     const expectedLength = getExpectedKeyLength(workingKeyType);
     
-    if (cleanMac.length !== expectedLength) {
+    if (cleanMac.length !== expectedLength || !isValidHex(cleanMac)) {
       setMacError(t.dukptAes?.errorInvalidMacLength?.replace('{expectedLength}', expectedLength.toString()) || `MAC Gen. must be ${expectedLength} hex characters`);
       return;
     }
-    if (cleanData.length === 0) {
-      setMacError(t.dukptAes?.errorInvalidData || 'Data is required');
+    if (!isValidHex(cleanData) || (isTdea && !cleanData)) {
+      setMacError(t.dukptControls.wholeBytes);
       return;
     }
     
@@ -505,11 +386,17 @@ const DUKPTAESTool: React.FC = () => {
       </div>
 
       <div>
-        <FieldLabel label={`${keyDesignation}:`} current={sanitizeHex(bdk).length} expected={getExpectedKeyLength(workingKeyType)} extra={
+        <FieldLabel label={`${keyDesignation}:`} current={sanitizeHex(bdk).length} expected={[32, 48, 64]} extra={
           <ExampleButton onClick={() => {
-            setBdk(examples.dukptAes.bdk);
-            setKsn(examples.dukptAes.ksn);
+            const length = getExpectedKeyLength(workingKeyType);
+            const example = dukptAesVectors.find(item => item.input === keyDesignation && item.key.length >= length)!;
+            setBdk(example.key);
+            setKsn(example.ksn);
+            setDerivedKey('');
+            setDerivError('');
             setMacData(examples.dukptAes.macData);
+            setMacResult('');
+            setMacError('');
             setDataInput(examples.dukptAes.data);
           }} />
         } />
@@ -532,7 +419,7 @@ const DUKPTAESTool: React.FC = () => {
         </Text>
         <Segmented
           value={workingKeyType}
-          onChange={(value) => setWorkingKeyType(value as WorkingKeyType)}
+          onChange={(value) => updateWorkingKeyType(value as WorkingKeyType)}
           options={[
             { label: '2TDEA', value: '2TDEA' },
             { label: '3TDEA', value: '3TDEA' },
@@ -542,6 +429,19 @@ const DUKPTAESTool: React.FC = () => {
           ]}
           block
         />
+      </div>
+
+      <div>
+        <label htmlFor="dukpt-aes-key-usage">{t.dukptControls.workingKeyUsage}</label>
+        <select id="dukpt-aes-key-usage" value={usage}
+          style={{ display: 'block', marginTop: 6, padding: '7px 10px', maxWidth: '100%', colorScheme: isDark ? 'dark' : 'light' }}
+          onChange={event => {
+            setUsage(event.target.value as DukptAesUsage);
+            setDerivedKey('');
+            setDerivError('');
+          }}>
+          {usageOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
       </div>
 
       <div>
@@ -667,13 +567,13 @@ const DUKPTAESTool: React.FC = () => {
 
   const macTab = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <Text type="secondary">{macAlgorithm}{isTdea ? (` · ${t.dukptControls.zeroPadding}`) : ' · 128 bit'}</Text>
       <div>
-        <FieldLabel label={`${t.dukptAes?.macGen || 'MAC Gen.'}:`} current={sanitizeHex(macGen).length} expected={getExpectedKeyLength(workingKeyType)} />
+        <FieldLabel label={`${t.dukptAes?.macGen || 'MAC Gen.'}:`} current={cleanHex(macGen).length} valid={isValidHex(cleanHex(macGen))} expected={getExpectedKeyLength(workingKeyType)} />
         <Input
           value={macGen}
-          onChange={e => setMacGen(sanitizeHex(e.target.value))}
+          onChange={e => { setMacGen(e.target.value.toUpperCase()); setMacResult(''); setMacError(''); }}
           placeholder="4EC2A2974ECA53F5691E5273963EBE5C"
-          maxLength={64}
           style={{ 
             fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace',
             fontSize: '14px'
@@ -683,10 +583,10 @@ const DUKPTAESTool: React.FC = () => {
       </div>
 
       <div>
-        <FieldLabel label={`${t.dukptAes?.data || 'Data'}:`} current={sanitizeHex(macData).length} />
+        <FieldLabel label={`${t.dukptAes?.data || 'Data'}:`} current={cleanHex(macData).length} valid={isValidHex(cleanHex(macData))} />
         <TextArea
           value={macData}
-          onChange={e => setMacData(sanitizeHex(e.target.value))}
+          onChange={e => { setMacData(e.target.value.toUpperCase()); setMacResult(''); setMacError(''); }}
           placeholder="Enter hex data"
           autoSize={{ minRows: 8, maxRows: 16 }}
           style={{ 
@@ -720,7 +620,7 @@ const DUKPTAESTool: React.FC = () => {
 
       {macResult && (
         <ResultCard
-          title={t.dukptAes?.mac || 'MAC'}
+          title={macAlgorithm}
           result={macResult}
           onCopy={() => handleCopy(macResult)}
           icon={<CalculatorOutlined />}
@@ -819,6 +719,17 @@ const DUKPTAESTool: React.FC = () => {
     </div>
   );
 
+  function prepareDerivationVector(vector: { id: string; input: 'BDK' | 'IK'; type: WorkingKeyType; usage: DukptAesUsage; key: string; ksn: string; expected: string }) {
+    return {
+      id: vector.id, expected: vector.expected,
+      run: () => deriveAesDukptKey(vector.key, vector.ksn, vector.input, vector.type, vector.usage),
+      load: () => {
+        setBdk(vector.key); setKsn(vector.ksn); updateWorkingKeyType(vector.type); setKeyDesignation(vector.input);
+        setUsage(vector.usage); setDerivedKey(''); setDerivError('');
+      },
+    };
+  }
+
   return (
     <div style={{ animation: 'fadeIn 0.5s', width: '100%' }}>
       <Card style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
@@ -840,6 +751,8 @@ const DUKPTAESTool: React.FC = () => {
         </Text>
 
         <Divider style={{ margin: '16px 0' }} />
+
+        <Alert type="warning" showIcon title={t.dukptAes.compatibilityNotice} style={{ marginBottom: 16 }} />
 
         <Tabs
           defaultActiveKey="derivation"
@@ -866,6 +779,20 @@ const DUKPTAESTool: React.FC = () => {
             },
           ]}
         />
+        <VectorChecks load={async () => dukptAesVectors.map(prepareDerivationVector)} vectorImport={{
+          example: dukptAesVectors[0],
+          prepare: vector => {
+            const type = readVectorChoice(vector, 'type', ['2TDEA', '3TDEA', 'AES-128', 'AES-192', 'AES-256']);
+            return prepareDerivationVector({
+              id: vector.id, type,
+              input: readVectorChoice(vector, 'input', ['BDK', 'IK']),
+              usage: readVectorChoice(vector, 'usage', Object.keys(dukptAesUsages) as DukptAesUsage[]),
+              key: readVectorHex(vector, 'key', [16, 24, 32]),
+              ksn: readVectorHex(vector, 'ksn', [12]),
+              expected: readVectorHex(vector, 'expected', [getExpectedKeyLength(type) / 2]),
+            });
+          },
+        }} />
       </Card>
     </div>
   );

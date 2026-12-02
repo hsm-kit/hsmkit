@@ -1,180 +1,24 @@
 import React, { useState } from 'react';
 import { Card, Button, Tabs, message, Divider, Typography, Input, Select, InputNumber, Alert, Spin } from 'antd';
-import { KeyOutlined, FileTextOutlined, SafetyCertificateOutlined, CopyOutlined, ClearOutlined, LockOutlined, SearchOutlined, CheckOutlined } from '@ant-design/icons';
+import { KeyOutlined, FileTextOutlined, SafetyCertificateOutlined, ClearOutlined, SearchOutlined, CheckOutlined } from '@ant-design/icons';
 import { CollapsibleInfo, LengthIndicator } from '../common';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useTheme } from '../../hooks/useTheme';
 import * as forge from 'node-forge';
+import { CertificateChainTool, CertificateSummaries } from './CertificateChainTool';
+import { readCertificateBundle } from '../../utils/certificateChain';
+import { CertificateKeysTab } from './CertificateKeysTab';
+import { GenerateCsrTab } from './GenerateCsrTab';
+import { ReadCsrTab } from './ReadCsrTab';
+import { CopyAllButton, KeyResultBlock } from './CertificateOutput';
+import { getResultContainerStyle, getResultTextStyle, inputStyle, labelStyle } from './certificateToolStyles';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
-// 工具函数
-const getByteLength = (hex: string): number => {
-  const clean = hex.replace(/[\s\n\r]/g, '').replace(/[^0-9A-Fa-f]/g, '');
-  return clean.length / 2;
-};
-
-// 样式函数
-const getResultContainerStyle = (isDark: boolean): React.CSSProperties => ({
-  background: isDark 
-    ? 'linear-gradient(135deg, #162312 0%, #1a2e1a 100%)'
-    : 'linear-gradient(135deg, #f6ffed 0%, #d9f7be 100%)',
-  border: isDark ? '1px solid #274916' : '2px solid #95de64',
-  borderRadius: '8px',
-  padding: '16px',
-  boxShadow: isDark 
-    ? '0 4px 16px rgba(82, 196, 26, 0.15)' 
-    : '0 4px 16px rgba(82, 196, 26, 0.2)',
-});
-
-const getResultTextStyle = (isDark: boolean): React.CSSProperties => ({
-  background: isDark ? 'rgba(0, 0, 0, 0.3)' : 'rgba(255, 255, 255, 0.8)',
-  borderRadius: '8px',
-  border: isDark ? '1px solid #3c5a24' : '1px solid #b7eb8f',
-  fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace',
-  color: isDark ? '#95de64' : '#237804',
-});
-
-// Copy All 按钮组件
-const CopyAllButton: React.FC<{
-  isDark: boolean;
-  t: Record<string, unknown>;
-  onCopy: () => void;
-}> = ({ isDark, t, onCopy }) => {
-  const [copied, setCopied] = React.useState(false);
-  
-  const handleCopy = () => {
-    onCopy();
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  return (
-    <Button
-      type={isDark ? 'primary' : 'default'}
-      icon={copied ? <CheckOutlined /> : <CopyOutlined />}
-      onClick={handleCopy}
-      size="small"
-      style={{
-        background: isDark ? '#52c41a' : undefined,
-        borderColor: '#52c41a',
-        color: isDark ? '#fff' : '#52c41a',
-      }}
-    >
-      {copied ? ((t.common as Record<string, string>)?.copied || 'Copied!') : ((t.common as Record<string, string>)?.copyAll || 'Copy All')}
-    </Button>
-  );
-};
-
-// 密钥结果块组件
-const KeyResultBlock: React.FC<{
-  label?: string;
-  value: string;
-  isDark: boolean;
-  t: Record<string, unknown>;
-  onCopy: () => void;
-  color?: 'green' | 'blue';
-  style?: React.CSSProperties;
-}> = ({ label, value, isDark, t, onCopy, color = 'green', style }) => {
-  const [copied, setCopied] = React.useState(false);
-  
-  const handleCopy = () => {
-    onCopy();
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const textColor = color === 'green' 
-    ? (isDark ? '#95de64' : '#237804')
-    : (isDark ? '#69b1ff' : '#1677ff');
-
-  return (
-    <div style={style}>
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: label ? 'space-between' : 'flex-end', 
-        alignItems: 'center', 
-        marginBottom: 8 
-      }}>
-        {label && (
-          <Text strong style={{ color: isDark ? '#8c8c8c' : '#595959', fontSize: 13 }}>
-            {label}
-          </Text>
-        )}
-        <Button
-          type={isDark ? 'primary' : 'default'}
-          icon={copied ? <CheckOutlined /> : <CopyOutlined />}
-          onClick={handleCopy}
-          size="small"
-          style={{
-            background: isDark ? '#52c41a' : undefined,
-            borderColor: '#52c41a',
-            color: isDark ? '#fff' : '#52c41a',
-          }}
-        >
-          {copied ? ((t.common as Record<string, string>)?.copied || 'Copied!') : ((t.common as Record<string, string>)?.copy || 'Copy')}
-        </Button>
-      </div>
-      <div style={{
-        background: isDark ? 'rgba(0, 0, 0, 0.3)' : 'rgba(255, 255, 255, 0.8)',
-        padding: 12,
-        borderRadius: 6,
-        border: isDark ? '1px solid #3c5a24' : '1px solid #b7eb8f',
-        fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace',
-        fontSize: 12,
-        lineHeight: 1.6,
-        color: textColor,
-        whiteSpace: 'pre-wrap',
-        wordBreak: 'break-all',
-        maxHeight: 300,
-        overflow: 'auto',
-      }}>
-        {value}
-      </div>
-    </div>
-  );
-};
-
 const SSLCertificatesTool: React.FC = () => {
   const { t } = useLanguage();
   const { isDark } = useTheme();
-  
-  // Keys Tab 状态
-  const [publicExponent, setPublicExponent] = useState('010001');
-  const [keyLength, setKeyLength] = useState<number>(2048);
-  const [keysPassPhrase, setKeysPassPhrase] = useState('');
-  const [generatedPrivateKey, setGeneratedPrivateKey] = useState('');
-  const [generatedPublicKey, setGeneratedPublicKey] = useState('');
-  const [generatingKeys, setGeneratingKeys] = useState(false);
-  
-  // CSRs Tab 状态
-  const [csrPrivateKey, setCsrPrivateKey] = useState('');
-  const [csrVersion, setCsrVersion] = useState<number>(2);
-  const [csrCountry, setCsrCountry] = useState('AU');
-  const [csrState, setCsrState] = useState('Queensland');
-  const [csrLocality, setCsrLocality] = useState('Brisbane');
-  const [csrOrganization, setCsrOrganization] = useState('');
-  const [csrUnit, setCsrUnit] = useState('');
-  const [csrCommonName, setCsrCommonName] = useState('');
-  const [csrEmail, setCsrEmail] = useState('');
-  const [csrPassPhrase, setCsrPassPhrase] = useState('');
-  const [generatedCSR, setGeneratedCSR] = useState('');
-  const [generatingCSR, setGeneratingCSR] = useState(false);
-  
-  // Read CSR Tab 状态
-  const [inputCSR, setInputCSR] = useState('');
-  const [parsedCSRInfo, setParsedCSRInfo] = useState<{
-    version: number;
-    subject: Record<string, string>;
-    subjectString: string;
-    publicKey: string;
-    publicKeyAlgorithm: string;
-    keySize: number;
-    modulus: string;
-    exponent: string;
-    signatureAlgorithm: string;
-  } | null>(null);
   
   // Self-signed Certificate Tab 状态
   const [certPrivateKey, setCertPrivateKey] = useState('');
@@ -195,6 +39,7 @@ const SSLCertificatesTool: React.FC = () => {
   
   // Read Certificate Tab 状态
   const [inputCert, setInputCert] = useState('');
+  const [parsedBundle, setParsedBundle] = useState<ReturnType<typeof readCertificateBundle>>([]);
   const [parsedCertInfo, setParsedCertInfo] = useState<{
     version: number;
     serialNumber: string;
@@ -220,184 +65,6 @@ const SSLCertificatesTool: React.FC = () => {
   } | null>(null);
   
   const [error, setError] = useState('');
-
-  // 生成 RSA 密钥对
-  const generateKeyPair = async () => {
-    setGeneratingKeys(true);
-    setError('');
-    setGeneratedPrivateKey('');
-    setGeneratedPublicKey('');
-    
-    try {
-      if (!keysPassPhrase) {
-        setError(t.sslCert?.errorPassPhraseRequired || 'Pass phrase is required');
-        setGeneratingKeys(false);
-        return;
-      }
-
-      // 解析公钥指数
-      const e = parseInt(publicExponent, 16);
-      
-      // 生成密钥对
-      const keypair = forge.pki.rsa.generateKeyPair({ bits: keyLength, e });
-      
-      // 使用 PKCS#8 格式加密私钥
-      const privateKeyAsn1 = forge.pki.privateKeyToAsn1(keypair.privateKey);
-      const privateKeyInfo = forge.pki.wrapRsaPrivateKey(privateKeyAsn1);
-      const encryptedPrivateKeyInfo = forge.pki.encryptPrivateKeyInfo(privateKeyInfo, keysPassPhrase, {
-        algorithm: '3des'
-      });
-      const encryptedPem = forge.pki.encryptedPrivateKeyToPem(encryptedPrivateKeyInfo);
-      
-      // 公钥 PEM
-      const publicKeyPem = forge.pki.publicKeyToPem(keypair.publicKey);
-      
-      setGeneratedPrivateKey(encryptedPem);
-      setGeneratedPublicKey(publicKeyPem);
-      message.success(t.sslCert?.keyGenerated || 'Key pair generated successfully');
-    } catch (err) {
-      setError((t.sslCert?.errorKeyGen || 'Key generation failed') + ': ' + (err instanceof Error ? err.message : 'Unknown error'));
-    } finally {
-      setGeneratingKeys(false);
-    }
-  };
-
-  // 生成 CSR
-  const generateCSR = async () => {
-    setGeneratingCSR(true);
-    setError('');
-    setGeneratedCSR('');
-    
-    try {
-      if (!csrPrivateKey) {
-        setError(t.sslCert?.errorPrivateKeyRequired || 'Private key is required');
-        setGeneratingCSR(false);
-        return;
-      }
-      if (!csrPassPhrase) {
-        setError(t.sslCert?.errorPassPhraseRequired || 'Pass phrase is required');
-        setGeneratingCSR(false);
-        return;
-      }
-      if (!csrCommonName) {
-        setError(t.sslCert?.errorCommonNameRequired || 'Common Name is required');
-        setGeneratingCSR(false);
-        return;
-      }
-
-      // 解密私钥
-      let privateKey;
-      try {
-        privateKey = forge.pki.decryptRsaPrivateKey(csrPrivateKey, csrPassPhrase);
-        if (!privateKey) {
-          throw new Error('Invalid pass phrase or key format');
-        }
-      } catch {
-        setError(t.sslCert?.errorInvalidPrivateKey || 'Invalid private key or pass phrase');
-        setGeneratingCSR(false);
-        return;
-      }
-
-      // 创建 CSR
-      const csr = forge.pki.createCertificationRequest();
-      csr.publicKey = forge.pki.rsa.setPublicKey(privateKey.n, privateKey.e);
-      
-      // 设置主体属性
-      const attrs: forge.pki.CertificateField[] = [];
-      if (csrCountry) attrs.push({ shortName: 'C', value: csrCountry });
-      if (csrState) attrs.push({ shortName: 'ST', value: csrState });
-      if (csrLocality) attrs.push({ shortName: 'L', value: csrLocality });
-      if (csrOrganization) attrs.push({ shortName: 'O', value: csrOrganization });
-      if (csrUnit) attrs.push({ shortName: 'OU', value: csrUnit });
-      if (csrCommonName) attrs.push({ shortName: 'CN', value: csrCommonName });
-      if (csrEmail) attrs.push({ shortName: 'E', value: csrEmail });
-      
-      csr.setSubject(attrs);
-      
-      // 签名 CSR
-      csr.sign(privateKey, forge.md.sha256.create());
-      
-      // 转换为 PEM 格式
-      const csrPem = forge.pki.certificationRequestToPem(csr);
-      
-      setGeneratedCSR(csrPem);
-      message.success(t.sslCert?.csrGenerated || 'CSR generated successfully');
-    } catch (err) {
-      setError((t.sslCert?.errorCSRGen || 'CSR generation failed') + ': ' + (err instanceof Error ? err.message : 'Unknown error'));
-    } finally {
-      setGeneratingCSR(false);
-    }
-  };
-
-  // 解析 CSR
-  const parseCSR = () => {
-    setError('');
-    setParsedCSRInfo(null);
-    
-    try {
-      if (!inputCSR.trim()) {
-        setError(t.sslCert?.errorCSRRequired || 'CSR is required');
-        return;
-      }
-
-      const csr = forge.pki.certificationRequestFromPem(inputCSR);
-      
-      // 提取主体信息
-      const subject: Record<string, string> = {};
-      const subjectParts: string[] = [];
-      csr.subject.attributes.forEach((attr) => {
-        const name = attr.shortName || attr.name || 'Unknown';
-        subject[name] = attr.value as string;
-        subjectParts.push(`${name}=${attr.value}`);
-      });
-      
-      // 提取公钥信息
-      if (!csr.publicKey) {
-        setError(t.sslCert?.errorCSRParse || 'Failed to parse CSR: no public key');
-        return;
-      }
-      const publicKeyPem = forge.pki.publicKeyToPem(csr.publicKey);
-      const rsaPublicKey = csr.publicKey as forge.pki.rsa.PublicKey;
-      
-      // 获取 modulus（十六进制格式，带冒号分隔）
-      const modulusHex = rsaPublicKey.n.toString(16);
-      const modulusFormatted = modulusHex.match(/.{1,2}/g)?.join(':') || modulusHex;
-      
-      // 获取 exponent
-      const exponentDec = rsaPublicKey.e.toString(10);
-      const exponentHex = rsaPublicKey.e.toString(16);
-      
-      // 获取 key size
-      const keySize = rsaPublicKey.n.bitLength();
-      
-      // 获取签名算法 OID 并转换为名称
-      const signatureOid = (csr as unknown as { signatureOid: string }).signatureOid || '';
-      const signatureAlgorithmMap: Record<string, string> = {
-        '1.2.840.113549.1.1.4': 'md5WithRSAEncryption',
-        '1.2.840.113549.1.1.5': 'sha1WithRSAEncryption',
-        '1.2.840.113549.1.1.11': 'sha256WithRSAEncryption',
-        '1.2.840.113549.1.1.12': 'sha384WithRSAEncryption',
-        '1.2.840.113549.1.1.13': 'sha512WithRSAEncryption',
-      };
-      const signatureAlgorithm = signatureAlgorithmMap[signatureOid] || signatureOid || 'Unknown';
-      
-      setParsedCSRInfo({
-        version: (csr as unknown as { version: number }).version + 1,
-        subject,
-        subjectString: subjectParts.join(', '),
-        publicKey: publicKeyPem,
-        publicKeyAlgorithm: 'rsaEncryption',
-        keySize,
-        modulus: modulusFormatted,
-        exponent: `${exponentDec} (0x${exponentHex})`,
-        signatureAlgorithm
-      });
-      
-      message.success(t.sslCert?.csrParsed || 'CSR parsed successfully');
-    } catch (err) {
-      setError((t.sslCert?.errorCSRParse || 'CSR parsing failed') + ': ' + (err instanceof Error ? err.message : 'Unknown error'));
-    }
-  };
 
   // 生成自签名证书
   const generateSelfSignedCert = async () => {
@@ -502,6 +169,7 @@ const SSLCertificatesTool: React.FC = () => {
   const parseCertificate = () => {
     setError('');
     setParsedCertInfo(null);
+    setParsedBundle([]);
     
     try {
       if (!inputCert.trim()) {
@@ -509,6 +177,11 @@ const SSLCertificatesTool: React.FC = () => {
         return;
       }
 
+      const bundle = readCertificateBundle(inputCert);
+      if (bundle.length !== 1 || bundle[0].key.oid !== '1.2.840.113549.1.1.1') {
+        setParsedBundle(bundle);
+        return;
+      }
       const cert = forge.pki.certificateFromPem(inputCert);
       
       // 提取主体信息
@@ -870,48 +543,13 @@ const SSLCertificatesTool: React.FC = () => {
   };
 
   // 复制到剪贴板
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    message.success(t.common?.copied || 'Copied to clipboard!');
-  };
-
-  // 清除密钥tab
-  const clearKeysTab = () => {
-    setPublicExponent('010001');
-    setKeyLength(2048);
-    setKeysPassPhrase('');
-    setGeneratedPrivateKey('');
-    setGeneratedPublicKey('');
-    setError('');
-  };
-
-  // 清除CSR tab
-  const clearCSRTab = () => {
-    setCsrPrivateKey('');
-    setCsrVersion(2);
-    setCsrCountry('AU');
-    setCsrState('Queensland');
-    setCsrLocality('Brisbane');
-    setCsrOrganization('');
-    setCsrUnit('');
-    setCsrCommonName('');
-    setCsrEmail('');
-    setCsrPassPhrase('');
-    setGeneratedCSR('');
-    setError('');
-  };
-
-  // 输入框样式
-  const inputStyle: React.CSSProperties = {
-    fontFamily: 'JetBrains Mono, Consolas, Monaco, monospace',
-    fontSize: '14px'
-  };
-
-  const labelStyle: React.CSSProperties = {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      message.success(t.common?.copied || 'Copied to clipboard!');
+    } catch {
+      message.error(t.common?.copyFailed || 'Failed to copy');
+    }
   };
 
   // Tab 内容
@@ -919,536 +557,17 @@ const SSLCertificatesTool: React.FC = () => {
     {
       key: 'keys',
       label: <span><KeyOutlined /> {t.sslCert?.tabKeys || 'Keys'}</span>,
-      children: (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {/* Public Exponent */}
-          <div>
-            <div style={labelStyle}>
-              <Text strong>{t.sslCert?.publicExponent || 'Public Exp.(e)'}:</Text>
-              <LengthIndicator current={getByteLength(publicExponent)} />
-            </div>
-            <Input
-              value={publicExponent}
-              onChange={e => setPublicExponent(e.target.value)}
-              placeholder={t.sslCert?.publicExponentPlaceholder || '010001'}
-              style={inputStyle}
-            />
-          </div>
-
-          {/* Key Length */}
-          <div>
-            <Text strong style={{ display: 'block', marginBottom: 8 }}>
-              {t.sslCert?.keyLength || 'Key Length'}:
-            </Text>
-            <Select
-              value={keyLength}
-              onChange={setKeyLength}
-              style={{ width: '100%' }}
-              options={[
-                { label: '1024', value: 1024 },
-                { label: '2048', value: 2048 },
-                { label: '3072', value: 3072 },
-                { label: '4096', value: 4096 },
-              ]}
-            />
-          </div>
-
-          {/* Pass Phrase */}
-          <div>
-            <div style={labelStyle}>
-              <Text strong>{t.sslCert?.passPhrase || 'Pass phrase'}:</Text>
-              <LengthIndicator current={keysPassPhrase.length} />
-            </div>
-            <Input.Password
-              value={keysPassPhrase}
-              onChange={e => setKeysPassPhrase(e.target.value)}
-              placeholder={t.sslCert?.passPhrasePlaceholder || 'Enter pass phrase to encrypt private key'}
-              style={inputStyle}
-            />
-          </div>
-
-          {/* 操作按钮 */}
-          <div style={{ display: 'flex', gap: 12 }}>
-            <Button 
-              type="primary" 
-              icon={<LockOutlined />}
-              onClick={generateKeyPair}
-              loading={generatingKeys}
-              size="large"
-            >
-              {t.sslCert?.generateKeys || 'Generate Keys'}
-            </Button>
-            <Button 
-              icon={<ClearOutlined />}
-              onClick={clearKeysTab}
-              danger
-              size="large"
-            >
-              {t.common?.clear || 'Clear'}
-            </Button>
-          </div>
-
-          {/* 加载状态 */}
-          {generatingKeys && (
-            <div style={{ 
-              ...getResultContainerStyle(isDark),
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: 48,
-              gap: 16
-            }}>
-              <Spin size="large" />
-              <Text style={{ color: isDark ? '#95de64' : '#389e0d' }}>
-                {t.sslCert?.generating || 'Generating RSA key pair...'}
-              </Text>
-            </div>
-          )}
-
-          {/* 生成的密钥对 */}
-          {!generatingKeys && generatedPrivateKey && generatedPublicKey && (
-            <div style={getResultContainerStyle(isDark)}>
-              {/* 标题栏 */}
-              <div style={{ 
-                display: 'flex', 
-                justifyContent: 'space-between', 
-                alignItems: 'center', 
-                marginBottom: 16,
-                paddingBottom: 12,
-                borderBottom: isDark ? '1px solid #3c5a24' : '1px solid #b7eb8f'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <CheckOutlined style={{ color: isDark ? '#52c41a' : '#389e0d', fontSize: 18 }} />
-                  <Text strong style={{ color: isDark ? '#52c41a' : '#389e0d', fontSize: 16 }}>
-                    {t.sslCert?.keyGenerated || 'Key pair generated successfully'}
-                  </Text>
-                </div>
-                <CopyAllButton 
-                  isDark={isDark}
-                  t={t}
-                  onCopy={() => copyToClipboard(
-                    ` Private Key generated\n ****************************************\n Key length:\t\t${keyLength}\n Public Exponent:\t${parseInt(publicExponent, 16)}\n ----------------------------------------\n${generatedPrivateKey}\n${generatedPublicKey}`
-                  )}
-                />
-              </div>
-
-              {/* 密钥信息摘要 */}
-              <div style={{
-                ...getResultTextStyle(isDark),
-                marginBottom: 16,
-                padding: 12,
-                fontSize: 13,
-              }}>
-                <div style={{ display: 'flex', gap: 32 }}>
-                  <div>
-                    <Text type="secondary" style={{ fontSize: 12 }}>{t.sslCert?.keyLength || 'Key Length'}:</Text>
-                    <Text strong style={{ marginLeft: 8, color: isDark ? '#95de64' : '#237804' }}>{keyLength} bits</Text>
-                  </div>
-                  <div>
-                    <Text type="secondary" style={{ fontSize: 12 }}>{t.sslCert?.publicExponent || 'Public Exponent'}:</Text>
-                    <Text strong style={{ marginLeft: 8, color: isDark ? '#95de64' : '#237804' }}>{parseInt(publicExponent, 16)}</Text>
-                  </div>
-                </div>
-              </div>
-
-              {/* 私钥 */}
-              <KeyResultBlock
-                label={t.sslCert?.privateKey || 'Private Key'}
-                value={generatedPrivateKey}
-                isDark={isDark}
-                t={t}
-                onCopy={() => copyToClipboard(generatedPrivateKey)}
-                color="green"
-              />
-
-              {/* 公钥 */}
-              <KeyResultBlock
-                label={t.sslCert?.publicKey || 'Public Key'}
-                value={generatedPublicKey}
-                isDark={isDark}
-                t={t}
-                onCopy={() => copyToClipboard(generatedPublicKey)}
-                color="blue"
-                style={{ marginTop: 12 }}
-              />
-            </div>
-          )}
-        </div>
-      ),
+      children: <CertificateKeysTab setError={setError} copyToClipboard={copyToClipboard} />,
     },
     {
       key: 'csrs',
       label: <span><FileTextOutlined /> {t.sslCert?.tabCSRs || 'CSRs'}</span>,
-      children: (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {/* Private Key */}
-          <div>
-            <div style={labelStyle}>
-              <Text strong>{t.sslCert?.privateKey || 'Private Key'}:</Text>
-              <LengthIndicator current={csrPrivateKey.length} />
-            </div>
-            <TextArea
-              value={csrPrivateKey}
-              onChange={e => setCsrPrivateKey(e.target.value)}
-              placeholder={t.sslCert?.privateKeyPlaceholder || 'Paste encrypted PEM private key'}
-              autoSize={{ minRows: 6, maxRows: 10 }}
-              style={inputStyle}
-            />
-          </div>
-
-          {/* Version */}
-          <div>
-            <Text strong style={{ display: 'block', marginBottom: 8 }}>
-              {t.sslCert?.version || 'Version'}:
-            </Text>
-            <Select
-              value={csrVersion}
-              onChange={setCsrVersion}
-              style={{ width: '100%' }}
-              options={[
-                { label: '1', value: 1 },
-                { label: '2', value: 2 },
-                { label: '3', value: 3 },
-              ]}
-            />
-          </div>
-
-          {/* Subject Information */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
-            <div>
-              <div style={labelStyle}>
-                <Text strong>{t.sslCert?.country || 'Country Name'}:</Text>
-                <LengthIndicator current={csrCountry.length} />
-              </div>
-              <Input value={csrCountry} onChange={e => setCsrCountry(e.target.value)} placeholder={t.sslCert?.countryPlaceholder || 'AU'} style={inputStyle} />
-            </div>
-            <div>
-              <div style={labelStyle}>
-                <Text strong>{t.sslCert?.state || 'State (Province)'}:</Text>
-                <LengthIndicator current={csrState.length} />
-              </div>
-              <Input value={csrState} onChange={e => setCsrState(e.target.value)} placeholder={t.sslCert?.statePlaceholder || 'Queensland'} style={inputStyle} />
-            </div>
-            <div>
-              <div style={labelStyle}>
-                <Text strong>{t.sslCert?.locality || 'Locality Name'}:</Text>
-                <LengthIndicator current={csrLocality.length} />
-              </div>
-              <Input value={csrLocality} onChange={e => setCsrLocality(e.target.value)} placeholder={t.sslCert?.localityPlaceholder || 'Brisbane'} style={inputStyle} />
-            </div>
-            <div>
-              <div style={labelStyle}>
-                <Text strong>{t.sslCert?.organization || 'Organization'}:</Text>
-                <LengthIndicator current={csrOrganization.length} />
-              </div>
-              <Input value={csrOrganization} onChange={e => setCsrOrganization(e.target.value)} placeholder={t.sslCert?.organizationPlaceholder || 'My Company PTY'} style={inputStyle} />
-            </div>
-            <div>
-              <div style={labelStyle}>
-                <Text strong>{t.sslCert?.unit || 'Unit'}:</Text>
-                <LengthIndicator current={csrUnit.length} />
-              </div>
-              <Input value={csrUnit} onChange={e => setCsrUnit(e.target.value)} placeholder={t.sslCert?.unitPlaceholder || 'DEV team'} style={inputStyle} />
-            </div>
-            <div>
-              <div style={labelStyle}>
-                <Text strong>{t.sslCert?.commonName || 'Common Name'}:</Text>
-                <LengthIndicator current={csrCommonName.length} />
-              </div>
-              <Input value={csrCommonName} onChange={e => setCsrCommonName(e.target.value)} placeholder={t.sslCert?.commonNamePlaceholder || 'example.com'} style={inputStyle} />
-            </div>
-            <div>
-              <div style={labelStyle}>
-                <Text strong>{t.sslCert?.email || 'Email address'}:</Text>
-                <LengthIndicator current={csrEmail.length} />
-              </div>
-              <Input value={csrEmail} onChange={e => setCsrEmail(e.target.value)} placeholder={t.sslCert?.emailPlaceholder || 'info@example.com'} style={inputStyle} />
-            </div>
-            <div>
-              <div style={labelStyle}>
-                <Text strong>{t.sslCert?.passPhrase || 'Pass phrase'}:</Text>
-                <LengthIndicator current={csrPassPhrase.length} />
-              </div>
-              <Input.Password value={csrPassPhrase} onChange={e => setCsrPassPhrase(e.target.value)} placeholder={t.sslCert?.passPhraseInputPlaceholder || 'Private key password'} style={inputStyle} />
-            </div>
-          </div>
-
-          {/* 操作按钮 */}
-          <div style={{ display: 'flex', gap: 12 }}>
-            <Button 
-              type="primary" 
-              icon={<LockOutlined />}
-              onClick={generateCSR}
-              loading={generatingCSR}
-              size="large"
-            >
-              {t.sslCert?.generateCSR || 'Generate CSR'}
-            </Button>
-            <Button 
-              icon={<ClearOutlined />}
-              onClick={clearCSRTab}
-              danger
-              size="large"
-            >
-              {t.common?.clear || 'Clear'}
-            </Button>
-          </div>
-
-          {/* 加载状态 */}
-          {generatingCSR && (
-            <div style={{ 
-              ...getResultContainerStyle(isDark),
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: 48,
-              gap: 16
-            }}>
-              <Spin size="large" />
-              <Text style={{ color: isDark ? '#95de64' : '#389e0d' }}>
-                {t.sslCert?.generatingCSR || 'Generating CSR...'}
-              </Text>
-            </div>
-          )}
-
-          {/* 生成的 CSR */}
-          {!generatingCSR && generatedCSR && (
-            <div style={getResultContainerStyle(isDark)}>
-              {/* 标题栏 */}
-              <div style={{ 
-                display: 'flex', 
-                justifyContent: 'space-between', 
-                alignItems: 'center', 
-                marginBottom: 16,
-                paddingBottom: 12,
-                borderBottom: isDark ? '1px solid #3c5a24' : '1px solid #b7eb8f'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <CheckOutlined style={{ color: isDark ? '#52c41a' : '#389e0d', fontSize: 18 }} />
-                  <Text strong style={{ color: isDark ? '#52c41a' : '#389e0d', fontSize: 16 }}>
-                    {t.sslCert?.csrGenerated || 'Certificate Signing Request generated'}
-                  </Text>
-                </div>
-                <CopyAllButton 
-                  isDark={isDark}
-                  t={t}
-                  onCopy={() => copyToClipboard(
-                    ` Certificate Signing Request generated\n ****************************************\n Country Name:\t\t${csrCountry}\n State (Province):\t${csrState}\n Locality Name:\t\t${csrLocality}\n Organization:\t\t${csrOrganization}\n Unit:\t\t\t${csrUnit}\n Common Name:\t\t${csrCommonName}\n Email address:\t\t${csrEmail}\n ----------------------------------------\n Input PK:\n${csrPrivateKey}\n\n Certificate Signing Request:\n${generatedCSR}`
-                  )}
-                />
-              </div>
-
-              {/* 主体信息摘要 */}
-              <div style={{
-                ...getResultTextStyle(isDark),
-                marginBottom: 16,
-                padding: 12,
-                fontSize: 13,
-              }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'inherit', fontSize: 'inherit' }}>
-                  <tbody>
-                    {csrCountry && (
-                      <tr>
-                        <td style={{ padding: '4px 16px 4px 0', color: isDark ? '#8c8c8c' : '#666', whiteSpace: 'nowrap', width: '150px' }}>{t.sslCert?.country || 'Country Name'}:</td>
-                        <td style={{ padding: '4px 0', color: isDark ? '#95de64' : '#237804' }}>{csrCountry}</td>
-                      </tr>
-                    )}
-                    {csrState && (
-                      <tr>
-                        <td style={{ padding: '4px 16px 4px 0', color: isDark ? '#8c8c8c' : '#666', whiteSpace: 'nowrap' }}>{t.sslCert?.state || 'State (Province)'}:</td>
-                        <td style={{ padding: '4px 0', color: isDark ? '#95de64' : '#237804' }}>{csrState}</td>
-                      </tr>
-                    )}
-                    {csrLocality && (
-                      <tr>
-                        <td style={{ padding: '4px 16px 4px 0', color: isDark ? '#8c8c8c' : '#666', whiteSpace: 'nowrap' }}>{t.sslCert?.locality || 'Locality Name'}:</td>
-                        <td style={{ padding: '4px 0', color: isDark ? '#95de64' : '#237804' }}>{csrLocality}</td>
-                      </tr>
-                    )}
-                    {csrOrganization && (
-                      <tr>
-                        <td style={{ padding: '4px 16px 4px 0', color: isDark ? '#8c8c8c' : '#666', whiteSpace: 'nowrap' }}>{t.sslCert?.organization || 'Organization'}:</td>
-                        <td style={{ padding: '4px 0', color: isDark ? '#95de64' : '#237804' }}>{csrOrganization}</td>
-                      </tr>
-                    )}
-                    {csrUnit && (
-                      <tr>
-                        <td style={{ padding: '4px 16px 4px 0', color: isDark ? '#8c8c8c' : '#666', whiteSpace: 'nowrap' }}>{t.sslCert?.unit || 'Unit'}:</td>
-                        <td style={{ padding: '4px 0', color: isDark ? '#95de64' : '#237804' }}>{csrUnit}</td>
-                      </tr>
-                    )}
-                    {csrCommonName && (
-                      <tr>
-                        <td style={{ padding: '4px 16px 4px 0', color: isDark ? '#8c8c8c' : '#666', whiteSpace: 'nowrap' }}>{t.sslCert?.commonName || 'Common Name'}:</td>
-                        <td style={{ padding: '4px 0', color: isDark ? '#95de64' : '#237804' }}>{csrCommonName}</td>
-                      </tr>
-                    )}
-                    {csrEmail && (
-                      <tr>
-                        <td style={{ padding: '4px 16px 4px 0', color: isDark ? '#8c8c8c' : '#666', whiteSpace: 'nowrap' }}>{t.sslCert?.email || 'Email address'}:</td>
-                        <td style={{ padding: '4px 0', color: isDark ? '#95de64' : '#237804' }}>{csrEmail}</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* 输入的私钥 */}
-              <KeyResultBlock
-                label={t.sslCert?.inputPK || 'Input PK'}
-                value={csrPrivateKey}
-                isDark={isDark}
-                t={t}
-                onCopy={() => copyToClipboard(csrPrivateKey)}
-                color="green"
-              />
-
-              {/* 生成的 CSR */}
-              <KeyResultBlock
-                label={t.sslCert?.certificateSigningRequest || 'Certificate Signing Request'}
-                value={generatedCSR}
-                isDark={isDark}
-                t={t}
-                onCopy={() => copyToClipboard(generatedCSR)}
-                color="green"
-                style={{ marginTop: 12 }}
-              />
-            </div>
-          )}
-        </div>
-      ),
+      children: <GenerateCsrTab setError={setError} copyToClipboard={copyToClipboard} />,
     },
     {
       key: 'readcsr',
       label: <span><SearchOutlined /> {t.sslCert?.tabReadCSR || 'Read CSR'}</span>,
-      children: (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {/* Input CSR */}
-          <div>
-            <div style={labelStyle}>
-              <Text strong>{t.sslCert?.inputCSR || 'Input CSR'}:</Text>
-              <LengthIndicator current={inputCSR.length} />
-            </div>
-            <TextArea
-              value={inputCSR}
-              onChange={e => setInputCSR(e.target.value)}
-              placeholder={t.sslCert?.csrPlaceholder || 'Paste PEM encoded CSR (-----BEGIN CERTIFICATE REQUEST-----)'}
-              autoSize={{ minRows: 10, maxRows: 20 }}
-              style={inputStyle}
-            />
-          </div>
-
-          {/* 解析按钮 */}
-          <div style={{ display: 'flex', gap: 12 }}>
-            <Button 
-              type="primary" 
-              icon={<SearchOutlined />}
-              onClick={parseCSR}
-              size="large"
-            >
-              {t.sslCert?.parseCSR || 'Parse CSR'}
-            </Button>
-            <Button 
-              icon={<ClearOutlined />}
-              onClick={() => { setInputCSR(''); setParsedCSRInfo(null); setError(''); }}
-              danger
-              size="large"
-            >
-              {t.common?.clear || 'Clear'}
-            </Button>
-          </div>
-
-          {/* 解析结果 */}
-          {parsedCSRInfo && (
-            <div style={getResultContainerStyle(isDark)}>
-              {/* 标题 */}
-              <div style={{ 
-                display: 'flex', 
-                justifyContent: 'space-between', 
-                alignItems: 'center', 
-                marginBottom: 16,
-                paddingBottom: 12,
-                borderBottom: isDark ? '1px solid #3c5a24' : '1px solid #b7eb8f'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <CheckOutlined style={{ color: isDark ? '#52c41a' : '#389e0d', fontSize: 18 }} />
-                  <Text strong style={{ color: isDark ? '#52c41a' : '#389e0d', fontSize: 16 }}>
-                    {t.sslCert?.csrRead || 'Certificate Signing Request Read'}
-                  </Text>
-                </div>
-                <CopyAllButton 
-                  isDark={isDark}
-                  t={t}
-                  onCopy={() => copyToClipboard(
-                    ` Certificate Signing Request Read\n ****************************************\n PEM Data:\n${inputCSR}\n\n Certificate Signing Request:\n Version: ${parsedCSRInfo.version} (0x${(parsedCSRInfo.version - 1).toString(16)})\n Subject: ${parsedCSRInfo.subjectString}\n Public Key Algorithm: ${parsedCSRInfo.publicKeyAlgorithm}\n RSA Public-Key: (${parsedCSRInfo.keySize} bit)\n Modulus:\n    ${parsedCSRInfo.modulus}\n Exponent: ${parsedCSRInfo.exponent}\n Signature Algorithm: ${parsedCSRInfo.signatureAlgorithm}`
-                  )}
-                />
-              </div>
-
-              {/* PEM Data */}
-              <KeyResultBlock
-                label={t.sslCert?.pemData || 'PEM Data'}
-                value={inputCSR}
-                isDark={isDark}
-                t={t}
-                onCopy={() => copyToClipboard(inputCSR)}
-                color="green"
-              />
-
-              {/* Certificate Signing Request 详细信息 */}
-              <div style={{ marginTop: 16 }}>
-                <Text strong style={{ color: isDark ? '#8c8c8c' : '#595959', fontSize: 13, display: 'block', marginBottom: 8 }}>
-                  {t.sslCert?.certificateSigningRequest || 'Certificate Signing Request'}:
-                </Text>
-                <div style={getResultTextStyle(isDark)}>
-                  <div style={{ marginBottom: 8 }}>
-                    <Text style={{ color: isDark ? '#8c8c8c' : '#666' }}>Version: </Text>
-                    <Text style={{ color: isDark ? '#95de64' : '#237804' }}>{parsedCSRInfo.version} (0x{(parsedCSRInfo.version - 1).toString(16)})</Text>
-                  </div>
-                  <div style={{ marginBottom: 8 }}>
-                    <Text style={{ color: isDark ? '#8c8c8c' : '#666' }}>Subject: </Text>
-                    <Text style={{ color: isDark ? '#95de64' : '#237804' }}>{parsedCSRInfo.subjectString}</Text>
-                  </div>
-                  <div style={{ marginBottom: 4 }}>
-                    <Text style={{ color: isDark ? '#8c8c8c' : '#666' }}>Subject Public Key Info:</Text>
-                  </div>
-                  <div style={{ marginLeft: 16, marginBottom: 4 }}>
-                    <Text style={{ color: isDark ? '#8c8c8c' : '#666' }}>Public Key Algorithm: </Text>
-                    <Text style={{ color: isDark ? '#95de64' : '#237804' }}>{parsedCSRInfo.publicKeyAlgorithm}</Text>
-                  </div>
-                  <div style={{ marginLeft: 24, marginBottom: 4 }}>
-                    <Text style={{ color: isDark ? '#8c8c8c' : '#666' }}>RSA Public-Key: </Text>
-                    <Text style={{ color: isDark ? '#95de64' : '#237804' }}>({parsedCSRInfo.keySize} bit)</Text>
-                  </div>
-                  <div style={{ marginLeft: 24, marginBottom: 4 }}>
-                    <Text style={{ color: isDark ? '#8c8c8c' : '#666' }}>Modulus:</Text>
-                    <pre style={{ 
-                      margin: '4px 0 0 24px', 
-                      fontSize: 11, 
-                      color: isDark ? '#95de64' : '#237804',
-                      whiteSpace: 'pre-wrap',
-                      wordBreak: 'break-all',
-                      lineHeight: 1.4
-                    }}>
-                      {parsedCSRInfo.modulus}
-                    </pre>
-                  </div>
-                  <div style={{ marginLeft: 24, marginBottom: 8 }}>
-                    <Text style={{ color: isDark ? '#8c8c8c' : '#666' }}>Exponent: </Text>
-                    <Text style={{ color: isDark ? '#95de64' : '#237804' }}>{parsedCSRInfo.exponent}</Text>
-                  </div>
-                  <div>
-                    <Text style={{ color: isDark ? '#8c8c8c' : '#666' }}>Signature Algorithm: </Text>
-                    <Text style={{ color: isDark ? '#95de64' : '#237804' }}>{parsedCSRInfo.signatureAlgorithm}</Text>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      ),
+      children: <ReadCsrTab setError={setError} copyToClipboard={copyToClipboard} />,
     },
     {
       key: 'selfsigned',
@@ -1757,7 +876,7 @@ const SSLCertificatesTool: React.FC = () => {
             </div>
             <TextArea
               value={inputCert}
-              onChange={e => setInputCert(e.target.value)}
+              onChange={e => { setInputCert(e.target.value); setParsedCertInfo(null); setParsedBundle([]); setError(''); }}
               placeholder={t.sslCert?.certPlaceholder || 'Paste PEM encoded certificate (-----BEGIN CERTIFICATE-----)'}
               autoSize={{ minRows: 10, maxRows: 20 }}
               style={inputStyle}
@@ -1776,7 +895,7 @@ const SSLCertificatesTool: React.FC = () => {
             </Button>
             <Button 
               icon={<ClearOutlined />}
-              onClick={() => { setInputCert(''); setParsedCertInfo(null); setError(''); }}
+              onClick={() => { setInputCert(''); setParsedCertInfo(null); setParsedBundle([]); setError(''); }}
               danger
               size="large"
             >
@@ -1785,6 +904,7 @@ const SSLCertificatesTool: React.FC = () => {
           </div>
 
           {/* 解析结果 */}
+          <CertificateSummaries certificates={parsedBundle} />
           {parsedCertInfo && (
             <div style={getResultContainerStyle(isDark)}>
               {/* 标题栏 */}
@@ -1967,6 +1087,7 @@ const SSLCertificatesTool: React.FC = () => {
         </div>
       ),
     },
+    { key: 'chain', label: t.certificate.chainTab, children: <CertificateChainTool /> },
   ];
 
   return (

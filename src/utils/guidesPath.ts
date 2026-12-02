@@ -1,5 +1,7 @@
 import type { Language } from '../locales';
 
+export const getGuidesContentLanguage = (language: Language): 'en' | 'zh' => language === 'zh' ? 'zh' : 'en';
+
 /**
  * Generate the correct path for guides pages based on language
  * - English: /guides/ or /guides/:slug/

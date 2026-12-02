@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { PinPVVTool } from '../../components/payment';
+import PinPVVTool from '../../components/payment/PinPVVTool';
 
 export default createToolPage(PinPVVTool, {
   seoKey: 'pinPvv',

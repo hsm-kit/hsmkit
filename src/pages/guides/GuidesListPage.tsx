@@ -1,8 +1,8 @@
-import React, { useState, useMemo, useEffect, useLayoutEffect } from 'react';
+import React, { useState, useMemo, useLayoutEffect } from 'react';
 import { Card, Typography, Row, Col, Input, Empty, Button } from 'antd';
-import { Link, useParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { getGuideCategoryPath, getGuidesPath, getGuidesUrl } from '../../utils/guidesPath';
-import type { Language } from '../../locales';
+import type { Language, Translations } from '../../locales';
 import {
   SearchOutlined,
   StarFilled,
@@ -32,17 +32,27 @@ const articlesMap: Record<string, ArticleMeta[]> = {
   zh: articlesZh as ArticleMeta[],
 };
 
+const walkthroughs = [
+  { slug: 'message-parser-iso8583-guide', title: { en: 'ISO 8583 interoperability', zh: 'ISO 8583 联调' },
+    description: { en: 'Parse, compare and rebuild a test message with EMV data.', zh: '解析、对比并重新组装一条含 EMV 数据的测试报文。' } },
+  { slug: 'ssl-tls-certificate-guide', title: { en: 'Certificate renewal checks', zh: '证书换发排查' },
+    description: { en: 'Check the chain, DNS SAN and validity of a certificate.', zh: '核对证书链、DNS SAN 和有效期。' } },
+];
+
+const guideSearchText = (article: ArticleMeta) => `${article.title} ${article.excerpt} ${article.tags.join(' ')}`.toLowerCase();
+
 // Article Card Component
 const ArticleCard: React.FC<{ 
   article: ArticleMeta; 
   isDark: boolean; 
-  guides: Record<string, unknown>;
+  guides: Translations['guides'];
   compact?: boolean;
   language: Language;
 }> = ({ article, isDark, guides, compact = false, language }) => {
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString(language === 'zh' ? 'zh-CN' : 'en-US', {
+      timeZone: 'UTC',
       month: 'short',
       day: 'numeric',
     });
@@ -52,7 +62,7 @@ const ArticleCard: React.FC<{
     <Link
       to={getGuidesPath(language, article.slug)}
       data-guide-card
-      data-guide-search={`${article.title} ${article.excerpt} ${article.tags.join(' ')}`}
+      data-guide-search={guideSearchText(article)}
       style={{ textDecoration: 'none', display: 'block', height: '100%' }}
     >
       <Card
@@ -112,7 +122,7 @@ const ArticleCard: React.FC<{
             )}
             <div style={{ fontSize: 11, color: isDark ? '#8c8c8c' : '#999' }}>
               <ClockCircleOutlined style={{ marginRight: 4 }} />
-              {formatDate(article.lastModified)} · {article.readTime} min
+              {formatDate(article.lastModified)} · {article.readTime} {guides.minRead}
             </div>
           </div>
         </div>
@@ -127,7 +137,7 @@ const CategorySection: React.FC<{
   icon: React.ReactNode;
   articles: ArticleMeta[];
   isDark: boolean;
-  guides: Record<string, unknown>;
+  guides: Translations['guides'];
   viewAllPath?: string;
   language: Language;
 }> = ({ title, icon, articles, isDark, guides, viewAllPath, language }) => {
@@ -174,27 +184,8 @@ const CategorySection: React.FC<{
   );
 };
 
-const SUPPORTED_LANGUAGES: Language[] = ['en', 'zh', 'ja', 'ko', 'de', 'fr'];
-
 const GuidesListPage: React.FC = () => {
-  const { lang } = useParams<{ lang?: string }>();
-  const { language: contextLanguage, setLanguage, t } = useLanguage();
-  
-  // Determine effective language from URL or context
-  const language: Language = useMemo(() => {
-    if (lang && SUPPORTED_LANGUAGES.includes(lang as Language)) {
-      return lang as Language;
-    }
-    // If no lang param (English route), use 'en'
-    return 'en';
-  }, [lang]);
-
-  // Sync language context with URL
-  useEffect(() => {
-    if (language !== contextLanguage) {
-      setLanguage(language);
-    }
-  }, [language, contextLanguage, setLanguage]);
+  const { language, t } = useLanguage();
   const { isDark } = useTheme();
   const guides = t.guides;
 
@@ -272,13 +263,8 @@ const GuidesListPage: React.FC = () => {
   const searchResults = useMemo(() => {
     if (!searchTerm.trim()) return null;
     
-    const search = searchTerm.toLowerCase();
-    return sortedArticles.filter(article => {
-      const matchTitle = article.title.toLowerCase().includes(search);
-      const matchExcerpt = article.excerpt.toLowerCase().includes(search);
-      const matchTags = article.tags.some(tag => tag.toLowerCase().includes(search));
-      return matchTitle || matchExcerpt || matchTags;
-    });
+    const search = searchTerm.trim().toLowerCase();
+    return sortedArticles.filter(article => guideSearchText(article).includes(search));
   }, [sortedArticles, searchTerm]);
 
   const categories: { key: CategoryKey; label: string; color: string; icon: React.ReactNode }[] = [
@@ -451,6 +437,17 @@ const GuidesListPage: React.FC = () => {
       ) : (
         /* Netflix-style Category Blocks View */
         <>
+          <section aria-labelledby="guide-walkthroughs" data-guide-walkthroughs style={{ marginBottom: 32 }}>
+            <Title id="guide-walkthroughs" level={4}>{language === 'zh' ? '实操流程' : 'Walkthroughs'}</Title>
+            <Row gutter={[16, 16]}>
+              {walkthroughs.map(guide => <Col key={guide.slug} xs={24} sm={12}>
+                <Card size="small" style={{ height: '100%' }}>
+                  <Link to={getGuidesPath(language, guide.slug)}>{guide.title[language === 'zh' ? 'zh' : 'en']}</Link>
+                  <div><Text type="secondary">{guide.description[language === 'zh' ? 'zh' : 'en']}</Text></div>
+                </Card>
+              </Col>)}
+            </Row>
+          </section>
           {/* Featured Section */}
           {featuredArticles.length > 0 && (
             <div data-guide-section style={{ marginBottom: 48 }}>
@@ -464,7 +461,7 @@ const GuidesListPage: React.FC = () => {
                     <Link
                       to={getGuidesPath(language, article.slug)}
                       data-guide-card
-                      data-guide-search={`${article.title} ${article.excerpt} ${article.tags.join(' ')}`}
+                      data-guide-search={guideSearchText(article)}
                       style={{ textDecoration: 'none', display: 'block' }}
                     >
                       <Card

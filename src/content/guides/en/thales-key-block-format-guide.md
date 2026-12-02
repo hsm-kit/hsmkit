@@ -237,11 +237,4 @@ Common length issues:
 
 ## Try It Yourself
 
-Use our [Thales Key Block tool](/thales-key-block) to:
-
-- Parse Thales key block headers
-- Extract key type and length
-- Understand TLV structure
-- Compare with TR-31 format
-
-The tool runs entirely in your browser — no data leaves your device.
+Use the [Thales Key Block tool](/thales-key-block) to inspect version 0 and 1 headers in ASCII or Hex. It shows the declared length, key attributes, and LMK ID in your browser.

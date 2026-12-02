@@ -17,17 +17,19 @@
 
 ## 📖 Introduction
 
-HSM Kit est un kit d'outils de cryptographie en ligne professionnel conçu pour les développeurs, testeurs et ingénieurs en sécurité dans les domaines de la finance, du paiement et de la sécurité. Il propose 44+ outils couvrant la gestion des clés HSM, la sécurité des paiements, les certificats PKI et les algorithmes cryptographiques.
+HSM Kit est un kit d'outils de cryptographie en ligne professionnel conçu pour les développeurs, testeurs et ingénieurs en sécurité dans les domaines de la finance, du paiement et de la sécurité. Il propose 45+ outils couvrant la gestion des clés HSM, la sécurité des paiements, les certificats PKI et les algorithmes cryptographiques.
 
 ## ✨ Fonctionnalités principales
 
-- **44+ outils dans le navigateur** — clés, PIN, entrées et résultats ne quittent jamais l'appareil
+- **45+ outils dans le navigateur** — clés, PIN, entrées et résultats ne quittent jamais l'appareil
 - **Base de connaissances sécurité** — 43 articles anglais et 43 articles chinois en pages statiques
 - **Exemples sans changement de contexte** — conservent le mode, le format, l'onglet et les options actifs
 - **Validation cohérente** — longueurs et formats affichés en gris/vert/rouge dans tous les outils
 - **Favoris et outils récents** — enregistrés localement, sans compte
 - **Documentation adaptée à l'IA** — `llms.txt`, catalogue structuré et versions Markdown de tous les guides
-- **Outils localisés et vecteurs de test** — 8 URL chinoises canoniques et vecteurs AES JSON exécutables
-- **Open source** — 100+ tests unitaires et vérification des pages des 44 outils
+- **Outils localisés et vecteurs de test** — URL canoniques des outils dans les six langues et vecteurs AES JSON exécutables
+- **Open source** — 100+ tests unitaires et vérification des pages des 45 outils
+
+La page d’accueil, tous les outils et les pages juridiques traduites sont accessibles en anglais sans préfixe. Les autres langues utilisent `/zh/`, `/ja/`, `/ko/`, `/de/` et `/fr/`. L’outil Base64 en français est accessible à l’adresse `/fr/base64/`. Le [sitemap](public/sitemap.xml) répertorie les versions linguistiques et leurs liens `hreflang`. Les guides sont disponibles en anglais sous `/guides/` et en chinois sous `/zh/guides/`.
 
 **[📖 Documentation détaillée (Anglais)](README.md)**

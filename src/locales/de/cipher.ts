@@ -1,5 +1,18 @@
+import toolTitles from './toolTitles';
+
 // German translations - Cipher tools
 export default {
+  aesControls: {
+    initialCounter: "Anfangszähler",
+    aadTagError: "Geben Sie AAD hexadezimal ein und bei der Entschlüsselung ein Tag der gewählten Länge.",
+    authError: "Authentifizierung fehlgeschlagen. Prüfen Sie Schlüssel, Nonce, AAD, Chiffrat und Tag.",
+    vectorsError: "AES-Testvektoren konnten nicht geladen werden",
+    freshNonce: "Verwenden Sie für jede Verschlüsselung mit demselben Schlüssel eine neue Nonce oder einen neuen Zähler.",
+    tagLength: "Tag-Länge",
+    decryptTag: "Authentifizierungs-Tag zur Entschlüsselung (Hex)",
+    authTag: "Authentifizierungs-Tag (Hex)",
+    copyTag: "Authentifizierungs-Tag kopieren",
+  },
   cipher: {
     title: 'AES-Verschlüsselung/Entschlüsselung',
     description: 'Daten mit dem AES-Algorithmus in verschiedenen Modi verschlüsseln und entschlüsseln',
@@ -331,5 +344,105 @@ export default {
     errorEncryption: 'Verschlüsselung fehlgeschlagen',
     errorDecryption: 'Entschlüsselung fehlgeschlagen',
     algorithmNotImplemented: 'Dieser Algorithmus ist noch nicht vollständig implementiert',
+  },
+  toolTitles,
+  seo: {
+    aes: {
+      title: toolTitles.aes,
+      description: 'Kostenloses Online-Tool für AES-Verschlüsselung und -Entschlüsselung. Unterstützt AES-128, AES-192, AES-256 mit ECB, CBC, CFB, OFB, CTR, GCM Modi. Berechnen Sie KCV, verschlüsseln/entschlüsseln Sie Hex- oder Textdaten sicher in Ihrem Browser. 100 % clientseitig, keine Daten an Server gesendet.',
+      keywords: 'AES Verschlüsselung, AES Entschlüsselung, AES-128, AES-192, AES-256, AES Rechner, AES Online-Tool, AES ECB, AES CBC, AES CFB, AES OFB, AES CTR, AES GCM, AES KCV, Advanced Encryption Standard, symmetrische Verschlüsselung',
+      faqTitle: 'AES Verschlüsselung FAQ',
+      usageTitle: 'So verwenden Sie das AES-Tool',
+      faqs: [
+        { question: 'Was ist AES-Verschlüsselung?', answer: 'AES (Advanced Encryption Standard) ist eine symmetrische Blockchiffre, die zum weltweiten Standard für Verschlüsselung geworden ist. Sie verschlüsselt Daten in 128-Bit-Blöcken mit Schlüsseln von 128, 192 oder 256 Bit.' },
+        { question: 'Welchen AES-Modus sollte ich verwenden?', answer: 'Der CBC-Modus wird für die meisten Anwendungen empfohlen. Der ECB-Modus sollte für die Verschlüsselung von Daten, die größer als ein Block sind, vermieden werden, da er Muster offenbart. Der CTR-Modus eignet sich gut für Streaming-Daten.' },
+        { question: 'Welche Schlüsselgrößen unterstützt AES?', answer: 'AES unterstützt drei Schlüsselgrößen: AES-128 (16 Bytes), AES-192 (24 Bytes) und AES-256 (32 Bytes). Längere Schlüssel bieten stärkere Sicherheit.' },
+        { question: 'Was ist ein IV bei der AES-Verschlüsselung?', answer: 'IV (Initialisierungsvektor) ist ein Zufallswert, der bei Modi wie CBC, CFB, OFB und CTR verwendet wird, um sicherzustellen, dass identische Klartexte unterschiedliche Geheimtexte erzeugen. Der IV sollte eindeutig sein, muss aber nicht geheim gehalten werden.' },
+      ],
+      usage: [
+        'Wählen Sie die AES-Schlüsselgröße (128, 192 oder 256 Bit) und den Verschlüsselungsmodus (ECB, CBC, etc.).',
+        'Geben Sie Ihren Verschlüsselungsschlüssel im Hexadezimalformat ein.',
+        'Geben Sie für andere Modi als ECB einen IV (16 Bytes in Hex) an.',
+        'Geben Sie Ihre zu verschlüsselnden oder entschlüsselnden Daten ein und klicken Sie auf die entsprechende Schaltfläche.',
+      ],
+    },
+    des: {
+      title: toolTitles.des,
+      description: 'Kostenloses Online-Tool für DES und Triple DES (3DES) Verschlüsselung und Entschlüsselung. Unterstützt DES, 2-Key 3DES, 3-Key 3DES mit ECB/CBC Modi. Mehrere Padding-Optionen einschließlich PKCS5, ISO 7816 und mehr. 100 % clientseitige, sichere Verarbeitung.',
+      keywords: 'DES Verschlüsselung, 3DES Verschlüsselung, Triple DES, DES Entschlüsselung, DES Rechner, 3DES Online-Tool, TDES, DES ECB, DES CBC, PKCS5 Padding, Data Encryption Standard, Zahlungsverschlüsselung',
+      faqTitle: 'DES/3DES Verschlüsselung FAQ',
+      usageTitle: 'So verwenden Sie das DES/3DES-Tool',
+      faqs: [
+        { question: 'Was ist der Unterschied zwischen DES und 3DES?', answer: 'DES verwendet einen einzelnen 56-Bit-Schlüssel (8 Bytes mit Parität), während 3DES den DES-Algorithmus dreimal mit zwei oder drei verschiedenen Schlüsseln (16 oder 24 Bytes) anwendet und so eine viel stärkere Sicherheit bietet.' },
+        { question: 'Ist DES noch sicher?', answer: 'Einfaches DES gilt als unsicher und veraltet. 3DES wird immer noch in Altsystemen verwendet, insbesondere in der Zahlungsindustrie, aber AES wird für neue Anwendungen empfohlen.' },
+        { question: 'Was sind Paritätsbits in DES-Schlüsseln?', answer: 'Bei DES hat jedes Byte des Schlüssels ein Paritätsbit (das niederwertigste Bit), wodurch die effektive Schlüssellänge von 64 Bit auf 56 Bit reduziert wird. Dieses Tool kann Paritätsbits automatisch für Sie anpassen.' },
+        { question: 'Welches Padding sollte ich verwenden?', answer: 'PKCS5/PKCS7 ist die häufigste Wahl. ISO 9797 wird oft in Bankanwendungen verwendet. Die Wahl sollte dem entsprechen, was Ihre Gegenstelle erwartet.' },
+      ],
+      usage: [
+        'Wählen Sie DES (8 Bytes Schlüssel) oder 3DES (16 oder 24 Bytes Schlüssel).',
+        'Wählen Sie den Verschlüsselungsmodus (ECB oder CBC) und die Padding-Methode.',
+        'Geben Sie Ihren Schlüssel im Hexadezimalformat ein.',
+        'Geben Sie für den CBC-Modus einen IV (8 Bytes in Hex) an.',
+        'Geben Sie Daten ein und klicken Sie auf Verschlüsseln oder Entschlüsseln.',
+      ],
+    },
+    rsa: {
+      title: toolTitles.rsa,
+      description: 'Kostenloses Online-Tool für RSA Verschlüsselung, Entschlüsselung, Signierung und Verifizierung. Generieren Sie RSA-Schlüsselpaare (1024-4096 Bit), verschlüsseln Sie mit Public Key, signieren Sie mit Private Key. Unterstützt PKCS#1 und OAEP Padding. Alle Operationen clientseitig.',
+      keywords: 'RSA Verschlüsselung, RSA Entschlüsselung, RSA Schlüsselgenerator, RSA Rechner, RSA Online-Tool, RSA Signierung, RSA Verifizierung, Public Key Verschlüsselung, PKCS1, OAEP, asymmetrische Verschlüsselung, digitale Signatur',
+      faqTitle: 'RSA Verschlüsselung FAQ',
+      usageTitle: 'So verwenden Sie das RSA-Tool',
+      faqs: [
+        { question: 'Was ist RSA-Verschlüsselung?', answer: 'RSA ist ein asymmetrischer Verschlüsselungsalgorithmus, der ein Schlüsselpaar verwendet - einen öffentlichen Schlüssel zum Verschlüsseln und einen privaten Schlüssel zum Entschlüsseln. Er wird häufig für sichere Datenübertragung und digitale Signaturen verwendet.' },
+        { question: 'Welche Schlüsselgröße sollte ich verwenden?', answer: 'Für aktuelle Sicherheitsstandards gelten 2048-Bit-Schlüssel als Minimum. 4096-Bit-Schlüssel werden für langfristige Sicherheit empfohlen. 1024-Bit-Schlüssel sind veraltet.' },
+        { question: 'Was ist der Unterschied zwischen PKCS#1 und OAEP?', answer: 'PKCS#1 v1.5 ist ein älteres Padding-Schema. OAEP (Optimal Asymmetric Encryption Padding) ist sicherer und wird für neue Anwendungen empfohlen, da es bestimmte Angriffe verhindert.' },
+        { question: 'Was ist die maximale Datengröße für RSA-Verschlüsselung?', answer: 'RSA kann nur Daten verschlüsseln, die kleiner sind als die Schlüsselgröße abzüglich des Padding-Overheads. Bei einem 2048-Bit-Schlüssel mit OAEP-SHA256 beträgt das Maximum etwa 190 Bytes. Verwenden Sie für größere Daten hybride Verschlüsselung.' },
+      ],
+      usage: [
+        'Generieren Sie ein neues RSA-Schlüsselpaar oder importieren Sie vorhandene Schlüssel.',
+        'Zum Verschlüsseln: Klartext eingeben und auf Verschlüsseln klicken (verwendet öffentlichen Schlüssel).',
+        'Zum Entschlüsseln: Geheimtext eingeben und auf Entschlüsseln klicken (erfordert privaten Schlüssel).',
+        'Zum Signieren: Daten-Hash eingeben und auf Signieren klicken (erfordert privaten Schlüssel).',
+        'Zur Verifizierung: Daten und Signatur eingeben und auf Verifizieren klicken (verwendet öffentlichen Schlüssel).',
+      ],
+    },
+    ecc: {
+      title: toolTitles.ecc,
+      description: 'Kostenloses Online-ECC-Tool (Elliptische-Kurven-Kryptografie). Generieren Sie ECDSA-Schlüsselpaare, signieren und verifizieren Sie Daten mit secp256k1, P-256, P-384 Kurven. Kompakte Schlüssel mit starker Sicherheit für moderne Anwendungen. 100 % browserbasiert.',
+      keywords: 'ECC Verschlüsselung, ECDSA, Elliptische Kurve, secp256k1, P-256, P-384, ECC Schlüsselgenerator, ECDSA Signierung, ECDSA Verifizierung, Bitcoin Kryptografie, Ethereum Kryptografie, digitale Signatur',
+      faqTitle: 'ECC/ECDSA FAQ',
+      usageTitle: 'So verwenden Sie das ECC/ECDSA-Tool',
+      faqs: [
+        { question: 'Was ist ECC?', answer: 'Elliptische-Kurven-Kryptografie (ECC) ist ein Ansatz zur Public-Key-Kryptografie, der auf der algebraischen Struktur elliptischer Kurven basiert. Sie bietet bei viel kleineren Schlüsselgrößen eine gleichwertige Sicherheit wie RSA.' },
+        { question: 'Was ist secp256k1?', answer: 'secp256k1 ist die elliptische Kurve, die von Bitcoin und Ethereum für ihre digitalen Signaturen verwendet wird. Sie bietet eine gute Balance zwischen Sicherheit und Leistung.' },
+        { question: 'Warum ECC statt RSA verwenden?', answer: 'ECC bietet das gleiche Sicherheitsniveau wie RSA bei viel kleineren Schlüsseln (256-Bit ECC ≈ 3072-Bit RSA), was zu schnelleren Operationen und geringerem Speicher-/Bandbreitenbedarf führt.' },
+        { question: 'Was ist ECDSA?', answer: 'ECDSA (Elliptic Curve Digital Signature Algorithm) ist der auf ECC basierende Signaturalgorithmus. Er wird verwendet, um digitale Signaturen zu erstellen, die die Authentizität von Daten verifizieren können.' },
+      ],
+      usage: [
+        'Wählen Sie die elliptische Kurve (secp256k1, P-256 oder P-384).',
+        'Generieren Sie ein neues Schlüsselpaar oder importieren Sie vorhandene Schlüssel.',
+        'Zum Signieren: Daten (oder deren Hash) eingeben und auf Signieren klicken.',
+        'Zur Verifizierung: Originaldaten und Signatur eingeben und auf Verifizieren klicken.',
+      ],
+    },
+    fpe: {
+      title: toolTitles.fpe,
+      description: 'Kostenloses Online-Tool für formaterhaltende Verschlüsselung (NIST SP 800-38G). Verschlüsseln Sie Daten unter Beibehaltung von Format und Länge. Ideal für die Tokenisierung von Kreditkartennummern, Sozialversicherungsnummern und anderen strukturierten Daten. PCI DSS konform.',
+      keywords: 'FPE, formaterhaltende Verschlüsselung, FF1, FF3, FF3-1, NIST 800-38G, Tokenisierung, Kreditkartenverschlüsselung, Datenmaskierung, PCI DSS, Datentokenisierung, Verschlüsselung strukturierter Daten',
+      faqTitle: 'Formaterhaltende Verschlüsselung FAQ',
+      usageTitle: 'So verwenden Sie das FPE-Tool',
+      faqs: [
+        { question: 'Was ist formaterhaltende Verschlüsselung?', answer: 'FPE ist eine Verschlüsselungsmethode, die einen Geheimtext im gleichen Format und in der gleichen Länge wie der Klartext erzeugt. Beispielsweise wird eine 16-stellige Kreditkartennummer in eine andere 16-stellige Nummer verschlüsselt.' },
+        { question: 'Was ist der Unterschied zwischen FF1 und FF3-1?', answer: 'Beide sind von der NIST zugelassene FPE-Algorithmen. FF1 unterstützt Tweak-Werte variabler Länge, während FF3-1 einen festen 56-Bit-Tweak verwendet. FF3-1 ist im Allgemeinen schneller, hat aber mehr Einschränkungen.' },
+        { question: 'Was ist Tokenisierung?', answer: 'Tokenisierung ersetzt sensible Daten durch nicht-sensible Platzhalter (Token). FPE wird häufig für die Tokenisierung verwendet, da die Token das ursprüngliche Datenformat beibehalten.' },
+        { question: 'Ist FPE PCI DSS konform?', answer: 'Ja, FPE unter Verwendung von NIST SP 800-38G zugelassenen Algorithmen (FF1, FF3-1) wird für die PCI DSS-Compliance akzeptiert, wenn sie korrekt implementiert wird.' },
+      ],
+      usage: [
+        'Wählen Sie den FPE-Algorithmus (FF1 oder FF3-1) und die Radix (Zahlenbasis).',
+        'Geben Sie Ihren AES-Schlüssel (16, 24 oder 32 Bytes in Hex) ein.',
+        'Geben Sie optional einen Tweak-Wert für zusätzliche Sicherheit an.',
+        'Geben Sie Klartextdaten ein und klicken Sie auf Verschlüsseln, um formaterhaltenen Geheimtext zu erzeugen.',
+      ],
+    },
   },
 };

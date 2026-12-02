@@ -1,6 +1,13 @@
 // Japanese translations - Menu
+export const guideLinks = {
+  title: 'セキュリティナレッジベース',
+  exploreTools: 'ツールを探す',
+};
+
 export default {
   menu: {
+    guides: guideLinks.title,
+    exploreTools: guideLinks.exploreTools,
     keyGenerator: '鍵生成',
     tr31: 'TR-31',
     kcv: 'KCV 計算',
@@ -36,6 +43,7 @@ export default {
     // Payments 菜单
     payments: '決済',
     as2805: 'AS2805',
+    emvTlv: 'EMV TLV デコーダー',
     bitmap: 'ビットマップ',
     cardValidation: 'カード検証',
     cvvs: 'CVV',

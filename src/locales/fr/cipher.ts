@@ -1,5 +1,18 @@
+import toolTitles from './toolTitles';
+
 // French translations - Cipher tools
 export default {
+  aesControls: {
+    initialCounter: "Compteur initial",
+    aadTagError: "Saisissez l’AAD en hexadécimal et, pour le déchiffrement, une étiquette de la longueur choisie.",
+    authError: "L’authentification a échoué. Vérifiez la clé, le nonce, l’AAD, le texte chiffré et l’étiquette.",
+    vectorsError: "Impossible de charger les vecteurs AES",
+    freshNonce: "Utilisez un nonce ou un compteur inédit pour chaque chiffrement avec la même clé.",
+    tagLength: "Longueur de l’étiquette",
+    decryptTag: "Étiquette d’authentification pour le déchiffrement (Hex)",
+    authTag: "Étiquette d’authentification (Hex)",
+    copyTag: "Copier l’étiquette d’authentification",
+  },
   cipher: {
     title: 'Chiffrement/Déchiffrement AES',
     description: 'Chiffrer et déchiffrer des données en utilisant l\'algorithme AES avec différents modes',
@@ -331,5 +344,105 @@ export default {
     errorEncryption: 'Le chiffrement a échoué',
     errorDecryption: 'Le déchiffrement a échoué',
     algorithmNotImplemented: 'Cet algorithme n\'est pas encore entièrement implémenté',
+  },
+  toolTitles,
+  seo: {
+    aes: {
+      title: toolTitles.aes,
+      description: 'Outil de chiffrement et déchiffrement AES en ligne gratuit. Supporte AES-128, AES-192, AES-256 avec modes ECB, CBC, CFB, OFB, CTR, GCM. Calculez KCV, chiffrez/déchiffrez hex ou texte. 100% côté client.',
+      keywords: 'chiffrement AES, déchiffrement AES, AES-128, AES-192, AES-256, calculateur AES, outil AES en ligne, AES ECB, AES CBC, AES KCV, Advanced Encryption Standard, chiffrement symétrique',
+      faqTitle: 'FAQ Chiffrement AES',
+      usageTitle: 'Comment utiliser l\'outil AES',
+      faqs: [
+        { question: 'Qu\'est-ce que le chiffrement AES ?', answer: 'AES (Advanced Encryption Standard) est un chiffrement par bloc symétrique devenu la norme mondiale. Il chiffre les données en blocs de 128 bits utilisant des clés de 128, 192 ou 256 bits.' },
+        { question: 'Quel mode AES devrais-je utiliser ?', answer: 'Le mode CBC est couramment recommandé. Le mode ECB doit être évité pour chiffrer des données plus grandes qu\'un bloc car il révèle des motifs. Le mode CTR est bon pour les flux de données.' },
+        { question: 'Quelles tailles de clés AES sont supportées ?', answer: 'AES supporte trois tailles de clés : AES-128 (16 octets), AES-192 (24 octets) et AES-256 (32 octets). Les clés plus longues offrent une sécurité plus forte.' },
+        { question: 'Qu\'est-ce que l\'IV dans le chiffrement AES ?', answer: 'L\'IV (Vecteur d\'Initialisation) est une valeur aléatoire utilisée avec les modes comme CBC, CFB, OFB et CTR pour s\'assurer que des textes clairs identiques produisent des textes chiffrés différents.' },
+      ],
+      usage: [
+        'Sélectionnez la taille de clé AES (128, 192 ou 256 bits) et le mode de chiffrement (ECB, CBC, etc.).',
+        'Entrez votre clé de chiffrement en format hexadécimal.',
+        'Pour les modes autres que ECB, fournissez un IV (16 octets en hex).',
+        'Entrez vos données à chiffrer ou déchiffrer et cliquez sur le bouton correspondant.',
+      ],
+    },
+    des: {
+      title: toolTitles.des,
+      description: 'Outil de chiffrement et déchiffrement DES et Triple DES (3DES) gratuit. Supporte DES, 3DES à 2 clés, 3DES à 3 clés avec modes ECB/CBC. Options de padding multiples dont PKCS5, ISO 7816. Traitement sécurisé côté client.',
+      keywords: 'chiffrement DES, chiffrement 3DES, Triple DES, déchiffrement DES, calculateur DES, outil 3DES en ligne, TDES, DES ECB, DES CBC, padding PKCS5, Data Encryption Standard, chiffrement paiement',
+      faqTitle: 'FAQ Chiffrement DES/3DES',
+      usageTitle: 'Comment utiliser l\'outil DES/3DES',
+      faqs: [
+        { question: 'Quelle est la différence entre DES et 3DES ?', answer: 'Le DES utilise une seule clé de 56 bits (8 octets avec parité) tandis que le 3DES applique l\'algorithme DES trois fois avec deux ou trois clés différentes (16 ou 24 octets), offrant une sécurité bien plus forte.' },
+        { question: 'Le DES est-il encore sécurisé ?', answer: 'Le DES simple est considéré comme non sécurisé et obsolète. Le 3DES est encore utilisé dans les systèmes hérités, surtout dans l\'industrie des paiements, mais AES est recommandé pour les nouvelles applications.' },
+        { question: 'Que sont les bits de parité dans les clés DES ?', answer: 'Dans le DES, chaque octet de la clé a un bit de parité (le bit de poids faible), rendant la longueur de clé effective de 56 bits sur 64. Cet outil peut ajuster automatiquement les bits de parité.' },
+        { question: 'Quel padding devrais-je utiliser ?', answer: 'PKCS5/PKCS7 est le choix le plus courant. ISO 9797 est souvent utilisé dans les applications bancaires. Le choix doit correspondre à ce que votre contrepartie attend.' },
+      ],
+      usage: [
+        'Sélectionnez DES (clé de 8 octets) ou 3DES (clé de 16 ou 24 octets).',
+        'Choisissez le mode de chiffrement (ECB ou CBC) et la méthode de padding.',
+        'Entrez votre clé en format hexadécimal.',
+        'Pour le mode CBC, fournissez un IV (8 octets en hex).',
+        'Entrez les données et cliquez sur Chiffrer ou Déchiffrer.',
+      ],
+    },
+    rsa: {
+      title: toolTitles.rsa,
+      description: 'Outil gratuit de chiffrement, déchiffrement, signature et vérification RSA. Générez des paires de clés RSA (1024-4096 bits), chiffrez avec clé publique, signez avec clé privée. Supporte padding PKCS#1 et OAEP. Opérations côté client.',
+      keywords: 'chiffrement RSA, déchiffrement RSA, générateur de clé RSA, calculateur RSA, outil RSA en ligne, signature RSA, vérification RSA, chiffrement clé publique, PKCS1, OAEP, chiffrement asymétrique',
+      faqTitle: 'FAQ Chiffrement RSA',
+      usageTitle: 'Comment utiliser l\'outil RSA',
+      faqs: [
+        { question: 'Qu\'est-ce que le chiffrement RSA ?', answer: 'RSA est un algorithme de chiffrement asymétrique qui utilise une paire de clés - une publique pour chiffrer et une privée pour déchiffrer. Il est largement utilisé pour la transmission sécurisée de données et les signatures numériques.' },
+        { question: 'Quelle taille de clé devrais-je utiliser ?', answer: 'Pour les normes de sécurité actuelles, les clés de 2048 bits sont le minimum. Les clés de 4096 bits sont recommandées pour la sécurité à long terme. Les clés de 1024 bits sont obsolètes.' },
+        { question: 'Quelle est la différence entre PKCS#1 et OAEP ?', answer: 'PKCS#1 v1.5 est un schéma de padding plus ancien. OAEP est plus sécurisé et recommandé pour les nouvelles applications car il empêche certaines attaques.' },
+        { question: 'Quelle est la taille maximale des données pour le chiffrement RSA ?', answer: 'RSA ne peut chiffrer que des données plus petites que la taille de la clé moins le surcoût du padding. Pour une clé de 2048 bits avec OAEP-SHA256, le maximum est d\'environ 190 octets. Utilisez le chiffrement hybride pour des données plus volumineuses.' },
+      ],
+      usage: [
+        'Générez une nouvelle paire de clés RSA ou importez des clés existantes.',
+        'Pour chiffrer : entrez le texte clair et cliquez sur Chiffrer (utilise la clé publique).',
+        'Pour déchiffrer : entrez le texte chiffré et cliquez sur Déchiffrer (nécessite la clé privée).',
+        'Pour signer : entrez le hachage des données et cliquez sur Signer (nécessite la clé privée).',
+        'Pour vérifier : entrez les données, la signature, et cliquez sur Vérifier (utilise la clé publique).',
+      ],
+    },
+    ecc: {
+      title: toolTitles.ecc,
+      description: 'Outil ECC (Cryptographie sur Courbes Elliptiques) gratuit. Générez des paires de clés ECDSA, signez et vérifiez avec les courbes secp256k1, P-256, P-384. Clés compactes pour une sécurité forte.',
+      keywords: 'chiffrement ECC, ECDSA, courbe elliptique, secp256k1, P-256, P-384, générateur de clé ECC, signature ECDSA, vérification ECDSA, cryptographie Bitcoin, signature numérique',
+      faqTitle: 'FAQ ECC/ECDSA',
+      usageTitle: 'Comment utiliser l\'outil ECC/ECDSA',
+      faqs: [
+        { question: 'Qu\'est-ce que l\'ECC ?', answer: 'La Cryptographie sur Courbes Elliptiques (ECC) est une approche de la cryptographie à clé publique basée sur la structure algébrique des courbes elliptiques. Elle offre une sécurité équivalente à RSA avec des clés beaucoup plus petites.' },
+        { question: 'Qu\'est-ce que secp256k1 ?', answer: 'secp256k1 est la courbe elliptique utilisée par Bitcoin et Ethereum pour leurs signatures numériques. Elle offre un bon équilibre entre sécurité et performance.' },
+        { question: 'Pourquoi utiliser ECC plutôt que RSA ?', answer: 'L\'ECC offre le même niveau de sécurité que RSA avec des clés beaucoup plus petites (256-bit ECC ≈ 3072-bit RSA), résultant en des opérations plus rapides et moins de besoins en stockage/bande passante.' },
+        { question: 'Qu\'est-ce que l\'ECDSA ?', answer: 'L\'ECDSA (Elliptic Curve Digital Signature Algorithm) est l\'algorithme de signature basé sur l\'ECC. Il est utilisé pour créer des signatures numériques qui peuvent vérifier l\'authenticité des données.' },
+      ],
+      usage: [
+        'Sélectionnez la courbe elliptique (secp256k1, P-256, ou P-384).',
+        'Générez une nouvelle paire de clés ou importez des clés existantes.',
+        'Pour signer : entrez les données (ou leur hachage) et cliquez sur Signer.',
+        'Pour vérifier : entrez les données originales, la signature, et cliquez sur Vérifier.',
+      ],
+    },
+    fpe: {
+      title: toolTitles.fpe,
+      description: 'Outil FPE en ligne gratuit implémentant NIST SP 800-38G. Chiffrez les données en préservant format et longueur. Idéal pour la tokenisation de numéros de carte, SSN. Conforme PCI DSS.',
+      keywords: 'FPE, chiffrement préservation format, FF1, FF3, FF3-1, NIST 800-38G, tokenisation, chiffrement carte bancaire, masquage données, PCI DSS, tokenisation données',
+      faqTitle: 'FAQ Chiffrement avec Préservation du Format',
+      usageTitle: 'Comment utiliser l\'outil FPE',
+      faqs: [
+        { question: 'Qu\'est-ce que le Chiffrement avec Préservation du Format ?', answer: 'Le FPE est une méthode de chiffrement qui produit un texte chiffré dans le même format et la même longueur que le texte clair. Par exemple, un numéro de carte de 16 chiffres se chiffre en un autre nombre de 16 chiffres.' },
+        { question: 'Quelle est la différence entre FF1 et FF3-1 ?', answer: 'Les deux sont des algorithmes FPE approuvés par le NIST. FF1 supporte des tweaks de longueur variable tandis que FF3-1 utilise un tweak fixe de 56 bits. FF3-1 est généralement plus rapide mais a plus de contraintes.' },
+        { question: 'Qu\'est-ce que la tokenisation ?', answer: 'La tokenisation remplace les données sensibles par des substituts non sensibles (tokens). Le FPE est souvent utilisé pour la tokenisation car les tokens conservent le format des données originales.' },
+        { question: 'Le FPE est-il conforme à PCI DSS ?', answer: 'Oui, le FPE utilisant les algorithmes approuvés NIST SP 800-38G (FF1, FF3-1) est accepté pour la conformité PCI DSS lorsqu\'il est implémenté correctement.' },
+      ],
+      usage: [
+        'Sélectionnez l\'algorithme FPE (FF1 ou FF3-1) et la base (radix).',
+        'Entrez votre clé AES (16, 24, ou 32 octets en hex).',
+        'Fournissez optionnellement une valeur de tweak pour une sécurité supplémentaire.',
+        'Entrez les données claires et cliquez sur Chiffrer pour générer le texte chiffré au format préservé.',
+      ],
+    },
   },
 };

@@ -1,0 +1,41 @@
+name: Validate changes
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:packages
+      - run: npm run build
+        env:
+          BUILD_ROUTE_MANIFEST: '1'
+      - run: npm run test:pages
+      - run: npm run test:bundles
+      - name: Measure browser performance
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/hsmkit-preview.log 2>&1 &
+          for attempt in {1..20}; do
+            if curl --silent --fail http://127.0.0.1:4173/ > /dev/null; then
+              npm run test:browser-performance
+              exit $?
+            fi
+            sleep 1
+          done
+          cat /tmp/hsmkit-preview.log
+          exit 1

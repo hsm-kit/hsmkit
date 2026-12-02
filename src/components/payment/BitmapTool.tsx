@@ -3,87 +3,31 @@ import { Card, Button, Checkbox, Input, message, Divider, Typography, Row, Col }
 import { CopyOutlined, AppstoreOutlined } from '@ant-design/icons';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useTheme } from '../../hooks/useTheme';
-import { CollapsibleInfo, ExampleButton, FieldLabel } from '../common';
+import { CollapsibleInfo, ErrorCard, ExampleButton, FieldLabel } from '../common';
 import { examples } from '../../data/examples';
+import { parseIso8583Bitmap } from '../../utils/iso8583Bitmap';
 
 const { Title, Text } = Typography;
 
-// Parse bitmap hex to bits
-const parseBitmapHex = (bitmapHex: string): { primary: boolean[], secondary: boolean[], hasSecondary: boolean } => {
-  if (!bitmapHex) {
-    return {
-      primary: new Array(64).fill(false),
-      secondary: new Array(64).fill(false),
-      hasSecondary: false
-    };
-  }
-
-  const cleanHex = bitmapHex.replace(/\s/g, '').toUpperCase();
-  if (!/^[0-9A-F]*$/.test(cleanHex)) {
-    return {
-      primary: new Array(64).fill(false),
-      secondary: new Array(64).fill(false),
-      hasSecondary: false
-    };
-  }
-
-  try {
-    // Parse primary bitmap (first 16 hex chars = 64 bits)
-    const primaryHex = cleanHex.substring(0, 16);
-    const newPrimaryBits = new Array(64).fill(false);
-    
-    for (let i = 0; i < primaryHex.length && i < 16; i++) {
-      const hexDigit = parseInt(primaryHex[i], 16);
-      for (let bit = 0; bit < 4; bit++) {
-        const bitIndex = i * 4 + bit;
-        if (bitIndex < 64) {
-          newPrimaryBits[bitIndex] = (hexDigit & (8 >> bit)) !== 0;
-        }
-      }
-    }
-
-    const hasSecondaryBitmap = newPrimaryBits[0]; // Bit 1 indicates secondary bitmap
-    const newSecondaryBits = new Array(64).fill(false);
-
-    // Parse secondary bitmap if present
-    if (hasSecondaryBitmap && cleanHex.length > 16) {
-      const secondaryHex = cleanHex.substring(16, 32);
-      
-      for (let i = 0; i < secondaryHex.length && i < 16; i++) {
-        const hexDigit = parseInt(secondaryHex[i], 16);
-        for (let bit = 0; bit < 4; bit++) {
-          const bitIndex = i * 4 + bit;
-          if (bitIndex < 64) {
-            newSecondaryBits[bitIndex] = (hexDigit & (8 >> bit)) !== 0;
-          }
-        }
-      }
-    }
-
-    return {
-      primary: newPrimaryBits,
-      secondary: newSecondaryBits,
-      hasSecondary: hasSecondaryBitmap
-    };
-  } catch {
-    return {
-      primary: new Array(64).fill(false),
-      secondary: new Array(64).fill(false),
-      hasSecondary: false
-    };
-  }
-};
+const emptyBits = Array<boolean>(64).fill(false);
 
 const BitmapTool: React.FC = () => {
   const { t } = useLanguage();
   const { isDark } = useTheme();
   const [bitmapHex, setBitmapHex] = useState('');
   
-  // Parse bitmap using useMemo instead of useEffect + setState
-  const { primary: primaryBits, secondary: secondaryBits, hasSecondary } = useMemo(
-    () => parseBitmapHex(bitmapHex),
-    [bitmapHex]
-  );
+  const parsed = useMemo(() => bitmapHex ? parseIso8583Bitmap(bitmapHex) : null, [bitmapHex]);
+  const valid = parsed?.ok === true;
+  const primaryBits = valid ? parsed.primary : emptyBits;
+  const secondaryBits = valid && parsed.secondary ? parsed.secondary : emptyBits;
+  const hasSecondary = valid && parsed.secondary !== null;
+  const error = parsed && !parsed.ok ? {
+    hex: t.bitmap?.errorInvalidHex || 'Enter only hexadecimal characters.',
+    primary: t.bitmap?.errorPrimaryLength || 'The primary bitmap requires 16 hexadecimal characters.',
+    secondary: t.bitmap?.errorSecondaryLength || 'Bit 1 is set. Enter 16 more hexadecimal characters for the secondary bitmap.',
+    extra: t.bitmap?.errorExtraData || 'Unexpected data after the bitmap. Check the bitmap length and bit 1.',
+    tertiary: t.bitmap?.errorTertiary || 'Bit 65 indicates a tertiary bitmap, which this tool does not support.',
+  }[parsed.error] : '';
 
   // Generate bitmap hex from bits
   const generateBitmapHex = (primary: boolean[], secondary: boolean[]) => {
@@ -134,18 +78,8 @@ const BitmapTool: React.FC = () => {
     setBitmapHex(generateBitmapHex(primaryBits, newSecondaryBits));
   };
 
-  const handleBitmapHexChange = (value: string) => {
-    const cleanValue = value.replace(/\s/g, '').toUpperCase();
-    if (cleanValue === '' || /^[0-9A-F]*$/.test(cleanValue)) {
-      setBitmapHex(cleanValue);
-    }
-  };
-
   const handleCopy = async () => {
-    if (!bitmapHex) {
-      message.warning(t.bitmap?.errorNoBitmap || 'Please enter or generate a bitmap');
-      return;
-    }
+    if (!valid) return;
     try {
       await navigator.clipboard.writeText(bitmapHex);
       message.success(t.bitmap?.copySuccess || 'Copied to clipboard');
@@ -154,7 +88,7 @@ const BitmapTool: React.FC = () => {
     }
   };
 
-  const renderBitmapGrid = (bits: boolean[], startBit: number, onChange: (index: number, checked: boolean) => void, disabled: boolean = false) => {
+  const renderBitmapGrid = (bits: boolean[], startBit: number, onChange: (index: number, checked: boolean) => void, secondary = false) => {
     return (
       <Row gutter={[8, 8]}>
         {bits.map((checked, index) => {
@@ -173,7 +107,7 @@ const BitmapTool: React.FC = () => {
                 <Checkbox
                   checked={checked}
                   onChange={(e) => onChange(index, e.target.checked)}
-                  disabled={disabled}
+                  disabled={secondary && index === 0}
                   style={{ width: '100%' }}
                 >
                   <span style={{ fontSize: '12px', fontWeight: checked ? 600 : 400 }}>
@@ -214,14 +148,15 @@ const BitmapTool: React.FC = () => {
                 label={`${t.bitmap?.bitmapLabel || 'Bitmap'}:`}
                 current={bitmapHex.replace(/\s/g, '').length}
                 expected={[16, 32]}
-                valid={/^[0-9A-F]*$/i.test(bitmapHex.replace(/\s/g, ''))}
+                valid={!bitmapHex || valid}
                 extra={<ExampleButton onClick={() => {
                   setBitmapHex(examples.bitmap.hex);
                 }} />}
               />
               <Input
                 value={bitmapHex}
-                onChange={(e) => handleBitmapHexChange(e.target.value)}
+                onChange={(e) => setBitmapHex(e.target.value.replace(/\s/g, '').toUpperCase())}
+                status={error ? 'error' : undefined}
                 placeholder={t.bitmap?.bitmapPlaceholder || 'e.g., B0300054020000000000000010000001'}
                 prefix={<AppstoreOutlined style={{ color: '#bfbfbf' }} />}
                 suffix={
@@ -229,8 +164,9 @@ const BitmapTool: React.FC = () => {
                     type="text"
                     size="small"
                     icon={<CopyOutlined />}
+                    aria-label={t.common?.copy || 'Copy'}
                     onClick={handleCopy}
-                    disabled={!bitmapHex}
+                    disabled={!valid}
                   />
                 }
                 style={{ 
@@ -245,7 +181,9 @@ const BitmapTool: React.FC = () => {
               </Text>
             </div>
 
-            <div>
+            {error && <ErrorCard error={error} />}
+
+            {!error && <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                 <Text strong style={{ fontSize: '14px' }}>
                   {t.bitmap?.primaryBitmap || 'Primary Bitmap'}
@@ -255,7 +193,7 @@ const BitmapTool: React.FC = () => {
                 </Text>
               </div>
               {renderBitmapGrid(primaryBits, 0, handlePrimaryBitChange)}
-            </div>
+            </div>}
 
             {hasSecondary && (
               <div>
@@ -267,7 +205,7 @@ const BitmapTool: React.FC = () => {
                     {t.bitmap?.bits || 'Bits'} 65-128
                   </Text>
                 </div>
-                {renderBitmapGrid(secondaryBits, 64, handleSecondaryBitChange)}
+                {renderBitmapGrid(secondaryBits, 64, handleSecondaryBitChange, true)}
               </div>
             )}
           </div>

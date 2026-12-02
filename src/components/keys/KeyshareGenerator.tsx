@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { Card, Divider, Typography, Input, Segmented, Button, message, Modal, Tabs } from 'antd';
 import { UnlockOutlined, LockOutlined } from '@ant-design/icons';
 import CryptoJS from 'crypto-js';
+import { xorHex } from '@hsmkit/crypto-tools';
 import { CollapsibleInfo, ExampleButton, FieldLabel, LengthIndicator } from '../common';
 import { examples } from '../../data/examples';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -88,18 +89,6 @@ const KeyshareGenerator: React.FC = () => {
     }
   }, [parity]);
 
-  // XOR two hex strings
-  const xorHex = (hex1: string, hex2: string): string => {
-    const words1 = CryptoJS.enc.Hex.parse(hex1);
-    const words2 = CryptoJS.enc.Hex.parse(hex2);
-    
-    for (let i = 0; i < words1.words.length; i++) {
-      words1.words[i] ^= words2.words[i];
-    }
-    
-    return words1.toString().toUpperCase();
-  };
-
   // Generate random hex key of specified byte length
   const generateRandomHex = useCallback((bytes: number): string => {
     const randomWord = CryptoJS.lib.WordArray.random(bytes);
@@ -144,7 +133,7 @@ const KeyshareGenerator: React.FC = () => {
     // part1 and part2 are random, part3 = combinedKey XOR part1 XOR part2
     const threePart1 = generateRandomHex(keyBytes);
     const threePart2 = generateRandomHex(keyBytes);
-    const threePart3 = xorHex(xorHex(processedKey, threePart1), threePart2);
+    const threePart3 = xorHex(processedKey, threePart1, threePart2);
     
     setThreeParts([
       { value: threePart1, kcv: calculateKeyKcv(threePart1), pin: '' },

@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { TDESCBCMACTool } from '../../components/payment';
+import TDESCBCMACTool from '../../components/payment/TDESCBCMACTool';
 
 export default createToolPage(TDESCBCMACTool, {
   seoKey: 'tdesCbcMac',

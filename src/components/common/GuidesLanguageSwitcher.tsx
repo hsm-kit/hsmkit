@@ -1,7 +1,6 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useLanguageContext } from '../../hooks/languageContext';
-import { getGuidesPath, getGuidesSlug } from '../../utils/guidesPath';
-import type { Language } from '../../locales';
+import { getGuidesContentLanguage, getGuidesPath, getGuidesSlug } from '../../utils/guidesPath';
 import HeaderLanguageMenu from './HeaderLanguageMenu';
 
 const guideLanguageOptions = [
@@ -10,21 +9,15 @@ const guideLanguageOptions = [
 ];
 
 const GuidesLanguageSwitcher: React.FC = () => {
-  const { language, setLanguage } = useLanguageContext();
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  const handleChange = (nextLanguage: Language) => {
-    setLanguage(nextLanguage);
-    const slug = getGuidesSlug(location.pathname) || undefined;
-    navigate(getGuidesPath(nextLanguage, slug));
-  };
+  const { language } = useLanguageContext();
+  const { pathname, search, hash } = useLocation();
+  const slug = getGuidesSlug(pathname) ?? undefined;
 
   return (
     <HeaderLanguageMenu
       language={language === 'zh' ? 'zh' : 'en'}
       options={guideLanguageOptions}
-      onSelect={handleChange}
+      getHref={nextLanguage => `${getGuidesPath(getGuidesContentLanguage(nextLanguage), slug)}${search}${hash}`}
       className="guides-language-switcher"
     />
   );

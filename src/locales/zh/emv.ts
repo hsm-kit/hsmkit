@@ -1,0 +1,40 @@
+const emv = {
+  emv: {
+    input: "TLV 十六进制数据",
+    placeholder: "粘贴 TLV 或 ISO 8583 DE55 的字段值",
+    tagTree: "标签树",
+    tagOffset: "标签偏移",
+    valueOffset: "值偏移",
+    paddingOnly: "输入中只有填充字节",
+    parseFailed: "无法解析 TLV 数据。",
+    errors: {
+      invalidHex: "字节偏移 {{offset}} 处的 EMV TLV 十六进制数据无效",
+      incompleteByte: "字节偏移 {{offset}} 处的十六进制字节不完整",
+      nesting: "字节偏移 {{offset}} 处的 EMV TLV 嵌套超过 16 层",
+      invalidTag: "字节偏移 {{offset}} 处的 EMV 标签无效",
+      missingLength: "字节偏移 {{offset}} 处缺少标签 {{tag}} 的长度",
+      invalidLength: "字节偏移 {{offset}} 处的标签 {{tag}} 长度无效",
+      truncatedTag: "标签 {{tag}} 在字节偏移 {{offset}} 处截断",
+    },
+    tags: {
+      "50": "应用标签",
+      "57": "等效二磁道数据",
+      "5A": "应用主账号 (PAN)",
+      "82": "应用交互特征 (AIP)",
+      "84": "专用文件名",
+      "95": "终端验证结果",
+      "9A": "交易日期",
+      "9C": "交易类型",
+      "5F2A": "交易货币代码",
+      "9F02": "授权金额",
+      "9F03": "其他金额",
+      "9F10": "发卡行应用数据",
+      "9F26": "应用密文",
+      "9F27": "密文信息数据",
+      "9F36": "应用交易计数器",
+      "9F37": "不可预知数",
+    },
+  },
+};
+
+export default emv;

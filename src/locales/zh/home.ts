@@ -110,11 +110,15 @@ export default {
     },
     visaCertificates: {
       title: 'VISA 证书',
-      description: '验证 VISA 签发者证书，支持 VSDC CA V92/V94 及自定义 CA 密钥。',
+      description: '检查 VISA 发卡行证书数据的十六进制格式和最小长度。',
     },
     zka: {
       title: 'ZKA',
       description: '德国银行标准，支持会话密钥派生、PIN 加密与 MAC 计算。',
+    },
+    emvTlv: {
+      title: 'EMV TLV 解析器',
+      description: '在浏览器中检查 EMV 标签树和 ISO 8583 DE55 数据。',
     },
     bitmap: {
       title: 'ISO8583 Bitmap',
@@ -158,7 +162,7 @@ export default {
       description: '使用全部 94 个可打印 ASCII 字符的紧凑编码。',
     },
     messageParser: {
-      title: '消息解析器',
+      title: '报文解析器',
       description: '解析 ATM NDC、Wincor 与 ISO 8583 金融消息格式。',
     },
     dukpt: {
@@ -222,5 +226,28 @@ export default {
       description: '面向 Thales、Futurex、Atalla、SafeNet HSM 的专业工具。支持 TR-31、KCV、PIN Block 等。',
     },
   },
+  },
+  seo: {
+    home: {
+      title: 'HSM Kit - 免费在线加密与密钥管理工具',
+      description: '免费的 HSM 密钥管理在线加密工具。支持 Thales、Futurex、Atalla、SafeNet HSM。在线计算 KCV、编码 TR-31 密钥块、生成安全密钥、AES/DES/RSA 加密。所有计算均在客户端完成。100% 免费，无需注册。',
+      keywords: 'HSM 工具, Thales HSM, Futurex HSM, Atalla AKB, SafeNet 密钥, 加密工具包, 密钥管理, KCV 计算器, TR-31 密钥块, AES 加密, DES 加密, RSA 加密, PIN 块, 密钥生成器, 密码学工具, 支付安全, LMK 加密, 在线加密工具, 免费密码学工具',
+      faqTitle: '常见问题',
+      usageTitle: '关于 HSM Kit',
+      faqs: [
+        { question: 'HSM Kit 是免费的吗？', answer: '是的，HSM Kit 的 44+ 个密码学工具 100% 免费。无需注册、登录或付费。所有功能即刻可用。' },
+        { question: '我的数据安全吗？', answer: '绝对安全。所有操作完全通过 JavaScript 在您的浏览器中运行。您的密钥、PIN 和敏感数据永远不会离开您的设备 - 零服务器通信。' },
+        { question: '支持哪些 HSM 厂商？', answer: 'HSM Kit 支持 Thales (LMK 加密, 密钥块), Futurex (MFK 变种), Atalla (AKB 格式), 和 SafeNet (KM 密钥变种) 的 HSM 密钥操作。' },
+        { question: '支持哪些加密算法？', answer: '我们要支持 AES (128/192/256位), DES, 3DES, RSA, ECC/ECDSA, 以及格式保留加密 (FPE FF1/FF3-1)。提供多种模式和填充选项。' },
+        { question: '我可以用 HSM Kit 进行支付安全开发吗？', answer: '可以！HSM Kit 包含用于 PIN 块生成 (ISO 9564)、TR-31/Thales 密钥块、KCV 计算、密钥分量生成以及 HSM 密钥加密/解密的专业工具。' },
+        { question: '有哪些编码工具可用？', answer: 'Base64, Base94, BCD, 字符编码转换 (ASCII/EBCDIC/Hex), ASN.1/DER 解析, UUID 生成, 哈希计算 (MD5/SHA/BLAKE2), 以及校验位验证。' },
+      ],
+      usage: [
+        'HSM Kit 是一套包含 44+ 个密码学工具的综合套件，专为安全专家、开发人员以及任何从事加密和支付系统工作的人员设计。',
+        '所有工具完全在您的浏览器中运行 - 零服务器通信意味着您的敏感数据、密钥和 PIN 码永远不会离开您的设备。',
+        '专业级 HSM 工具，支持 Thales, Futurex, Atalla 和 SafeNet 密钥操作、TR-31 密钥块和 KCV 计算。',
+        '非常适合在密码学、支付安全和 HSM 密钥管理领域的测试、开发和教学用途。',
+      ],
+    },
   },
 };

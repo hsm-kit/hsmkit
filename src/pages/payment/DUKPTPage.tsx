@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { DUKPTTool } from '../../components/payment';
+import DUKPTTool from '../../components/payment/DUKPTTool';
 
 export default createToolPage(DUKPTTool, {
   seoKey: 'dukpt',

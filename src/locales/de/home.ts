@@ -110,11 +110,15 @@ export default {
     },
     visaCertificates: {
       title: 'VISA-Zertifikate',
-      description: 'VISA-Ausstellerzertifikate mit VSDC CA V92/V94 und benutzerdefinierten CA-Schlüsseln validieren.',
+      description: 'Hexadezimalkodierung und Mindestlänge von VISA-Ausstellerzertifikatsdaten prüfen.',
     },
     zka: {
       title: 'ZKA',
       description: 'Deutsche Bankennorm mit Sitzungsschlüsselableitung, PIN-Verschlüsselung und MAC-Berechnung.',
+    },
+    emvTlv: {
+      title: 'EMV-TLV-Decoder',
+      description: 'EMV-Tag-Bäume und ISO-8583-DE55-Daten im Browser prüfen.',
     },
     bitmap: {
       title: 'ISO8583 Bitmap',
@@ -222,5 +226,28 @@ export default {
       description: 'Professionelle Werkzeuge für Thales, Futurex, Atalla und SafeNet HSMs. TR-31, KCV, PIN-Block und mehr.',
     },
   },
+  },
+  seo: {
+    home: {
+      title: 'HSM Kit - Kostenlose Online-Verschlüsselungs- & Schlüsselverwaltungstools',
+      description: 'Kostenlose Online-Kryptografie-Tools für HSM-Schlüsselverwaltung. Unterstützt Thales, Futurex, Atalla, SafeNet HSMs. Berechnen Sie KCV, kodieren Sie TR-31 Schlüsselblöcke, generieren Sie sichere Schlüssel, verschlüsseln Sie mit AES/DES/RSA. Alle Berechnungen erfolgen clientseitig. 100 % kostenlos, keine Registrierung erforderlich.',
+      keywords: 'HSM Tools, Thales HSM, Futurex HSM, Atalla AKB, SafeNet Schlüssel, Verschlüsselungs-Toolkit, Schlüsselverwaltung, KCV Rechner, TR-31 Key Block, AES Verschlüsselung, DES Verschlüsselung, RSA Verschlüsselung, PIN-Block, Schlüsselgenerator, Kryptografie-Tools, Zahlungssicherheit, LMK Verschlüsselung, Online-Verschlüsselungstools, kostenlose Kryptografie-Tools',
+      faqTitle: 'Häufig gestellte Fragen (FAQ)',
+      usageTitle: 'Über HSM Kit',
+      faqs: [
+        { question: 'Ist HSM Kit kostenlos?', answer: 'Ja, HSM Kit ist zu 100 % kostenlos und bietet über 44 kryptografische Tools. Keine Registrierung, Anmeldung oder Zahlung erforderlich. Alle Funktionen sind sofort verfügbar.' },
+        { question: 'Sind meine Daten sicher?', answer: 'Absolut. Alle Operationen laufen vollständig in Ihrem Browser mittels JavaScript ab. Ihre Schlüssel, PINs und sensiblen Daten verlassen niemals Ihr Gerät – null Serverkommunikation.' },
+        { question: 'Welche HSM-Anbieter werden unterstützt?', answer: 'HSM Kit unterstützt Schlüsseloperationen für Thales (LMK-Verschlüsselung, Schlüsselblöcke), Futurex (MFK-Varianten), Atalla (AKB-Format) und SafeNet (KM-Schlüsselvarianten).' },
+        { question: 'Welche Verschlüsselungsalgorithmen werden unterstützt?', answer: 'Wir unterstützen AES (128/192/256-Bit), DES, 3DES, RSA, ECC/ECDSA und formaterhaltende Verschlüsselung (FPE FF1/FF3-1). Mehrere Modi und Padding-Optionen sind verfügbar.' },
+        { question: 'Kann ich HSM Kit für Zahlungssicherheit verwenden?', answer: 'Ja! HSM Kit enthält professionelle Tools für PIN-Block-Generierung (ISO 9564), TR-31/Thales Schlüsselblöcke, KCV-Berechnung, Schlüsselteile-Generierung und HSM-Schlüsselverschlüsselung/-entschlüsselung.' },
+        { question: 'Welche Kodierungstools sind verfügbar?', answer: 'Base64, Base94, BCD, Zeichenkodierung (ASCII/EBCDIC/Hex), ASN.1/DER-Parsing, UUID-Generierung, Hash-Berechnung (MD5/SHA/BLAKE2) und Prüfziffernverifizierung.' },
+      ],
+      usage: [
+        'HSM Kit ist eine umfassende Suite von über 44 kryptografischen Tools, entwickelt für Sicherheitsexperten, Entwickler und alle, die mit Verschlüsselung und Zahlungssystemen arbeiten.',
+        'Alle Tools funktionieren vollständig in Ihrem Browser – keine Serverkommunikation bedeutet, dass Ihre sensiblen Daten, Schlüssel und PINs Ihr Gerät nie verlassen.',
+        'Professionelle HSM-Tools, die Thales-, Futurex-, Atalla- und SafeNet-Schlüsseloperationen, TR-31 Schlüsselblöcke und KCV-Berechnungen unterstützen.',
+        'Perfekt für Tests, Entwicklung und Bildungszwecke in den Bereichen Kryptografie, Zahlungssicherheit und HSM-Schlüsselverwaltung.',
+      ],
+    },
   },
 };

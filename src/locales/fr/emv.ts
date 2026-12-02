@@ -1,0 +1,40 @@
+const emv = {
+  emv: {
+    input: "Données TLV hexadécimales",
+    placeholder: "Collez le TLV ou la valeur du champ ISO 8583 DE55",
+    tagTree: "Arborescence des balises",
+    tagOffset: "Décalage de la balise",
+    valueOffset: "Décalage de la valeur",
+    paddingOnly: "La saisie ne contient que des octets de remplissage",
+    parseFailed: "Impossible d’analyser les données TLV.",
+    errors: {
+      invalidHex: "Données EMV TLV hexadécimales invalides à l’octet {{offset}}",
+      incompleteByte: "Octet hexadécimal incomplet à la position {{offset}}",
+      nesting: "L’imbrication EMV TLV dépasse 16 niveaux à l’octet {{offset}}",
+      invalidTag: "Balise EMV invalide à l’octet {{offset}}",
+      missingLength: "Longueur manquante pour la balise {{tag}} à l’octet {{offset}}",
+      invalidLength: "Longueur invalide pour la balise {{tag}} à l’octet {{offset}}",
+      truncatedTag: "Balise {{tag}} tronquée à l’octet {{offset}}",
+    },
+    tags: {
+      "50": "Libellé de l’application",
+      "57": "Données équivalentes à la piste 2",
+      "5A": "PAN de l’application",
+      "82": "Profil d’échange de l’application",
+      "84": "Nom du fichier dédié",
+      "95": "Résultats de vérification du terminal",
+      "9A": "Date de la transaction",
+      "9C": "Type de transaction",
+      "5F2A": "Code de devise de la transaction",
+      "9F02": "Montant autorisé",
+      "9F03": "Autre montant",
+      "9F10": "Données d’application de l’émetteur",
+      "9F26": "Cryptogramme d’application",
+      "9F27": "Données d’information du cryptogramme",
+      "9F36": "Compteur de transactions de l’application",
+      "9F37": "Nombre imprévisible",
+    },
+  },
+};
+
+export default emv;

@@ -148,11 +148,4 @@ For key splitting and loading KBPKs into HSMs, see our [Key Splitting & KCV guid
 
 ## Try It Yourself
 
-Use our [TR-31 Key Block Tool](/tr31-key-block) to:
-
-- Encode keys into TR-31 format
-- Decode and verify existing key blocks
-- View all header fields and attributes
-- Support for all versions (A, B, C, D)
-
-All processing happens locally in your browser for maximum security.
+Use the [TR-31 Key Block tool](/tr31-key-block) to wrap or authenticate and unwrap version D blocks with an AES KBPK. You can inspect headers and optional blocks for versions A, B, C, D, and E.

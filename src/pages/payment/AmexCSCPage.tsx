@@ -1,5 +1,5 @@
 import { createToolPage } from '../../components/common';
-import { AmexCSCTool } from '../../components/payment';
+import AmexCSCTool from '../../components/payment/AmexCSCTool';
 
 export default createToolPage(AmexCSCTool, {
   seoKey: 'amexCsc',

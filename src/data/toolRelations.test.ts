@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { getRelatedTools, getToolByPath, toolDirectory } from './toolRelations';
 
 describe('tool relations', () => {
-  it('contains all 44 unique tool routes and keys', () => {
-    expect(toolDirectory).toHaveLength(44);
-    expect(new Set(toolDirectory.map(tool => tool.path))).toHaveLength(44);
-    expect(new Set(toolDirectory.map(tool => tool.seoKey))).toHaveLength(44);
+  it('contains all 45 unique tool routes and keys', () => {
+    expect(toolDirectory).toHaveLength(45);
+    expect(new Set(toolDirectory.map(tool => tool.path))).toHaveLength(45);
+    expect(new Set(toolDirectory.map(tool => tool.seoKey))).toHaveLength(45);
   });
 
   it('looks up every tool by path', () => {

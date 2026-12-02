@@ -12,7 +12,8 @@
       "category": "Cipher",
       "path": "/aes-encryption/",
       "description": "Encrypt and decrypt AES data with common modes, paddings, and encodings.",
-      "url": "https://hsmkit.com/aes-encryption/"
+      "url": "https://hsmkit.com/aes-encryption/",
+      "chineseUrl": "https://hsmkit.com/zh/aes-encryption/"
     },
     {
       "id": "des",
@@ -20,7 +21,8 @@
       "category": "Cipher",
       "path": "/des-encryption/",
       "description": "Encrypt and decrypt DES and Triple DES test data.",
-      "url": "https://hsmkit.com/des-encryption/"
+      "url": "https://hsmkit.com/des-encryption/",
+      "chineseUrl": "https://hsmkit.com/zh/des-encryption/"
     },
     {
       "id": "rsa",
@@ -28,7 +30,8 @@
       "category": "Cipher",
       "path": "/rsa-encryption/",
       "description": "Generate RSA keys and test RSA encryption, decryption, signing, and verification.",
-      "url": "https://hsmkit.com/rsa-encryption/"
+      "url": "https://hsmkit.com/rsa-encryption/",
+      "chineseUrl": "https://hsmkit.com/zh/rsa-encryption/"
     },
     {
       "id": "ecc",
@@ -36,7 +39,8 @@
       "category": "Cipher",
       "path": "/ecc-encryption/",
       "description": "Generate elliptic-curve keys and test ECDSA signatures.",
-      "url": "https://hsmkit.com/ecc-encryption/"
+      "url": "https://hsmkit.com/ecc-encryption/",
+      "chineseUrl": "https://hsmkit.com/zh/ecc-encryption/"
     },
     {
       "id": "fpe",
@@ -44,7 +48,8 @@
       "category": "Cipher",
       "path": "/fpe-encryption/",
       "description": "Test format-preserving encryption for fixed-format values.",
-      "url": "https://hsmkit.com/fpe-encryption/"
+      "url": "https://hsmkit.com/fpe-encryption/",
+      "chineseUrl": "https://hsmkit.com/zh/fpe-encryption/"
     },
     {
       "id": "asn1",
@@ -52,7 +57,8 @@
       "category": "PKI",
       "path": "/asn1-parser/",
       "description": "Decode and inspect ASN.1 DER and BER structures.",
-      "url": "https://hsmkit.com/asn1-parser/"
+      "url": "https://hsmkit.com/asn1-parser/",
+      "chineseUrl": "https://hsmkit.com/zh/asn1-parser/"
     },
     {
       "id": "sslCert",
@@ -60,7 +66,8 @@
       "category": "PKI",
       "path": "/ssl-certificates/",
       "description": "Inspect certificates and generate keys, CSRs, and test certificates.",
-      "url": "https://hsmkit.com/ssl-certificates/"
+      "url": "https://hsmkit.com/ssl-certificates/",
+      "chineseUrl": "https://hsmkit.com/zh/ssl-certificates/"
     },
     {
       "id": "hash",
@@ -68,7 +75,8 @@
       "category": "Generic",
       "path": "/hashes/",
       "description": "Calculate common cryptographic and non-cryptographic hashes.",
-      "url": "https://hsmkit.com/hashes/"
+      "url": "https://hsmkit.com/hashes/",
+      "chineseUrl": "https://hsmkit.com/zh/hashes/"
     },
     {
       "id": "encoding",
@@ -76,7 +84,8 @@
       "category": "Generic",
       "path": "/character-encoding/",
       "description": "Convert text and bytes between ASCII, EBCDIC, Unicode, and hexadecimal formats.",
-      "url": "https://hsmkit.com/character-encoding/"
+      "url": "https://hsmkit.com/character-encoding/",
+      "chineseUrl": "https://hsmkit.com/zh/character-encoding/"
     },
     {
       "id": "bcd",
@@ -84,7 +93,8 @@
       "category": "Generic",
       "path": "/bcd/",
       "description": "Encode and decode packed and unpacked binary-coded decimal values.",
-      "url": "https://hsmkit.com/bcd/"
+      "url": "https://hsmkit.com/bcd/",
+      "chineseUrl": "https://hsmkit.com/zh/bcd/"
     },
     {
       "id": "checkDigits",
@@ -92,7 +102,8 @@
       "category": "Generic",
       "path": "/check-digits/",
       "description": "Calculate and validate Luhn, Mod 10, Mod 9, and related check digits.",
-      "url": "https://hsmkit.com/check-digits/"
+      "url": "https://hsmkit.com/check-digits/",
+      "chineseUrl": "https://hsmkit.com/zh/check-digits/"
     },
     {
       "id": "base64",
@@ -100,7 +111,8 @@
       "category": "Generic",
       "path": "/base64/",
       "description": "Encode and decode Base64 text and hexadecimal data.",
-      "url": "https://hsmkit.com/base64/"
+      "url": "https://hsmkit.com/base64/",
+      "chineseUrl": "https://hsmkit.com/zh/base64/"
     },
     {
       "id": "base94",
@@ -108,15 +120,17 @@
       "category": "Generic",
       "path": "/base94/",
       "description": "Encode and decode compact Base94 values.",
-      "url": "https://hsmkit.com/base94/"
+      "url": "https://hsmkit.com/base94/",
+      "chineseUrl": "https://hsmkit.com/zh/base94/"
     },
     {
       "id": "messageParser",
       "name": "Message Parser",
       "category": "Generic",
       "path": "/message-parser/",
-      "description": "Parse structured payment and ISO 8583 test messages.",
-      "url": "https://hsmkit.com/message-parser/"
+      "description": "Parse structured payment messages and build or compare ISO 8583 test messages.",
+      "url": "https://hsmkit.com/message-parser/",
+      "chineseUrl": "https://hsmkit.com/zh/message-parser/"
     },
     {
       "id": "rsaDer",
@@ -124,7 +138,8 @@
       "category": "Generic",
       "path": "/rsa-der-public-key/",
       "description": "Decode RSA public keys in DER and PEM formats.",
-      "url": "https://hsmkit.com/rsa-der-public-key/"
+      "url": "https://hsmkit.com/rsa-der-public-key/",
+      "chineseUrl": "https://hsmkit.com/zh/rsa-der-public-key/"
     },
     {
       "id": "uuid",
@@ -132,7 +147,8 @@
       "category": "Generic",
       "path": "/uuid/",
       "description": "Generate and inspect UUID values.",
-      "url": "https://hsmkit.com/uuid/"
+      "url": "https://hsmkit.com/uuid/",
+      "chineseUrl": "https://hsmkit.com/zh/uuid/"
     },
     {
       "id": "keyGenerator",
@@ -140,7 +156,8 @@
       "category": "Key Management",
       "path": "/keys-dea/",
       "description": "Generate AES and DES keys and calculate key check values.",
-      "url": "https://hsmkit.com/keys-dea/"
+      "url": "https://hsmkit.com/keys-dea/",
+      "chineseUrl": "https://hsmkit.com/zh/keys-dea/"
     },
     {
       "id": "keyshare",
@@ -148,7 +165,8 @@
       "category": "Key Management",
       "path": "/keyshare-generator/",
       "description": "Split and recombine cryptographic keys using XOR components.",
-      "url": "https://hsmkit.com/keyshare-generator/"
+      "url": "https://hsmkit.com/keyshare-generator/",
+      "chineseUrl": "https://hsmkit.com/zh/keyshare-generator/"
     },
     {
       "id": "futurexKeys",
@@ -156,7 +174,8 @@
       "category": "Key Management",
       "path": "/futurex-keys/",
       "description": "Work with Futurex HSM encrypted key formats for testing.",
-      "url": "https://hsmkit.com/futurex-keys/"
+      "url": "https://hsmkit.com/futurex-keys/",
+      "chineseUrl": "https://hsmkit.com/zh/futurex-keys/"
     },
     {
       "id": "atallaKeys",
@@ -164,7 +183,8 @@
       "category": "Key Management",
       "path": "/atalla-keys/",
       "description": "Work with Atalla key block formats for testing.",
-      "url": "https://hsmkit.com/atalla-keys/"
+      "url": "https://hsmkit.com/atalla-keys/",
+      "chineseUrl": "https://hsmkit.com/zh/atalla-keys/"
     },
     {
       "id": "safenetKeys",
@@ -172,7 +192,8 @@
       "category": "Key Management",
       "path": "/safenet-keys/",
       "description": "Work with SafeNet HSM encrypted key formats for testing.",
-      "url": "https://hsmkit.com/safenet-keys/"
+      "url": "https://hsmkit.com/safenet-keys/",
+      "chineseUrl": "https://hsmkit.com/zh/safenet-keys/"
     },
     {
       "id": "thalesKeys",
@@ -180,7 +201,8 @@
       "category": "Key Management",
       "path": "/thales-keys/",
       "description": "Work with Thales LMK-encrypted key formats for testing.",
-      "url": "https://hsmkit.com/thales-keys/"
+      "url": "https://hsmkit.com/thales-keys/",
+      "chineseUrl": "https://hsmkit.com/zh/thales-keys/"
     },
     {
       "id": "thalesKeyBlock",
@@ -188,7 +210,8 @@
       "category": "Key Management",
       "path": "/thales-key-block/",
       "description": "Encode, decode, and inspect Thales key blocks.",
-      "url": "https://hsmkit.com/thales-key-block/"
+      "url": "https://hsmkit.com/thales-key-block/",
+      "chineseUrl": "https://hsmkit.com/zh/thales-key-block/"
     },
     {
       "id": "tr31",
@@ -196,15 +219,17 @@
       "category": "Key Management",
       "path": "/tr31-key-block/",
       "description": "Encode, decode, and inspect ANSI X9.143 TR-31 key blocks.",
-      "url": "https://hsmkit.com/tr31-key-block/"
+      "url": "https://hsmkit.com/tr31-key-block/",
+      "chineseUrl": "https://hsmkit.com/zh/tr31-key-block/"
     },
     {
       "id": "as2805",
       "name": "AS 2805 Message Tool",
       "category": "Payment",
       "path": "/payments-as2805/",
-      "description": "Parse and inspect AS 2805 payment messages.",
-      "url": "https://hsmkit.com/payments-as2805/"
+      "description": "Calculate TDES-CBC MAC and HMAC-SHA256 locally.",
+      "url": "https://hsmkit.com/payments-as2805/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-as2805/"
     },
     {
       "id": "bitmap",
@@ -212,15 +237,26 @@
       "category": "Payment",
       "path": "/payments-bitmap/",
       "description": "Create and decode ISO 8583 primary, secondary, and tertiary bitmaps.",
-      "url": "https://hsmkit.com/payments-bitmap/"
+      "url": "https://hsmkit.com/payments-bitmap/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-bitmap/"
+    },
+    {
+      "id": "emvTlv",
+      "name": "EMV TLV Decoder",
+      "category": "Payment",
+      "path": "/emv-tlv/",
+      "description": "Inspect EMV TLV or ISO 8583 DE55 data in a tag tree with byte offsets.",
+      "url": "https://hsmkit.com/emv-tlv/",
+      "chineseUrl": "https://hsmkit.com/zh/emv-tlv/"
     },
     {
       "id": "cvv",
       "name": "CVV and CVC Calculator",
       "category": "Payment",
       "path": "/payments-card-validation-cvvs/",
-      "description": "Calculate CVV, CVV2, iCVV, and related card verification values for tests.",
-      "url": "https://hsmkit.com/payments-card-validation-cvvs/"
+      "description": "Calculate and validate CVV, CVV2, and iCVV.",
+      "url": "https://hsmkit.com/payments-card-validation-cvvs/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-card-validation-cvvs/"
     },
     {
       "id": "amexCsc",
@@ -228,15 +264,17 @@
       "category": "Payment",
       "path": "/payments-card-validation-amex-cscs/",
       "description": "Calculate American Express CSC variants for test data.",
-      "url": "https://hsmkit.com/payments-card-validation-amex-cscs/"
+      "url": "https://hsmkit.com/payments-card-validation-amex-cscs/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-card-validation-amex-cscs/"
     },
     {
       "id": "mastercardCvc3",
       "name": "Mastercard Dynamic CVC3",
       "category": "Payment",
       "path": "/payments-card-validation-mastercard-cvc3/",
-      "description": "Calculate Mastercard dynamic CVC3 values for test data.",
-      "url": "https://hsmkit.com/payments-card-validation-mastercard-cvc3/"
+      "description": "CVC3 calculation and validation are temporarily unavailable.",
+      "url": "https://hsmkit.com/payments-card-validation-mastercard-cvc3/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-card-validation-mastercard-cvc3/"
     },
     {
       "id": "dukpt",
@@ -244,7 +282,8 @@
       "category": "Payment",
       "path": "/payments-dukpt-iso9797/",
       "description": "Derive TDES DUKPT keys and process test transactions.",
-      "url": "https://hsmkit.com/payments-dukpt-iso9797/"
+      "url": "https://hsmkit.com/payments-dukpt-iso9797/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-dukpt-iso9797/"
     },
     {
       "id": "dukptAes",
@@ -252,7 +291,8 @@
       "category": "Payment",
       "path": "/payments-dukpt-aes/",
       "description": "Derive AES DUKPT keys for test transactions.",
-      "url": "https://hsmkit.com/payments-dukpt-aes/"
+      "url": "https://hsmkit.com/payments-dukpt-aes/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-dukpt-aes/"
     },
     {
       "id": "iso9797Mac",
@@ -260,7 +300,8 @@
       "category": "Payment",
       "path": "/payments-mac-iso9797-1/",
       "description": "Calculate ISO/IEC 9797-1 message authentication codes.",
-      "url": "https://hsmkit.com/payments-mac-iso9797-1/"
+      "url": "https://hsmkit.com/payments-mac-iso9797-1/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-mac-iso9797-1/"
     },
     {
       "id": "ansiMac",
@@ -268,7 +309,8 @@
       "category": "Payment",
       "path": "/payments-mac-ansix9/",
       "description": "Calculate ANSI X9.9 and retail X9.19 MAC values.",
-      "url": "https://hsmkit.com/payments-mac-ansix9/"
+      "url": "https://hsmkit.com/payments-mac-ansix9/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-mac-ansix9/"
     },
     {
       "id": "as2805Mac",
@@ -276,7 +318,8 @@
       "category": "Payment",
       "path": "/payments-mac-as2805/",
       "description": "Calculate AS 2805.4.1 message authentication codes.",
-      "url": "https://hsmkit.com/payments-mac-as2805/"
+      "url": "https://hsmkit.com/payments-mac-as2805/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-mac-as2805/"
     },
     {
       "id": "tdesCbcMac",
@@ -284,7 +327,8 @@
       "category": "Payment",
       "path": "/payments-mac-tdes-cbc-mac/",
       "description": "Calculate Triple DES CBC-MAC values.",
-      "url": "https://hsmkit.com/payments-mac-tdes-cbc-mac/"
+      "url": "https://hsmkit.com/payments-mac-tdes-cbc-mac/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-mac-tdes-cbc-mac/"
     },
     {
       "id": "hmac",
@@ -292,7 +336,8 @@
       "category": "Payment",
       "path": "/payments-mac-hmac/",
       "description": "Calculate keyed-hash message authentication codes.",
-      "url": "https://hsmkit.com/payments-mac-hmac/"
+      "url": "https://hsmkit.com/payments-mac-hmac/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-mac-hmac/"
     },
     {
       "id": "cmac",
@@ -300,7 +345,8 @@
       "category": "Payment",
       "path": "/payments-mac-cmac/",
       "description": "Calculate AES and Triple DES CMAC values.",
-      "url": "https://hsmkit.com/payments-mac-cmac/"
+      "url": "https://hsmkit.com/payments-mac-cmac/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-mac-cmac/"
     },
     {
       "id": "retailMac",
@@ -308,7 +354,8 @@
       "category": "Payment",
       "path": "/payments-mac-retail/",
       "description": "Calculate ISO 9797 retail MAC values.",
-      "url": "https://hsmkit.com/payments-mac-retail/"
+      "url": "https://hsmkit.com/payments-mac-retail/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-mac-retail/"
     },
     {
       "id": "pinBlockGeneral",
@@ -316,7 +363,8 @@
       "category": "Payment",
       "path": "/payments-pin-blocks-general/",
       "description": "Encode and decode ISO 9564 PIN block formats.",
-      "url": "https://hsmkit.com/payments-pin-blocks-general/"
+      "url": "https://hsmkit.com/payments-pin-blocks-general/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-pin-blocks-general/"
     },
     {
       "id": "pinBlockAes",
@@ -324,7 +372,8 @@
       "category": "Payment",
       "path": "/payments-pin-blocks-aes/",
       "description": "Encode and decode ISO 9564-1 format 4 AES PIN blocks.",
-      "url": "https://hsmkit.com/payments-pin-blocks-aes/"
+      "url": "https://hsmkit.com/payments-pin-blocks-aes/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-pin-blocks-aes/"
     },
     {
       "id": "pinOffset",
@@ -332,7 +381,8 @@
       "category": "Payment",
       "path": "/payments-pin-offset/",
       "description": "Calculate and verify IBM 3624 PIN offsets for test data.",
-      "url": "https://hsmkit.com/payments-pin-offset/"
+      "url": "https://hsmkit.com/payments-pin-offset/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-pin-offset/"
     },
     {
       "id": "pinPvv",
@@ -340,15 +390,17 @@
       "category": "Payment",
       "path": "/payments-pin-pvv/",
       "description": "Calculate and verify Visa PVV values for test data.",
-      "url": "https://hsmkit.com/payments-pin-pvv/"
+      "url": "https://hsmkit.com/payments-pin-pvv/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-pin-pvv/"
     },
     {
       "id": "visaCertificates",
-      "name": "Visa Certificate Validation",
+      "name": "Visa Certificate Format Check",
       "category": "Payment",
       "path": "/payments-visa-certificates/",
-      "description": "Inspect and validate Visa payment certificate test data.",
-      "url": "https://hsmkit.com/payments-visa-certificates/"
+      "description": "Check the hexadecimal encoding and minimum length of Visa issuer certificate data.",
+      "url": "https://hsmkit.com/payments-visa-certificates/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-visa-certificates/"
     },
     {
       "id": "zka",
@@ -356,7 +408,8 @@
       "category": "Payment",
       "path": "/payments-zka/",
       "description": "Derive keys used by German ZKA payment systems for testing.",
-      "url": "https://hsmkit.com/payments-zka/"
+      "url": "https://hsmkit.com/payments-zka/",
+      "chineseUrl": "https://hsmkit.com/zh/payments-zka/"
     }
   ]
 }

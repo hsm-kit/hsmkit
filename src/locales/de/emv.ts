@@ -1,0 +1,40 @@
+const emv = {
+  emv: {
+    input: "Hexadezimale TLV-Daten",
+    placeholder: "TLV oder den Wert des ISO-8583-Felds DE55 einfügen",
+    tagTree: "Tag-Baum",
+    tagOffset: "Tag-Offset",
+    valueOffset: "Wert-Offset",
+    paddingOnly: "Die Eingabe enthält nur Füllbytes",
+    parseFailed: "Die TLV-Daten konnten nicht gelesen werden.",
+    errors: {
+      invalidHex: "Ungültige hexadezimale EMV-TLV-Daten bei Byte {{offset}}",
+      incompleteByte: "Unvollständiges Hexadezimalbyte bei Byte {{offset}}",
+      nesting: "EMV-TLV-Verschachtelung überschreitet bei Byte {{offset}} 16 Ebenen",
+      invalidTag: "Ungültiger EMV-Tag bei Byte {{offset}}",
+      missingLength: "Längenangabe für Tag {{tag}} fehlt bei Byte {{offset}}",
+      invalidLength: "Ungültige Länge für Tag {{tag}} bei Byte {{offset}}",
+      truncatedTag: "Tag {{tag}} bei Byte {{offset}} abgeschnitten",
+    },
+    tags: {
+      "50": "Anwendungsbezeichnung",
+      "57": "Spur-2-Äquivalentdaten",
+      "5A": "Anwendungs-PAN",
+      "82": "Anwendungsaustauschprofil",
+      "84": "Name der dedizierten Datei",
+      "95": "Terminalprüfergebnisse",
+      "9A": "Transaktionsdatum",
+      "9C": "Transaktionstyp",
+      "5F2A": "Transaktionswährungscode",
+      "9F02": "Autorisierter Betrag",
+      "9F03": "Sonstiger Betrag",
+      "9F10": "Anwendungsdaten des Herausgebers",
+      "9F26": "Anwendungskryptogramm",
+      "9F27": "Kryptogramm-Informationsdaten",
+      "9F36": "Anwendungstransaktionszähler",
+      "9F37": "Nicht vorhersagbare Zahl",
+    },
+  },
+};
+
+export default emv;
