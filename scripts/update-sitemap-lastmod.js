@@ -45,7 +45,7 @@ async function main() {
   const { tools: toolCatalog } = JSON.parse(
     await fs.readFile(path.resolve(process.cwd(), 'src/data/tool-catalog.json'), 'utf8')
   );
-  const { englishOnlyPaths, htmlLanguages, localizedStaticPaths } = JSON.parse(
+  const { htmlLanguages, localizedStaticPaths } = JSON.parse(
     await fs.readFile(path.resolve(process.cwd(), 'src/data/page-languages.json'), 'utf8')
   );
   const localizedPaths = [...localizedStaticPaths, ...toolCatalog.map(tool => tool.path)];
@@ -107,26 +107,12 @@ async function main() {
     ? normalizedXml.replace('</urlset>', `\n${missingGuideBlocks}\n</urlset>`)
     : normalizedXml;
 
-  const authorityEntries = englishOnlyPaths.map(url => ({
-    url: `https://hsmkit.com${url}`,
-    priority: '0.6',
-  }));
   const currentUrls = new Set([...sitemapWithGuides.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]));
-  const additionalBlocks = [
-    ...[...pageAlternates.keys()].filter(url => !currentUrls.has(url)).map(url => `  <url>
+  const additionalBlocks = [...pageAlternates.keys()].filter(url => !currentUrls.has(url)).map(url => `  <url>
     <loc>${url}</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-  </url>`),
-    ...authorityEntries
-      .filter(entry => !currentUrls.has(entry.url))
-      .map(entry => `  <url>
-    <loc>${entry.url}</loc>
-    <lastmod>2026-09-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>${entry.priority}</priority>
-  </url>`),
-  ];
+  </url>`);
   if (additionalBlocks.length > 0) {
     sitemapWithGuides = sitemapWithGuides.replace('</urlset>', `\n${additionalBlocks.join('\n')}\n</urlset>`);
   }

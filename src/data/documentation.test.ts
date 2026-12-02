@@ -45,9 +45,6 @@ describe('open-source documentation', () => {
     toolDirectory.forEach(tool => {
       expect(sitemapUrls).toContain(`https://hsmkit.com${tool.path}`);
     });
-    ['/about/', '/editorial-policy/', '/authors/editorial-team/'].forEach(route => {
-      expect(sitemapUrls).toContain(`https://hsmkit.com${route}`);
-    });
 
     for (const language of ['en', 'zh'] as const) {
       const prefix = language === 'en' ? '/guides/' : '/zh/guides/';
@@ -61,7 +58,7 @@ describe('open-source documentation', () => {
       });
     }
 
-    const expectedUrlCount = (toolCatalog.length + localizedStaticPaths.length) * pageLanguages.length + 3
+    const expectedUrlCount = (toolCatalog.length + localizedStaticPaths.length) * pageLanguages.length
       + 2 + categories.length * 2 + articlesEn.length + articlesZh.length;
     expect(sitemapUrls).toHaveLength(expectedUrlCount);
   });

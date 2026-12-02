@@ -367,7 +367,7 @@ HSM Kit provides six interface languages. The knowledge base contains 43 English
 | Deutsch | de | Available |
 | Français | fr | Available |
 
-Translation files in `src/locales/` load by language and page. `npm test` checks dictionary keys and interpolation parameters. The homepage, all tools, and translated legal pages use the English root path and the `/zh/`, `/ja/`, `/ko/`, `/de/`, and `/fr/` prefixes. For example, share `/base64/` for English or `/zh/base64/` for Chinese. The [sitemap](public/sitemap.xml) lists these URLs and their `hreflang` links. Guides are available at `/guides/` and `/zh/guides/`.
+Translation files in `src/locales/` load by language and page. `npm test` checks dictionary keys and interpolation parameters. The homepage, all tools, and all informational pages linked from the footer use the English root path and the `/zh/`, `/ja/`, `/ko/`, `/de/`, and `/fr/` prefixes. The editorial team page follows the same rule. For example, share `/about/` for English or `/zh/about/` for Chinese. The [sitemap](public/sitemap.xml) lists these URLs and their `hreflang` links. Guides are available at `/guides/` and `/zh/guides/`.
 
 ## Terminology
 

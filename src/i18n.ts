@@ -3,7 +3,7 @@ import enHeader from './locales/en/header';
 import enMenu from './locales/en/menu';
 import enFooter from './locales/en/footer';
 import type { Language, Translations } from './locales';
-import { getPageRouteLanguage, isEnglishOnlyPage, isPageLanguage } from './utils/pagePath';
+import { getPageRouteLanguage, isPageLanguage } from './utils/pagePath';
 import { htmlLanguages } from './data/page-languages.json';
 import logger from './utils/logger';
 
@@ -26,7 +26,6 @@ export function getInitialLanguage(
 ): Language {
   const routeLanguage = getPageRouteLanguage(pathname);
   if (routeLanguage) return routeLanguage;
-  if (isEnglishOnlyPage(pathname)) return 'en';
   if (preferredLanguage) return preferredLanguage;
   try {
     const saved = localStorage.getItem('language');

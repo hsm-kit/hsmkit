@@ -10,7 +10,8 @@ describe('localized page paths', () => {
     expect(getLocalizedPagePath('/zh/base64?sample=1#usage', 'fr')).toBe('/fr/base64/?sample=1#usage');
     expect(getLocalizedPagePath('/privacy-policy/', 'ja')).toBe('/ja/privacy-policy/');
     expect(getLocalizedPagePath('/', 'ko')).toBe('/ko/');
-    expect(getLocalizedPagePath('/about/', 'zh')).toBe('/about/');
+    expect(getLocalizedPagePath('/about/', 'zh')).toBe('/zh/about/');
+    expect(getLocalizedPagePath('/zh/editorial-policy/#review', 'fr')).toBe('/fr/editorial-policy/#review');
     expect(getEnglishPagePath('/de/payments-bitmap/')).toBe('/payments-bitmap');
   });
 

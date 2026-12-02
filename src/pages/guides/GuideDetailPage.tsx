@@ -29,6 +29,7 @@ import { triggerPrerenderReady } from '../../utils/prerender';
 import { calculateReadTime } from '../../utils/readTime';
 import { getGuidesPath, getGuidesUrl } from '../../utils/guidesPath';
 import { getGuideToolHref } from '../../utils/guideToolHref';
+import { getLocalizedPagePath } from '../../utils/pagePath';
 import { useLanguageContext as useLanguage } from '../../hooks/languageContext';
 import { useTheme } from '../../hooks/useTheme';
 import type { Language } from '../../locales';
@@ -159,6 +160,10 @@ const GuideDetailPage: React.FC = () => {
 
   const references = useMemo(() => getGuideReferences(slug || ''), [slug]);
   const labels = language === 'zh' ? authorityLabels.zh : authorityLabels.en;
+  const authorName = language === 'zh' ? `HSM Kit ${t.footer.editorialTeam}` : GUIDE_AUTHOR.name;
+  const reviewerName = language === 'zh' ? 'HSM Kit 安全审阅团队' : GUIDE_REVIEWER.name;
+  const authorPath = getLocalizedPagePath(GUIDE_AUTHOR.url, language);
+  const reviewerPath = getLocalizedPagePath(GUIDE_REVIEWER.url, language);
 
   // Get related articles for "Read Next" section (at least 3)
   const relatedArticles = useMemo(() => {
@@ -241,11 +246,11 @@ const GuideDetailPage: React.FC = () => {
       headline: meta.title,
       description: meta.excerpt,
       url: canonical,
-      author: { '@type': 'Organization', name: GUIDE_AUTHOR.name, url: GUIDE_AUTHOR.url },
+      author: { '@type': 'Organization', name: authorName, url: `https://hsmkit.com${authorPath}` },
       reviewedBy: {
         '@type': 'Organization',
-        name: GUIDE_REVIEWER.name,
-        url: GUIDE_REVIEWER.url,
+        name: reviewerName,
+        url: `https://hsmkit.com${reviewerPath}`,
       },
       publisher: {
         '@type': 'Organization',
@@ -306,7 +311,7 @@ const GuideDetailPage: React.FC = () => {
       const breadcrumbEl = document.getElementById('breadcrumb-schema');
       if (breadcrumbEl) breadcrumbEl.remove();
     };
-  }, [meta, loading, content, language, location.pathname, canonical, references]);
+  }, [meta, loading, content, language, location.pathname, canonical, references, authorName, authorPath, reviewerName, reviewerPath]);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -436,8 +441,8 @@ const GuideDetailPage: React.FC = () => {
 
               {/* Authorship and review metadata */}
               <div className="guide-authority-meta" style={{ fontSize: 14, display: 'flex', flexWrap: 'wrap', gap: '8px 18px' }}>
-                <span><TeamOutlined style={{ marginRight: 6 }} />{labels.author} <a href={GUIDE_AUTHOR.url}>{GUIDE_AUTHOR.name}</a></span>
-                <span><SafetyCertificateOutlined style={{ marginRight: 6 }} />{labels.reviewer} <a href={GUIDE_REVIEWER.url}>{GUIDE_REVIEWER.name}</a></span>
+                <span><TeamOutlined style={{ marginRight: 6 }} />{labels.author} <a href={authorPath}>{authorName}</a></span>
+                <span><SafetyCertificateOutlined style={{ marginRight: 6 }} />{labels.reviewer} <a href={reviewerPath}>{reviewerName}</a></span>
                 <span><CalendarOutlined style={{ marginRight: 6 }} />{labels.lastReviewed}: {formatDate(getGuideLastReviewed(meta.lastModified))}</span>
                 <span><ClockCircleOutlined style={{ marginRight: 6 }} />{readTime} {t.guides?.minRead || 'min read'}</span>
               </div>

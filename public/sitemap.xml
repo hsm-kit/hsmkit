@@ -1544,18 +1544,39 @@
     <lastmod>2026-09-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/about/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://hsmkit.com/zh/about/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://hsmkit.com/ja/about/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://hsmkit.com/ko/about/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/about/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/about/" />
   </url>
   <url>
     <loc>https://hsmkit.com/editorial-policy/</loc>
     <lastmod>2026-09-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://hsmkit.com/zh/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://hsmkit.com/ja/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://hsmkit.com/ko/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/editorial-policy/" />
   </url>
   <url>
     <loc>https://hsmkit.com/authors/editorial-team/</loc>
     <lastmod>2026-09-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://hsmkit.com/zh/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://hsmkit.com/ja/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://hsmkit.com/ko/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/authors/editorial-team/" />
   </url>
   <url>
     <loc>https://hsmkit.com/zh/aes-encryption/</loc>
@@ -4525,5 +4546,186 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/payments-zka/" />
     <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/payments-zka/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/payments-zka/" />
+  </url>
+
+  <url>
+    <loc>https://hsmkit.com/zh/about/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/about/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://hsmkit.com/zh/about/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://hsmkit.com/ja/about/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://hsmkit.com/ko/about/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/about/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/about/" />
+  </url>
+  <url>
+    <loc>https://hsmkit.com/ja/about/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/about/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://hsmkit.com/zh/about/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://hsmkit.com/ja/about/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://hsmkit.com/ko/about/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/about/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/about/" />
+  </url>
+  <url>
+    <loc>https://hsmkit.com/ko/about/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/about/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://hsmkit.com/zh/about/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://hsmkit.com/ja/about/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://hsmkit.com/ko/about/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/about/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/about/" />
+  </url>
+  <url>
+    <loc>https://hsmkit.com/de/about/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/about/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://hsmkit.com/zh/about/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://hsmkit.com/ja/about/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://hsmkit.com/ko/about/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/about/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/about/" />
+  </url>
+  <url>
+    <loc>https://hsmkit.com/fr/about/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/about/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://hsmkit.com/zh/about/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://hsmkit.com/ja/about/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://hsmkit.com/ko/about/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/about/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/about/" />
+  </url>
+  <url>
+    <loc>https://hsmkit.com/zh/editorial-policy/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://hsmkit.com/zh/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://hsmkit.com/ja/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://hsmkit.com/ko/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/editorial-policy/" />
+  </url>
+  <url>
+    <loc>https://hsmkit.com/ja/editorial-policy/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://hsmkit.com/zh/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://hsmkit.com/ja/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://hsmkit.com/ko/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/editorial-policy/" />
+  </url>
+  <url>
+    <loc>https://hsmkit.com/ko/editorial-policy/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://hsmkit.com/zh/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://hsmkit.com/ja/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://hsmkit.com/ko/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/editorial-policy/" />
+  </url>
+  <url>
+    <loc>https://hsmkit.com/de/editorial-policy/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://hsmkit.com/zh/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://hsmkit.com/ja/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://hsmkit.com/ko/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/editorial-policy/" />
+  </url>
+  <url>
+    <loc>https://hsmkit.com/fr/editorial-policy/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://hsmkit.com/zh/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://hsmkit.com/ja/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://hsmkit.com/ko/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/editorial-policy/" />
+  </url>
+  <url>
+    <loc>https://hsmkit.com/zh/authors/editorial-team/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://hsmkit.com/zh/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://hsmkit.com/ja/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://hsmkit.com/ko/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/authors/editorial-team/" />
+  </url>
+  <url>
+    <loc>https://hsmkit.com/ja/authors/editorial-team/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://hsmkit.com/zh/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://hsmkit.com/ja/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://hsmkit.com/ko/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/authors/editorial-team/" />
+  </url>
+  <url>
+    <loc>https://hsmkit.com/ko/authors/editorial-team/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://hsmkit.com/zh/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://hsmkit.com/ja/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://hsmkit.com/ko/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/authors/editorial-team/" />
+  </url>
+  <url>
+    <loc>https://hsmkit.com/de/authors/editorial-team/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://hsmkit.com/zh/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://hsmkit.com/ja/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://hsmkit.com/ko/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/authors/editorial-team/" />
+  </url>
+  <url>
+    <loc>https://hsmkit.com/fr/authors/editorial-team/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hsmkit.com/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://hsmkit.com/zh/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://hsmkit.com/ja/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://hsmkit.com/ko/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://hsmkit.com/de/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hsmkit.com/fr/authors/editorial-team/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hsmkit.com/authors/editorial-team/" />
   </url>
 </urlset>

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { tools as toolCatalog } from './tool-catalog.json';
-import { englishOnlyPaths, htmlLanguages, localizedStaticPaths } from './page-languages.json';
+import { htmlLanguages, localizedStaticPaths } from './page-languages.json';
 import { getTranslationSection, routeComponentMap, routeToKey } from '../routeConfig';
 import { getPageAlternates, pageLanguages, prefixPagePath } from '../utils/pagePath';
 import { normalizeRoutePath } from '../utils/publicUrl';
@@ -59,9 +59,6 @@ describe('AI and search discovery artifacts', () => {
       for (const article of articles) {
         expect(entries.some(entry => entry.url === `${url}${article.slug}/`)).toBe(true);
       }
-    }
-    for (const path of englishOnlyPaths) {
-      expect(entries.some(entry => entry.url === `https://hsmkit.com${path}`)).toBe(true);
     }
     expect(pageLanguages).toEqual(Object.keys(htmlLanguages));
   });

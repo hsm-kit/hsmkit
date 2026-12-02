@@ -3,6 +3,7 @@ import { Typography } from 'antd';
 import { InfoCircleOutlined, AuditOutlined, TeamOutlined } from '@ant-design/icons';
 import { LegalPageLayout } from '../../components/common/LegalPageLayout';
 import { useLanguage } from '../../hooks/useLanguage';
+import { getLocalizedPagePath } from '../../utils/pagePath';
 import type { AuthorityContent } from './authorityContent';
 import type { Language } from '../../locales';
 
@@ -23,7 +24,8 @@ const icons = {
 export const AuthorityPage: React.FC<AuthorityPageProps> = ({ canonical, content, type }) => {
   const { language } = useLanguage();
   const page = content[language];
-  const canonicalUrl = `https://hsmkit.com${canonical}`;
+  const englishUrl = `https://hsmkit.com${canonical}`;
+  const canonicalUrl = `https://hsmkit.com${getLocalizedPagePath(canonical, language)}`;
   const structuredData = type === 'team'
     ? {
         '@context': 'https://schema.org',
@@ -31,9 +33,10 @@ export const AuthorityPage: React.FC<AuthorityPageProps> = ({ canonical, content
         '@id': canonicalUrl,
         url: canonicalUrl,
         name: page.title,
+        inLanguage: language,
         mainEntity: {
           '@type': 'Organization',
-          '@id': `${canonicalUrl}#team`,
+          '@id': `${englishUrl}#team`,
           name: 'HSM Kit Editorial Team',
           url: canonicalUrl,
           parentOrganization: { '@id': 'https://hsmkit.com/#organization' },
@@ -46,6 +49,7 @@ export const AuthorityPage: React.FC<AuthorityPageProps> = ({ canonical, content
         url: canonicalUrl,
         name: page.title,
         description: page.description,
+        inLanguage: language,
         isPartOf: { '@id': 'https://hsmkit.com/#website' },
         about: { '@id': 'https://hsmkit.com/#organization' },
       };
@@ -55,7 +59,7 @@ export const AuthorityPage: React.FC<AuthorityPageProps> = ({ canonical, content
       seoTitle={page.seoTitle}
       seoDescription={page.description}
       seoKeywords={page.keywords}
-      canonical={canonicalUrl}
+      canonical={englishUrl}
       icon={icons[type]}
       title={page.title}
       lastUpdated={page.updatedLabel}

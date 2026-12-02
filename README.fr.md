@@ -30,6 +30,6 @@ HSM Kit est un kit d'outils de cryptographie en ligne professionnel conçu pour 
 - **Outils localisés et vecteurs de test** — URL canoniques des outils dans les six langues et vecteurs AES JSON exécutables
 - **Open source** — 100+ tests unitaires et vérification des pages des 45 outils
 
-La page d’accueil, tous les outils et les pages juridiques traduites sont accessibles en anglais sans préfixe. Les autres langues utilisent `/zh/`, `/ja/`, `/ko/`, `/de/` et `/fr/`. L’outil Base64 en français est accessible à l’adresse `/fr/base64/`. Le [sitemap](public/sitemap.xml) répertorie les versions linguistiques et leurs liens `hreflang`. Les guides sont disponibles en anglais sous `/guides/` et en chinois sous `/zh/guides/`.
+La page d’accueil, tous les outils, les pages d’information du pied de page et la page de l’équipe éditoriale sont accessibles en anglais sans préfixe. Les autres langues utilisent `/zh/`, `/ja/`, `/ko/`, `/de/` et `/fr/`. La page À propos en français est accessible à l’adresse `/fr/about/`. Le [sitemap](public/sitemap.xml) répertorie les versions linguistiques et leurs liens `hreflang`. Les guides sont disponibles en anglais sous `/guides/` et en chinois sous `/zh/guides/`.
 
 **[📖 Documentation détaillée (Anglais)](README.md)**

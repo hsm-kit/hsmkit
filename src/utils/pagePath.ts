@@ -1,11 +1,10 @@
 import type { Language } from '../locales';
 import { tools } from '../data/tool-catalog.json';
-import { englishOnlyPaths, htmlLanguages, localizedStaticPaths } from '../data/page-languages.json';
+import { htmlLanguages, localizedStaticPaths } from '../data/page-languages.json';
 import { normalizePublicPath, normalizeRoutePath } from './publicUrl';
 
 const origin = 'https://hsmkit.com';
 const localizedPages = new Set([...localizedStaticPaths, ...tools.map(tool => tool.path)]);
-const englishOnlyPages = new Set(englishOnlyPaths.map(normalizeRoutePath));
 export const pageLanguages = Object.keys(htmlLanguages) as Language[];
 
 export function isPageLanguage(value: unknown): value is Language {
@@ -29,10 +28,6 @@ export function getEnglishPagePath(path: string): string {
 
 export function getPageRouteLanguage(path: string): Language | undefined {
   return pageRoutes.get(normalizeRoutePath(path).toLowerCase())?.language;
-}
-
-export function isEnglishOnlyPage(path: string): boolean {
-  return englishOnlyPages.has(normalizeRoutePath(path).toLowerCase());
 }
 
 export function getLocalizedPagePath(path: string, language: Language): string {

@@ -1,5 +1,5 @@
 import { tools as toolCatalog } from './src/data/tool-catalog.json';
-import { englishOnlyPaths, localizedStaticPaths } from './src/data/page-languages.json';
+import { localizedStaticPaths } from './src/data/page-languages.json';
 import { pageLanguages, prefixPagePath } from './src/utils/pagePath';
 import { normalizeRoutePath } from './src/utils/publicUrl';
 
@@ -7,8 +7,6 @@ export const routes = [
   ...[...localizedStaticPaths, ...toolCatalog.map(tool => tool.path)].flatMap(path =>
     pageLanguages.map(language => normalizeRoutePath(prefixPagePath(path, language)))),
 
-  ...englishOnlyPaths.map(normalizeRoutePath),
-  
   // Guides / Knowledge Base - English (default)
   '/guides',
   '/guides/keys',

@@ -30,6 +30,6 @@ HSM Kit ist ein professionelles Online-Verschlüsselungs-Toolkit, das für Entwi
 - **Lokalisierte Tools & Testvektoren** — kanonische Tool-URLs in allen sechs Sprachen und ausführbare AES-JSON-Vektoren
 - **Open Source** — 100+ Unit-Tests und Seitenprüfungen für alle 45 Tools
 
-Die Startseite, alle Tools und übersetzte Rechtstexte sind auf Englisch ohne Sprachpräfix verfügbar. Die anderen Sprachen verwenden `/zh/`, `/ja/`, `/ko/`, `/de/` und `/fr/`. Das Base64-Tool ist auf Deutsch unter `/de/base64/` erreichbar. Die [Sitemap](public/sitemap.xml) enthält die Sprachversionen und ihre `hreflang`-Verweise. Leitfäden sind unter `/guides/` auf Englisch und unter `/zh/guides/` auf Chinesisch verfügbar.
+Die Startseite, alle Tools, die Informationsseiten im Footer und die Seite des Redaktionsteams sind auf Englisch ohne Sprachpräfix verfügbar. Die anderen Sprachen verwenden `/zh/`, `/ja/`, `/ko/`, `/de/` und `/fr/`. Die deutsche Über-uns-Seite ist unter `/de/about/` erreichbar. Die [Sitemap](public/sitemap.xml) enthält die Sprachversionen und ihre `hreflang`-Verweise. Leitfäden sind unter `/guides/` auf Englisch und unter `/zh/guides/` auf Chinesisch verfügbar.
 
 **[📖 Ausführliche Dokumentation (Englisch)](README.md)**

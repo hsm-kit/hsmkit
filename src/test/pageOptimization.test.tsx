@@ -2,6 +2,7 @@ import { act, fireEvent, render, renderHook, screen, within } from '@testing-lib
 import { Suspense } from 'react';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import App from '../App';
 import { RouteTranslations } from '../components/common/RouteTranslations';
 import { GuidesLanguageProvider } from '../hooks/GuidesLanguageProvider';
 import { LanguageProvider, useLanguage } from '../hooks/useLanguage';
@@ -12,6 +13,17 @@ import type { Language } from '../locales';
 import GuideDetailPage from '../pages/guides/GuideDetailPage';
 import { getTranslationSection } from '../routeConfig';
 import { getGuideToolHref } from '../utils/guideToolHref';
+import { pageLanguages, prefixPagePath } from '../utils/pagePath';
+
+vi.mock('../components/common/ReloadPrompt', () => ({ ReloadPrompt: () => null }));
+
+const footerPages = {
+  about: '/about/',
+  editorialPolicy: '/editorial-policy/',
+  privacyPolicy: '/privacy-policy/',
+  termsOfService: '/terms-of-service/',
+  disclaimer: '/disclaimer/',
+} as const;
 
 beforeEach(() => {
   localStorage.clear();
@@ -63,6 +75,8 @@ describe('route translations', () => {
     expect(getInitialLanguage('/')).toBe('en');
     expect(getInitialLanguage('/de/')).toBe('de');
     expect(getInitialLanguage('/about/')).toBe('en');
+    expect(getInitialLanguage('/zh/about/')).toBe('zh');
+    expect(getInitialLanguage('/fr/editorial-policy/')).toBe('fr');
     expect(getInitialLanguage('/base64/')).toBe('en');
     expect(getInitialLanguage('/zh/base64/')).toBe('zh');
     expect(getTranslationSection('/zh/base64/')).toBe('generic');
@@ -116,6 +130,49 @@ describe('route translations', () => {
   });
 });
 
+describe('localized footer pages', () => {
+  it.each([
+    ['zh', '/about/', '关于 HSM Kit', 'AboutPage'],
+    ['fr', '/editorial-policy/', 'Politique éditoriale', 'WebPage'],
+    ['ja', '/authors/editorial-team/', 'HSM Kit 編集チーム', 'ProfilePage'],
+    ['de', '/privacy-policy/', 'Datenschutzerklärung', undefined],
+    ['ko', '/terms-of-service/', '서비스 이용약관', undefined],
+    ['en', '/disclaimer/', 'Disclaimer', undefined],
+  ] as const)('renders the %s version of %s and keeps footer links in that language', async (language, path, title, schemaType) => {
+    const initialPathname = prefixPagePath(path, language);
+    const initialTranslations = await loadShellTranslations(language);
+    const { container } = render(
+      <MemoryRouter initialEntries={[initialPathname]}>
+        <LanguageProvider initialLanguage={getInitialLanguage(initialPathname)} initialTranslations={initialTranslations}>
+          <ThemeProvider>
+            <App initialPathname={initialPathname} />
+          </ThemeProvider>
+        </LanguageProvider>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeVisible();
+    const canonical = `https://hsmkit.com${initialPathname}`;
+    expect(document.head.querySelector('link[rel="canonical"]')).toHaveAttribute('href', canonical);
+    const languageMenuId = screen.getByRole('button', { name: 'Language' }).getAttribute('aria-controls');
+    const languageMenu = document.getElementById(languageMenuId!);
+    for (const targetLanguage of pageLanguages) {
+      const targetPath = prefixPagePath(path, targetLanguage);
+      expect(document.head.querySelector(`link[hreflang="${targetLanguage}"]`))
+        .toHaveAttribute('href', `https://hsmkit.com${targetPath}`);
+      expect(languageMenu?.querySelector(`a[hreflang="${targetLanguage}"]`)).toHaveAttribute('href', targetPath);
+    }
+    const footer = within(container.querySelector('.site-footer-links')!);
+    for (const [label, target] of Object.entries(footerPages)) {
+      expect(footer.getByRole('link', { name: initialTranslations.footer[label as keyof typeof footerPages] }))
+        .toHaveAttribute('href', prefixPagePath(target, language));
+    }
+    if (schemaType) {
+      const schema = document.head.querySelector('script[id^="authority-schema-"]');
+      expect(JSON.parse(schema!.textContent)).toMatchObject({ '@type': schemaType, url: canonical, inLanguage: language });
+    }
+  });
+});
+
 describe('guide tool links', () => {
   it('resolves known tools to the final locale URL while preserving search and fragments', () => {
     expect(getGuideToolHref('/aes-encryption?sample=1#usage', 'zh')).toBe('/zh/aes-encryption/?sample=1#usage');
@@ -145,6 +202,9 @@ describe('guide tool links', () => {
     buttons.forEach(button => expect(button).toHaveAttribute('href', '/zh/aes-encryption/'));
     const article = document.querySelector<HTMLElement>('.article-content')!;
     expect(within(article).getByRole('link', { name: /AES 加密工具/ })).toHaveAttribute('href', '/zh/aes-encryption/');
+    const credits = document.querySelector<HTMLElement>('.guide-authority-meta')!;
+    expect(within(credits).getByRole('link', { name: /编辑团队/ })).toHaveAttribute('href', '/zh/authors/editorial-team/');
+    expect(within(credits).getByRole('link', { name: /安全审阅团队/ })).toHaveAttribute('href', '/zh/authors/editorial-team/#security-review');
   });
 });
 

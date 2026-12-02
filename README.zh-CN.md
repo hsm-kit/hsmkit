@@ -478,7 +478,7 @@ HSM Kit 支持 6 种界面语言：
 | Deutsch | de | 可用 |
 | Français | fr | 可用 |
 
-翻译文件位于 `src/locales/`，按语言和页面加载。`npm test` 校验词典键和插值参数。首页、全部工具和已翻译的法律页面以根路径提供英文版，其余语言使用 `/zh/`、`/ja/`、`/ko/`、`/de/` 和 `/fr/` 前缀。例如英文 Base64 工具是 `/base64/`，中文是 `/zh/base64/`。[网站地图](public/sitemap.xml) 收录这些地址和对应的 `hreflang` 链接。知识库入口为 `/guides/` 和 `/zh/guides/`。
+翻译文件位于 `src/locales/`，按语言和页面加载。`npm test` 校验词典键和插值参数。首页、全部工具、页脚信息页及编辑团队页的英文版使用根路径，其余语言使用 `/zh/`、`/ja/`、`/ko/`、`/de/` 和 `/fr/` 前缀。例如英文关于页是 `/about/`，中文是 `/zh/about/`。[网站地图](public/sitemap.xml) 收录这些地址和对应的 `hreflang` 链接。知识库入口为 `/guides/` 和 `/zh/guides/`。
 
 ## 术语
 

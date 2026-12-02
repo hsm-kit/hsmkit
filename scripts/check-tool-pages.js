@@ -10,6 +10,7 @@ const toolPaths = toolCatalog.map(tool => tool.path.slice(0, -1));
 const toolPathSet = new Set(toolPaths);
 const localeCodes = new Set(Object.keys(htmlLanguages));
 const localePrefix = language => language === 'en' ? '' : `/${language}`;
+const authorityPaths = new Set(['/about/', '/editorial-policy/', '/authors/editorial-team/']);
 
 const blockedPatterns = [
   /Temporarily unavailable/i,
@@ -126,21 +127,16 @@ for (const basePath of [...localizedStaticPaths, ...toolCatalog.map(tool => tool
     if (alternates.some(([lang, href]) => !html.includes(`hreflang="${lang}" href="${href}"`))) {
       failures.push(`${routePath}: missing reciprocal localized hreflang`);
     }
+    if (authorityPaths.has(basePath)
+      && ((html.match(/<h1\b/g) || []).length !== 1 || !html.includes('id="authority-schema-'))) {
+      failures.push(`${routePath}: invalid authority page metadata`);
+    }
     if (language !== 'en' && toolPathSet.has(basePath.slice(0, -1))) checkFaqHtml(html, routePath);
   }
 }
 
 const mainHtml = await fs.readFile(path.join(root, 'dist/index.html'), 'utf8');
 checkFaqHtml(mainHtml, '/');
-
-for (const routePath of ['/about', '/editorial-policy', '/authors/editorial-team']) {
-  const html = await fs.readFile(path.join(root, 'dist', routePath.slice(1), 'index.html'), 'utf8');
-  if (!html.includes(`<link rel="canonical" href="https://hsmkit.com${routePath}/">`)
-      || (html.match(/<h1\b/g) || []).length !== 1
-      || !html.includes('application/ld+json')) {
-    failures.push(`${routePath}: invalid authority page metadata`);
-  }
-}
 
 const aesVectors = JSON.parse(await fs.readFile(path.join(root, 'dist/test-vectors/aes.json'), 'utf8'));
 if (aesVectors.vectors?.length !== 4) {
